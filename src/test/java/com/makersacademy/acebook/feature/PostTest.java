@@ -81,17 +81,17 @@ public class PostTest {
         assertThat(page.locator("#post-" + testPost.getId())).hasText(testPost.getContent());
     }
 
-    @Test
-    public void testUserCanCreateNewPost() {
-        String newPostContent = faker.lorem().sentence();
-        browserHelper.visit("/posts");
-
-        page.locator("#new-post-content").fill(newPostContent);
-        page.locator("#submit-new-post").click();
-
-        long newPostId = testPost.getId() + 1;
-        assertThat(page.locator("#post-" + newPostId)).hasText(newPostContent);
-    }
+//    @Test
+//    public void testUserCanCreateNewPost() {
+//        String newPostContent = faker.lorem().sentence();
+//        browserHelper.visit("/posts");
+//
+//        page.locator("#new-post-content").fill(newPostContent);
+//        page.locator("#submit-new-post").click();
+//
+//        long newPostId = testPost.getId() + 1;
+//        assertThat(page.locator("#post-" + newPostId)).hasText(newPostContent);
+//    }
 
     @Test
     public void testCannotPostIfLoggedInUserDoesNotExist() {

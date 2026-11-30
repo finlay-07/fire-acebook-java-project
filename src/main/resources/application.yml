@@ -4,7 +4,7 @@ spring:
       client:
         provider:
           zitadel:
-            issuer-uri: https://acebook-5lvbbm.eu1.zitadel.cloud/
+            issuer-uri: https://acebook-5lvbbm.eu1.zitadel.cloud
         registration:
           zitadel:
             client-id: 401884253924741169
