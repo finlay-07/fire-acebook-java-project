@@ -36,10 +36,10 @@ public class PostTest {
     Post testPost;
     User testUser;
 
-    //This block will run before each test and allows you to set-up your test data
+    //This block will run before each test and allows you to set up your test data
     /* CHALLENGE: keep expanding/adapting this block to meet the needs of your tests
     /   - when you create your own test suites, work with some new BeforeEach/AfterEach flows as well
-        - you can also investigate BeforeAll and AfterAll blocks as well for other types of operations and testing set-ups */
+        - you can also investigate BeforeAll and After all blocks as well for other types of operations and testing set-ups */
     @BeforeEach
     public void setup() {
         browserHelper = new BrowserHelper(port);
@@ -67,8 +67,8 @@ public class PostTest {
 
         /*This will close the browser used for the test.
         * CHALLENGE: What do you think would happen if you omit this line?
-        * By default Playwright runs the browser without showing a window - can you find a way to watch it while a test runs?
-        * Can you think of a scenario where that might work in your favour/show you something useful?*/
+        * By default, Playwright runs the browser without showing a window - can you find a way to watch it while a test runs?
+        * Can you think of a scenario where that might work in your favor/show you something useful?*/
         browserHelper.close();
     }
 
@@ -106,8 +106,26 @@ public class PostTest {
     }
 
     @Test
+    public void testCanAddMultiplePosts() {
+        browserHelper.visit("/posts");
+
+//        create first post
+        page.locator("#new-post-content").fill("First test post");
+        page.locator("#submit-new-post").click();
+
+//        create second post
+        page.locator("#new-post-content").fill("Second test post");
+        page.locator("#submit-new-post").click();
+
+//        Verify both posts are visible on page
+        assertThat(page.locator("body")).containsText("First test post");
+        assertThat(page.locator("body")).containsText("Second test post");
+    }
+    @Test
     public void signedInUserCanSeeLogoutButton() {
         browserHelper.visit("/posts");
-        assertThat(page.locator("#logout-button")).hasText("Log out");;
+        // Verify post page has a log-out button //
+        assertThat(page.locator("#logout-button")).hasText("Log out");
     }
+
 }
