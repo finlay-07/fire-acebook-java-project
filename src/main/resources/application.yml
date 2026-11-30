@@ -1,0 +1,14 @@
+spring:
+  security:
+    oauth2:
+      client:
+        provider:
+          zitadel:
+            issuer-uri: YOUR-ZITADEL-DOMAIN
+        registration:
+          zitadel:
+            client-id: YOUR-CLIENT-ID
+            scope:
+              - openid
+              - profile
+              - email

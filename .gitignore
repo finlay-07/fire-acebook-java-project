@@ -1,0 +1,16 @@
+/target
+/build
+.gradle/
+.idea/
+/node_modules
+dependency-reduced-pom.xml
+*.iml
+.log
+/src/main/resources/static/built
+.classpath
+.factorypath
+.project
+.settings/
+**/.DS_Store
+# Keep the Gradle wrapper jar
+!gradle/wrapper/gradle-wrapper.jar
