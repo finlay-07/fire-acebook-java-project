@@ -104,4 +104,10 @@ public class PostTest {
 
         assertThat(page.locator("#error-message")).hasText("Operation failed - try again later");
     }
+
+    @Test
+    public void signedInUserCanSeeLogoutButton() {
+        browserHelper.visit("/posts");
+        assertThat(page.locator("#logout-button")).hasText("Log out");;
+    }
 }
