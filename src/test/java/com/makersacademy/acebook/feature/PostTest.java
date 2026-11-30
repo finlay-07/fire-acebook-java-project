@@ -81,17 +81,17 @@ public class PostTest {
         assertThat(page.locator("#post-" + testPost.getId())).hasText(testPost.getContent());
     }
 
-//    @Test
-//    public void testUserCanCreateNewPost() {
-//        String newPostContent = faker.lorem().sentence();
-//        browserHelper.visit("/posts");
-//
-//        page.locator("#new-post-content").fill(newPostContent);
-//        page.locator("#submit-new-post").click();
-//
-//        long newPostId = testPost.getId() + 1;
-//        assertThat(page.locator("#post-" + newPostId)).hasText(newPostContent);
-//    }
+    @Test
+    public void testUserCanCreateNewPost() {
+        String newPostContent = faker.lorem().sentence();
+        browserHelper.visit("/posts");
+
+        page.locator("#new-post-content").fill(newPostContent);
+        page.locator("#submit-new-post").click();
+
+        long newPostId = testPost.getId() + 1;
+        assertThat(page.locator("#post-" + newPostId)).hasText(newPostContent);
+    }
 
     @Test
     public void testCannotPostIfLoggedInUserDoesNotExist() {
@@ -120,5 +120,28 @@ public class PostTest {
 //        Verify both posts are visible on page
         assertThat(page.locator("body")).containsText("First test post");
         assertThat(page.locator("body")).containsText("Second test post");
+    }
+
+    @Test
+    public void testNewestPostsWillBeShownFirst() {
+        browserHelper.visit("/posts");
+
+//        create first post
+        page.locator("#new-post-content").fill("First test post");
+        page.locator("#submit-new-post").click();
+
+//        create second post
+        page.locator("#new-post-content").fill("Second test post");
+        page.locator("#submit-new-post").click();
+
+        //        create third post
+        page.locator("#new-post-content").fill("Third test post");
+        page.locator("#submit-new-post").click();
+
+//        Verify both posts are visible on page
+        assertThat(page.locator("li").nth(0)).containsText("Third test post");
+        assertThat(page.locator("li").nth(1)).containsText("Second test post");
+        assertThat(page.locator("li").nth(2)).containsText("First test post");
+        assertThat(page.locator("li").nth(3)).containsText("This is a test post");
     }
 }
