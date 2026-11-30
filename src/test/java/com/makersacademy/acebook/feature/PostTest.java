@@ -3,6 +3,7 @@ package com.makersacademy.acebook.feature;
 import com.makersacademy.acebook.config.TestSecurityConfiguration;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.repository.CommentRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.microsoft.playwright.Page;
@@ -29,6 +30,9 @@ public class PostTest {
 
     @Autowired
     public PostRepository postRepository;
+
+    @Autowired
+    public CommentRepository commentRepository;
 
     BrowserHelper browserHelper;
     Page page;
@@ -64,6 +68,7 @@ public class PostTest {
         //Clean up the test data after each test
         postRepository.deleteAll();
         userRepository.deleteAll();
+        commentRepository.deleteAll();
 
         /*This will close the browser used for the test.
         * CHALLENGE: What do you think would happen if you omit this line?
@@ -78,20 +83,20 @@ public class PostTest {
 
         /* Sometimes the next page takes a little bit of time to load -
         /* Playwright's assertThat keeps checking for a few seconds before it decides a test has failed. */
-        assertThat(page.locator("#post-" + testPost.getId())).hasText(testPost.getContent());
+        assertThat(page.locator("#post-content-" + testPost.getId())).hasText(testPost.getContent());
     }
 
-//    @Test
-//    public void testUserCanCreateNewPost() {
-//        String newPostContent = faker.lorem().sentence();
-//        browserHelper.visit("/posts");
-//
-//        page.locator("#new-post-content").fill(newPostContent);
-//        page.locator("#submit-new-post").click();
-//
-//        long newPostId = testPost.getId() + 1;
-//        assertThat(page.locator("#post-" + newPostId)).hasText(newPostContent);
-//    }
+    @Test
+    public void testUserCanCreateNewPost() {
+        String newPostContent = faker.lorem().sentence();
+        browserHelper.visit("/posts");
+
+        page.locator("#new-post-content").fill(newPostContent);
+        page.locator("#submit-new-post").click();
+
+        long newPostId = testPost.getId() + 1;
+        assertThat(page.locator("#post-content-" + newPostId)).hasText(newPostContent);
+    }
 
     @Test
     public void testCannotPostIfLoggedInUserDoesNotExist() {
@@ -106,7 +111,7 @@ public class PostTest {
     }
 
     @Test
-    public void testCanAddMUltiplePosts() {
+    public void testCanAddMultiplePosts() {
         browserHelper.visit("/posts");
 
 //        create first post
@@ -120,5 +125,18 @@ public class PostTest {
 //        Verify both posts are visible on page
         assertThat(page.locator("body")).containsText("First test post");
         assertThat(page.locator("body")).containsText("Second test post");
+    }
+    @Test // test a user can comment on a post
+    public void testUserCanCommentOnAPost() {
+        browserHelper.visit("/posts");
+
+        String commentText = "Great Post!";
+        page.locator("#comment-input-" + testPost.getId()).fill(commentText);
+        page.locator("#submit-comment-" + testPost.getId()).click();git status
+
+        assertThat(page.locator("#comments-post-" + testPost.getId())).containsText(commentText);
+
+        page.reload();
+        assertThat(page.locator("#comments-post-" + testPost.getId())).containsText(commentText);
     }
 }
