@@ -132,7 +132,7 @@ public class PostTest {
 
         String commentText = "Great Post!";
         page.locator("#comment-input-" + testPost.getId()).fill(commentText);
-        page.locator("#submit-comment-" + testPost.getId()).click();git status
+        page.locator("#submit-comment-" + testPost.getId()).click();
 
         assertThat(page.locator("#comments-post-" + testPost.getId())).containsText(commentText);
 
