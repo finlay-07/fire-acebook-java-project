@@ -8,3 +8,21 @@
     text-align: left;
     margin-bottom: 0.5rem;;
 }
+
+
+
+
+
+article {
+    width: 320px;
+    border: 2px solid #cbd5f5;
+    margin-bottom: 24px;
+    /*margin: 32px 0;*/
+    padding: 16px;
+    border-left: 6px solid #2563eb;
+    background: #eff6ff;
+    box-sizing: border-box;
+}
+
+
+
