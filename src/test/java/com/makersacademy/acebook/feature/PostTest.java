@@ -104,4 +104,21 @@ public class PostTest {
 
         assertThat(page.locator("#error-message")).hasText("Operation failed - try again later");
     }
+
+    @Test
+    public void testCanAddMUltiplePosts() {
+        browserHelper.visit("/posts");
+
+//        create first post
+        page.locator("#new-post-content").fill("First test post");
+        page.locator("#submit-new-post").click();
+
+//        create second post
+        page.locator("#new-post-content").fill("Second test post");
+        page.locator("#submit-new-post").click();
+
+//        Verify both posts are visible on page
+        assertThat(page.locator("body")).containsText("First test post");
+        assertThat(page.locator("body")).containsText("Second test post");
+    }
 }
