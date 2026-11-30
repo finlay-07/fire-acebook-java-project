@@ -13,14 +13,14 @@
     <div sec:authorize="isAuthenticated()" id="greeting">
         Signed in as <span sec:authentication="principal.attributes['email']"></span>
     </div>
-
-    <button type="submit" id="logout-button">Log out</button>
+    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+        <button type="submit" id="logout-button">Log out</button>
+    </form>
 
     <form action="#" th:action="@{/posts}" th:object="${post}" method="post">
         <p>Content: <input type="text" th:field="*{content}" th:id="new-post-content" /></p>
         <p><input id="submit-new-post" type="submit" value="Submit" /> <input type="reset" value="Reset" /></p>
     </form>
-
     <ul>
         <li th:each="post: ${posts}" th:id="'post-' + ${post.id}" th:text="${post.content}"></li>
     </ul>
