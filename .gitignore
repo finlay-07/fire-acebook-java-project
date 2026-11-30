@@ -14,3 +14,4 @@ dependency-reduced-pom.xml
 **/.DS_Store
 # Keep the Gradle wrapper jar
 !gradle/wrapper/gradle-wrapper.jar
+application.yml

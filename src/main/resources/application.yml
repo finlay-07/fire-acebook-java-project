@@ -4,10 +4,10 @@ spring:
       client:
         provider:
           zitadel:
-            issuer-uri: YOUR-ZITADEL-DOMAIN
+            issuer-uri: https://acebook-5lvbbm.eu1.zitadel.cloud/
         registration:
           zitadel:
-            client-id: YOUR-CLIENT-ID
+            client-id: 401884253924741169
             scope:
               - openid
               - profile
