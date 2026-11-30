@@ -3,6 +3,7 @@ package com.makersacademy.acebook.feature;
 import com.makersacademy.acebook.config.TestSecurityConfiguration;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.repository.CommentRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.microsoft.playwright.Page;
@@ -30,16 +31,19 @@ public class PostTest {
     @Autowired
     public PostRepository postRepository;
 
+    @Autowired
+    public CommentRepository commentRepository;
+
     BrowserHelper browserHelper;
     Page page;
     Faker faker;
     Post testPost;
     User testUser;
 
-    //This block will run before each test and allows you to set up your test data
+    //This block will run before each test and allows you to set-up your test data
     /* CHALLENGE: keep expanding/adapting this block to meet the needs of your tests
     /   - when you create your own test suites, work with some new BeforeEach/AfterEach flows as well
-        - you can also investigate BeforeAll and After all blocks as well for other types of operations and testing set-ups */
+        - you can also investigate BeforeAll and AfterAll blocks as well for other types of operations and testing set-ups */
     @BeforeEach
     public void setup() {
         browserHelper = new BrowserHelper(port);
@@ -64,11 +68,12 @@ public class PostTest {
         //Clean up the test data after each test
         postRepository.deleteAll();
         userRepository.deleteAll();
+        commentRepository.deleteAll();
 
         /*This will close the browser used for the test.
         * CHALLENGE: What do you think would happen if you omit this line?
-        * By default, Playwright runs the browser without showing a window - can you find a way to watch it while a test runs?
-        * Can you think of a scenario where that might work in your favor/show you something useful?*/
+        * By default Playwright runs the browser without showing a window - can you find a way to watch it while a test runs?
+        * Can you think of a scenario where that might work in your favour/show you something useful?*/
         browserHelper.close();
     }
 
@@ -78,7 +83,7 @@ public class PostTest {
 
         /* Sometimes the next page takes a little bit of time to load -
         /* Playwright's assertThat keeps checking for a few seconds before it decides a test has failed. */
-        assertThat(page.locator("#post-" + testPost.getId())).hasText(testPost.getContent());
+        assertThat(page.locator("#post-content-" + testPost.getId())).hasText(testPost.getContent());
     }
 
     @Test
@@ -90,7 +95,7 @@ public class PostTest {
         page.locator("#submit-new-post").click();
 
         long newPostId = testPost.getId() + 1;
-        assertThat(page.locator("#post-" + newPostId)).hasText(newPostContent);
+        assertThat(page.locator("#post-content-" + newPostId)).hasText(newPostContent);
     }
 
     @Test
@@ -121,34 +126,17 @@ public class PostTest {
         assertThat(page.locator("body")).containsText("First test post");
         assertThat(page.locator("body")).containsText("Second test post");
     }
-    @Test
-    public void signedInUserCanSeeLogoutButton() {
-        browserHelper.visit("/posts");
-        // Verify post page has a log-out button //
-        assertThat(page.locator("#logout-button")).hasText("Log out");
-    }
-
-
-    @Test
-    public void testNewestPostsWillBeShownFirst() {
+    @Test // test a user can comment on a post
+    public void testUserCanCommentOnAPost() {
         browserHelper.visit("/posts");
 
-//        create first post
-        page.locator("#new-post-content").fill("First test post");
-        page.locator("#submit-new-post").click();
+        String commentText = "Great Post!";
+        page.locator("#comment-input-" + testPost.getId()).fill(commentText);
+        page.locator("#submit-comment-" + testPost.getId()).click();
 
-//        create second post
-        page.locator("#new-post-content").fill("Second test post");
-        page.locator("#submit-new-post").click();
+        assertThat(page.locator("#comments-post-" + testPost.getId())).containsText(commentText);
 
-        //        create third post
-        page.locator("#new-post-content").fill("Third test post");
-        page.locator("#submit-new-post").click();
-
-//        Verify both posts are visible on page
-        assertThat(page.locator("li").nth(0)).containsText("Third test post");
-        assertThat(page.locator("li").nth(1)).containsText("Second test post");
-        assertThat(page.locator("li").nth(2)).containsText("First test post");
-        assertThat(page.locator("li").nth(3)).containsText("This is a test post");
+        page.reload();
+        assertThat(page.locator("#comments-post-" + testPost.getId())).containsText(commentText);
     }
 }

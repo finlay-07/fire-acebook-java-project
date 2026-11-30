@@ -1,7 +1,9 @@
 package com.makersacademy.acebook.controller;
 
+import com.makersacademy.acebook.model.Comment;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.repository.CommentRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import net.minidev.json.JSONUtil;
@@ -22,6 +24,9 @@ public class PostsController {
 
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    CommentRepository commentRepository;
 
     @GetMapping("/posts")
     public String index(Model model) {
@@ -58,5 +63,36 @@ public class PostsController {
 
             postRepository.save(post);
             return new RedirectView("/posts");
+    }
+    // Handles form submissions sent to /posts/{id}/comments for a specific post
+    @PostMapping("/posts/{postId}/comments")
+    public RedirectView createComment(
+            @PathVariable Long postId,  // reads {postId} from url path
+            @RequestParam String content // reads the 'content' input field from the submitted html form
+    ) {
+        // finds the target post or throws an exception if no post exists with that id
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid post id: " + postId));
+
+        // reads the currently signed in users email the same way create does
+        DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getPrincipal();
+
+        String userEmail = (String) principal.getAttributes().get("email");
+        //loads the matching User row from the users table
+        User loggedInUser = userRepository
+                .findUserByUsername(userEmail)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Operation failed - try again later"
+                ));
+        //only saves non-blank comments, and cuts excess whitespace
+        if (content != null && !content.isBlank()) {
+            Comment comment = new Comment(content.trim(), post, loggedInUser);
+            commentRepository.save(comment);
+        }
+        // redirects back to GET /posts so the updated list renders smoothly
+        return new RedirectView("/posts");
     }
 }

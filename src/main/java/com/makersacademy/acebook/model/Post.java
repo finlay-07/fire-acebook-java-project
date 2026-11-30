@@ -1,9 +1,11 @@
 package com.makersacademy.acebook.model;
 
 import jakarta.persistence.*;
-
 import lombok.Data;
 import lombok.ToString;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @Entity
@@ -19,6 +21,9 @@ public class Post {
     @JoinColumn(name = "user_id")
     @ToString.Exclude
     private User user;
+
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Comment> comments = new ArrayList<>();
 
     public Post() {}
 
