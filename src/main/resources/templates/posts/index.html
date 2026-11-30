@@ -20,7 +20,21 @@
     </form>
 
     <ul>
-        <li th:each="post: ${posts}" th:id="'post-' + ${post.id}" th:text="${post.content}"></li>
+        <li th:each="post: ${posts}" th:id="'post-' + ${post.id}">
+            <p th:text="${post.content}"></p>
+
+            <ul th:id="'comments-post-' + ${post.id}">
+                <li th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
+                    <span th:text="${comment.content}"></span>
+                    <span th:if="${comment.user != null}" th:text="' - ' + ${comment.user.username}"></span>
+                </li>
+            </ul>
+
+            <form th:action="@{/posts/{postId}/comments(postId=${post.id})}" method="post" th:id="'comment-form-' + ${post.id}">
+                <input type="text" name="content" th:id="'comment-input-' + ${post.id}" placeholder="Add a comment..." required />
+                <button type="submit" th:id="'submit-comment-' + ${post.id}">Comment</button>
+            </form>
+        </li>
     </ul>
 
     </body>
