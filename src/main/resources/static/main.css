@@ -111,7 +111,6 @@ article {
 
 /* --top of the page: line it up with the posts */
 body > h1,
-#greeting,
 body > form {
     max-width: 600px;
     margin-left: auto;
@@ -152,32 +151,150 @@ body > form {
 
 /* Flash Message Banner */
 #flash-message {
-    background-color: #d4edda; /* Soft green background */
-    color: #155724;            /* Dark green text */
-    border: 1px solid #c3e6cb;
-    padding: 12px 16px;
-    border-radius: 6px;
-    margin-bottom: 15px;
+    position:relative;
+    box-sizing: border-box;
+    width: calc(100% - 2rem); /* leaves space at the sides on small screens */
+    max-width: calc(600px - 2rem); /* same width as the post cards */
+    margin: 1rem auto 15px; /* auto centres it */
+    padding: .9rem 1.25rem .9rem 2.75rem; /* extra left padding makes room for the club symbol */
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid rgba(0,0,0,.12);
+    border-radius: 12px;
+    box-shadow: inset 6px 0 0 var(--felt), var(--shadow); /* green stripe on the left + card shadow */
+    overflow: hidden;
     animation: hideBanner 3.5s forwards;
+    /*background-color: #d4edda; !* Soft green background *!*/
+    /*color: #155724;            !* Dark green text *!*/
+}
+
+#flash-message:before {
+    content: "\2663"; /*  ♣  */
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%); /* centers it vertically */
+    font-size: 1.2rem;
+    color: var(--felt);
 }
 
 @keyframes hideBanner {
     0%, 80% {
         opacity: 1;
         max-height: 100px;
-        padding: 12px 16px;
+        /*padding: 12px 16px;*/
+        padding: .9rem 1.25rem .9rem 2.75rem;
         margin-bottom: 15px;
         border-width: 1px;
     }
     100% {
         opacity: 0;
         max-height: 0;
-        padding: 0 16px;
+        /*padding: 0 16px;*/
+        padding: 0 1.25rem 0 2.75rem;
         margin-bottom: 0;
         border-width: 0;
         overflow: hidden;
         visibility: hidden;
     }
+}
+
+/* --nav bar-- */
+.navbar {
+    position: sticky; /* stays at the top */
+    top: 0;
+    z-index: 10; /* sits above the cards whn they scroll under it */
+    display: flex; /* logo, links and user in a row */
+    align-items: center;
+    flex-wrap: wrap; /* wraps onto 2 line on small screens */
+    gap: 1.5rem;
+    padding: .75rem 1.5rem;
+    background: var(--felt);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,.2);
+}
+
+.navbar a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.25rem;
+}
+
+.nav-user {
+    margin-left: auto; /* pushes the user section to the right */
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    font-size: .9rem;
+}
+
+.nav-user form {
+    margin: 0;
+}
+
+#logout-button {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: 999px;
+    padding: .3rem .9rem;
+    cursor: pointer;
+}
+
+#logout-button:hover {
+    background: rgba(255,255,255,.15);
+}
+
+/* logo sits on a little white playing card */
+.logo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.6rem;
+    font-weight: bold;
+    letter-spacing: -0.5px;
+    display:inline-flex;
+    align-items: center;
+    gap: .35rem;
+    background: #fffdf7;
+    color: #1c1c1e !important; /* overwrites the white navbar color - this means it changes for dark mode */
+    padding: .2rem .8rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.3);
+    transform: rotate(-3deg); /* slightly tilted, like a freshly dealt card */
+    transition: transform .2s ease;
+}
+
+.logo:hover {
+    transform: rotate(0deg) translateY(-1px);
+}
+
+.logo-suit {
+    color: var(--heart);  /* red suit on the logo */
+    margin-right: 0;
+}
+
+/* links get a red underline that slide in on hover */
+.nav-links a {
+    position: relative;
+    padding: .25rem 0;
+}
+
+.nav-links a:after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    background: var(--heart);
+    transition: width .2s ease;
+}
+
+.nav-links a:hover:after {
+    width: 100%;
 }
 
 /* --dark mode-- */
@@ -191,7 +308,8 @@ body > form {
     }
 
     .post-main,
-    article {
+    article,
+    #flash-message {
         border-color: rgba(255,255,255,.08);
         outline-color: rgba(255,255,255,.12);
     }
