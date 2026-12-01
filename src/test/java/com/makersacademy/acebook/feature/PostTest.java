@@ -157,4 +157,18 @@ public class PostTest {
         assertThat(page.locator("#logout-button")).hasText("Log out");
     }
 
+
+    @Test
+    public void testFlashMessageAppearsAndDisappears() {
+        browserHelper.visit("/posts");
+
+        Locator flashMessage = page.locator("#flash-message");
+        assertThat(flashMessage).isVisible();
+        assertThat(flashMessage).containsText("Hello, you are logged in as " + testUser.getUsername());
+
+        // Wait for the 3.5s CSS animation to finish and verify the banner is hidden
+        assertThat(flashMessage).isHidden();
+    }
+
+
 }
