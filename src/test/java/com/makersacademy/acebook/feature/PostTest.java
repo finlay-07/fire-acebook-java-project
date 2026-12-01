@@ -169,6 +169,4 @@ public class PostTest {
         // Wait for the 3.5s CSS animation to finish and verify the banner is hidden
         assertThat(flashMessage).isHidden();
     }
-
-
 }
