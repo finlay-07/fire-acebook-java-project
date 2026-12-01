@@ -20,6 +20,13 @@ body {
     line-height: 1.5;
 }
 
+/*space between each post*/
+.post-item {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
 /* --posts list-- */
 .posts-main {
     border-collapse: collapse;
@@ -142,7 +149,6 @@ body > form {
     border-radius: 999px;
     width: 60%;
 }
-
 
 /* --dark mode-- */
 @media (prefers-color-scheme: dark) {

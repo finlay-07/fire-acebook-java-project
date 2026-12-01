@@ -6,6 +6,7 @@ import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.CommentRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import net.datafaker.Faker;
 import org.junit.jupiter.api.AfterEach;
@@ -139,4 +140,21 @@ public class PostTest {
         page.reload();
         assertThat(page.locator("#comments-post-" + testPost.getId())).containsText(commentText);
     }
+
+    @Test
+    public void testPostDisplaysAuthorNameAndAvatar() {
+        browserHelper.visit("/posts");
+
+        Locator postItem = page.locator("#post-" + testPost.getId());
+        assertThat(postItem).containsText(testUser.getUsername());
+        assertThat(postItem.locator("img")).hasAttribute("src", "/images/default-avatar.png");
+    }
+
+    @Test
+    public void signedInUserCanSeeLogoutButton() {
+        browserHelper.visit("/posts");
+        // Verify post page has a log-out button //
+        assertThat(page.locator("#logout-button")).hasText("Log out");
+    }
+
 }

@@ -23,10 +23,15 @@ public class UsersController {
                 .getPrincipal();
 
         String username = (String) principal.getAttributes().get("email");
-        userRepository
+        String name = (String) principal.getAttributes().get("name");
+        User user = userRepository
                 .findUserByUsername(username)
-                .orElseGet(() -> userRepository.save(new User(username)));
+                .orElseGet(() -> userRepository.save(new User(username,name)));
+        if ((user.getName() == null || user.getName().isBlank()) && name != null) {
+            user.setName(name);
+        }
 
+        userRepository.save(user);
         return new RedirectView("/posts");
     }
 }
