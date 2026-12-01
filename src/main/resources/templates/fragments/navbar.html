@@ -2,14 +2,20 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
 
+<nav th:fragment="navbar" id="navbar" class="navbar">
+    <a th:href="@{/posts}" class="logo"><span class="logo-suit">&#9824;</span>acebook</a>
 
-<nav th:fragment="navbar" id="navbar">
-    <a th:href="@{/posts}">Posts</a>
-    <a th:href="@{/posts_likes}">Likes</a>
-    <div sec:authorize="isAuthenticated()">
+    <div class="nav-links">
+        <a th:href="@{/posts}">Posts</a>
+        <a th:href="@{/posts_likes}">Likes</a>
+    </div>
+
+    <div class="nav-user" sec:authorize="isAuthenticated()">
         <div id="greeting">Signed in as <span sec:authentication="principal.attributes['email']"></span></div>
         <form th:action="@{/logout}" method="post">
             <button type="submit" id="logout-button">Log out</button>
         </form>
     </div>
 </nav>
+
+</html>
