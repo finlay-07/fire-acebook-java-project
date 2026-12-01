@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-    <html xmlns:th="http://www.thymeleaf.org"
-          xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5" >
-    <head lang="en">
-        <meta charset="UTF-8"/>
-        <title>Acebook</title>
-        <link rel="stylesheet" href="/main.css" />
-    </head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Acebook</title>
+    <link rel="stylesheet" th:href="@{/main.css}">
+</head>
     <body>
     <nav th:replace="~{fragments/navbar :: navbar}"></nav>
     <h1>Posts</h1>
@@ -18,8 +18,8 @@
         <p>Content: <input type="text" th:field="*{content}" th:id="new-post-content" /></p>
         <p><input id="submit-new-post" type="submit" value="Submit" /> <input type="reset" value="Reset" /></p>
     </form>
-    <ul style="list-style: none; padding-left: 0;">
-        <li th:each="post: ${posts}" th:id="'post-' + ${post.id}" class="post-item">
+    <ul class="posts-main">
+        <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
             <div th:if="${post.user != null}" style="display: flex; align-items: center; gap: 8px;">
                 <img th:src="${post.user.avatarUrl}" style="width:28px; height:28px; border-radius: 50%;" alt="User Avatar" />
                 <span th:text="${post.user.username}"></span>
