@@ -50,16 +50,35 @@ body {
 }
 
 /* put a little suit in the corner */
-.post-main:before {
-    content: "\2660"; /* the browser will be odd if you just put the emoji, so this number actually means  "♠️" */
+.post-main:before,
+.post-main:after {
+    content: "A\A\2660"; /* A, new line, ♠️ */
+    white-space: pre; /* makes the \A new line actually work */
     position: absolute;
-    top: .5rem;
-    right: .8rem;
-    opacity: .25;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: bold;
+    font-size: 1rem;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--ink);
+    pointer-events: none; /*clicks go through to whatever is underneath */
 }
 
-.post-main:nth-child(even):before { /* picks every 2nd post*/
-    content: "\2666"; /* the browser will be odd if you just put the emoji, so this number actually means "♦️" */
+.post-main:before {
+    top: .5rem;
+    left: .6rem;
+}
+
+.post-main:after {
+    bottom: .5rem;
+    right: .6rem;
+    transform: rotate(180deg);
+}
+
+/* --every second post is the ace of diamonds, in red-- */
+.post-main:nth-child(even):before,
+.post-main:nth-child(even):after {
+    content: "A\A\2666"; /* A, new line, ♦️ */
     color: var(--heart);
 }
 
@@ -85,7 +104,7 @@ article {
 
 /* --top of the page: line it up with the posts */
 body > h1,
-#greeting
+#greeting,
 body > form {
     max-width: 600px;
     margin-left: auto;
@@ -103,6 +122,10 @@ body > form {
     list-style: none;
     padding-left: 0;
     margin: 0 0 .75rem;
+}
+
+/* only show the line if there is at least one comment */
+.post-main ul:has(li) {
     border-top: 1px solid rgba(0,0,0, .08); /* thin line between the post and its comments */
     padding-top: .5rem;
 }
@@ -119,6 +142,8 @@ body > form {
     border-radius: 999px;
     width: 60%;
 }
+
+
 /* --dark mode-- */
 @media (prefers-color-scheme: dark) {
     :root {
@@ -128,7 +153,10 @@ body > form {
         --muted: #a3a89f;
         --shadow: 0 4px 20px rgba(0, 0, 0, .4);
     }
+
+    .post-main,
+    article {
+        border-color: rgba(255,255,255,.08);
+        outline-color: rgba(255,255,255,.12);
+    }
 }
-
-
-
