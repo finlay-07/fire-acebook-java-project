@@ -33,35 +33,35 @@ public class LikesController {
     @Autowired
     LikesRepository likesRepository;
 
-    @GetMapping("/posts_likes")
-    public String index(
-            Model model,
-            @AuthenticationPrincipal OAuth2User principal) {
+//    @GetMapping("/posts")
+//    public String index(
+//            Model model,
+//            @AuthenticationPrincipal OAuth2User principal) {
+//
+//        Iterable<Post> posts = postRepository.findAll();
+//
+//        String email = principal.getAttribute("email");
+//
+//        User currentUser = userRepository
+//                .findUserByUsername(email)
+//                .orElseThrow();
+//
+//        List<Likes> userLikes =
+//                likesRepository.findByUserId(currentUser.getId());
+//
+//        HashMap<Long, Long> likeCounts = new HashMap<>();
+//        for (Post post : posts) {
+//            Long count = likesRepository.countByPostId(post.getId());
+//            likeCounts.put(post.getId(), count);
+//        }
+//        model.addAttribute("posts", posts);
+//        model.addAttribute("userLikes", userLikes);
+//        model.addAttribute("likeCounts", likeCounts);
+//
+//        return "posts/index";
+//    }
 
-        Iterable<Post> posts = postRepository.findAll();
-
-        String email = principal.getAttribute("email");
-
-        User currentUser = userRepository
-                .findUserByUsername(email)
-                .orElseThrow();
-
-        List<Likes> userLikes =
-                likesRepository.findByUserId(currentUser.getId());
-
-        HashMap<Long, Long> likeCounts = new HashMap<>();
-        for (Post post : posts) {
-            Long count = likesRepository.countByPostId(post.getId());
-            likeCounts.put(post.getId(), count);
-        }
-        model.addAttribute("posts", posts);
-        model.addAttribute("userLikes", userLikes);
-        model.addAttribute("likeCounts", likeCounts);
-
-        return "posts/posts_likes";
-    }
-
-    @PostMapping("/posts/posts_likes")
+    @PostMapping("/posts/posts")
     public RedirectView create(
             Likes like,
             @AuthenticationPrincipal OAuth2User principal,
@@ -98,6 +98,6 @@ public class LikesController {
                     "successMessage", "Post liked!");
         }
 
-        return new RedirectView("/posts_likes");
+        return new RedirectView("/posts");
     }
 }
