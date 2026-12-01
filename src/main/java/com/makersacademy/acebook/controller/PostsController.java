@@ -47,6 +47,7 @@ public class PostsController {
                 .getPrincipal();
 
         String userEmail = (String) principal.getAttributes().get("email");
+        String userName = (String) principal.getAttributes().get("name");
 
         /*CHALLENGE: Try and understand what happens if an error occurs here.
         * What template gets brought up?
