@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
-<head>
+<head lang="en">
     <meta charset="UTF-8"/>
     <title>Acebook</title>
     <link rel="stylesheet" th:href="@{/main.css}">
@@ -25,7 +25,20 @@
                 <span th:text="${post.user.username}"></span>
             </div>
             <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
+            <form action="#" th:action="@{/posts/posts}" method="post">
+                <input type="hidden" name="postId" th:value="${post.id}" />
+                <button type="submit" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                    ❤️
+                </button>
 
+                <button type="submit" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                    ♡
+                </button>
+
+            </form>
+            <p>
+                <span th:text="${likeCounts.get(post.id)}"></span>
+                likes</p>
             <ul th:id="'comments-post-' + ${post.id}">
                 <li th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
                     <span th:text="${comment.content}"></span>
