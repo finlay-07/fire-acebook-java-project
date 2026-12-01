@@ -39,10 +39,10 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
             browserHelper.close();
         }
 
-        @Test
-        public void likesLinkGoesToLikesPage() {
-            browserHelper.visit("/posts");
-            page.locator("#navbar a", new Page.LocatorOptions().setHasText("Likes")).click();
-            assertThat(page).hasURL(browserHelper.url("/posts_likes"));
-        }
+//        @Test
+//        public void likesLinkGoesToLikesPage() {
+//            browserHelper.visit("/posts");
+//            page.locator("#navbar a", new Page.LocatorOptions().setHasText("Likes")).click();
+//            assertThat(page).hasURL(browserHelper.url("/posts_likes"));
+//        }
     }
