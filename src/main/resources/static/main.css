@@ -1,27 +1,133 @@
+/* 0.5rem is about 8px, 1rem is about 16px, 1.5rem is about 24px */
+
+/*  --theme variables-- */
+:root {
+    --felt: #0f5132;
+    --card: #fffdf7;
+    --ink: #1c1c1e;
+    --heart: #c8102e;
+    --muted: #6b6b70;
+    --bg: #f1efe9;
+    --radius: 14px;
+    --shadow: 0 2px 6px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06); /* two shadows layered together */
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; /* the system tries each font in order with sans serif as a last resort */
+    line-height: 1.5;
+}
+
+/* --posts list-- */
 .posts-main {
     border-collapse: collapse;
+    list-style: none; /* removes the bullet point */
+    max-width: 600px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
 }
 
 .post-main {
-    border: 1px solid #999;
-    padding: 0.5rem;
+    position: relative;
+    background: var(--card);
+    border: 1px solid rgba(0,0,0,.12);
+    border-radius: 12px;
+    box-shadow: var(--shadow); /*applies the layered shadow */
+    outline: 1px solid rgba(0,0,0,.12); /* inner frame line */
+    outline-offset: -2.25rem; /* pulls the outline inside the card */
+    padding: 3rem; /* keeps text inside the frame */
+    min-height: 140px;
     text-align: left;
-    margin-bottom: 0.5rem;;
+    margin-bottom: 1.25rem;
+    transition: transform .2s ease, box-shadow .2s ease; /* makes the hover effect smooth */
 }
 
+.post-main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0,0,0,.12); /*makes the shadow bigger and darker */
+}
 
+/* put a little suit in the corner */
+.post-main:before {
+    content: "\2660"; /* the browser will be odd if you just put the emoji, so this number actually means  "♠️" */
+    position: absolute;
+    top: .5rem;
+    right: .8rem;
+    opacity: .25;
+}
 
+.post-main:nth-child(even):before { /* picks every 2nd post*/
+    content: "\2666"; /* the browser will be odd if you just put the emoji, so this number actually means "♦️" */
+    color: var(--heart);
+}
 
-
+/* --articles-- */
 article {
-    width: 320px;
-    border: 2px solid #cbd5f5;
+    width: 100%;
+    max-width: 320px; /* fills the space available but never goes beyond 320px */
+    border: 1px solid rgba(0,0,0,.08);
+    border-left: 6px solid var(--felt);
+    border-radius: var(--radius);
     margin-bottom: 24px;
-    /*margin: 32px 0;*/
     padding: 16px;
-    border-left: 6px solid #2563eb;
-    background: #eff6ff;
+    background: var(--card);
+    box-shadow: var(--shadow);
     box-sizing: border-box;
+
+    /* just in case i have left these here */
+    /*background: #eff6ff;*/
+    /*margin: 32px 0;*/
+    /*border: 2px solid #cbd5f5;*/
+    /*border-left: 6px solid #2563eb;*/
+}
+
+/* --top of the page: line it up with the posts */
+body > h1,
+#greeting
+body > form {
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 1rem;
+    box-sizing: border-box;
+}
+
+/* comments inside each post */
+.post-main p{
+    margin-top: 0; /*removes the big gap above the post text */
+}
+
+.post-main ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0 0 .75rem;
+    border-top: 1px solid rgba(0,0,0, .08); /* thin line between the post and its comments */
+    padding-top: .5rem;
+}
+
+.post-main ul li {
+    font-size: .9rem;
+    padding: .2rem 0;
+}
+
+/* --comment box-- */
+.post-main input[type="text"]  {
+    padding: .4rem .6rem;
+    border: 1px solid rgba(0,0,0, .15);
+    border-radius: 999px;
+    width: 60%;
+}
+/* --dark mode-- */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0d1f17;
+        --card: #1b2a23;
+        --ink: #f2efe6;
+        --muted: #a3a89f;
+        --shadow: 0 4px 20px rgba(0, 0, 0, .4);
+    }
 }
 
 

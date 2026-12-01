@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-    <html xmlns:th="http://www.thymeleaf.org"
-          xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5" >
-    <head lang="en">
-        <meta charset="UTF-8"/>
-        <title>Acebook</title>
-        <link rel="stylesheet" href="/main.css" />
-    </head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Acebook</title>
+    <link rel="stylesheet" th:href="@{/main.css}">
+</head>
     <body>
 
     <h1>Posts</h1>
@@ -21,8 +21,8 @@
         <p>Content: <input type="text" th:field="*{content}" th:id="new-post-content" /></p>
         <p><input id="submit-new-post" type="submit" value="Submit" /> <input type="reset" value="Reset" /></p>
     </form>
-    <ul>
-        <li th:each="post: ${posts}" th:id="'post-' + ${post.id}">
+    <ul class="posts-main">
+        <li class="post-main" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
             <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
 
             <ul th:id="'comments-post-' + ${post.id}">
