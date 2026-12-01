@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 
 @Controller
 public class MyProfileController {
@@ -44,7 +45,13 @@ public class MyProfileController {
         String username = (String) principal.getAttributes().get("email");
         User user = userRepository.findUserByUsername(username).orElseThrow();
 
+        List<Post> userPosts = postRepository.findByUserId(user.getId());
+        long totalLikes = 0;
+        for (Post post : userPosts) {
+            totalLikes += likesRepository.countByPostId(post.getId());
+        }
         model.addAttribute("user", user);
+        model.addAttribute("totalLikes", totalLikes);
         return "myprofile";
     }
 

@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface PostRepository extends CrudRepository<Post, Long> {
 public List<Post> findAllByOrderByIdDesc();
+List<Post> findByUserId(Long userId);
 }
