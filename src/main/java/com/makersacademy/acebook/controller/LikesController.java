@@ -6,6 +6,7 @@ import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.LikesRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -13,11 +14,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 public class LikesController {
@@ -32,33 +34,70 @@ public class LikesController {
     LikesRepository likesRepository;
 
     @GetMapping("/posts_likes")
-    public String index(Model model) {
+    public String index(
+            Model model,
+            @AuthenticationPrincipal OAuth2User principal) {
+
         Iterable<Post> posts = postRepository.findAll();
 
+        String email = principal.getAttribute("email");
+
+        User currentUser = userRepository
+                .findUserByUsername(email)
+                .orElseThrow();
+
+        List<Likes> userLikes =
+                likesRepository.findByUserId(currentUser.getId());
+
+        HashMap<Long, Long> likeCounts = new HashMap<>();
+        for (Post post : posts) {
+            Long count = likesRepository.countByPostId(post.getId());
+            likeCounts.put(post.getId(), count);
+        }
         model.addAttribute("posts", posts);
-        model.addAttribute("post", new Post());
-        return "/posts/posts_likes";
+        model.addAttribute("userLikes", userLikes);
+        model.addAttribute("likeCounts", likeCounts);
+
+        return "posts/posts_likes";
     }
-
-
-
 
     @PostMapping("/posts/posts_likes")
-    public RedirectView create(Likes like, @AuthenticationPrincipal OAuth2User principal,
-                               RedirectAttributes redirectAttributes) {
+    public RedirectView create(
+            Likes like,
+            @AuthenticationPrincipal OAuth2User principal,
+            RedirectAttributes redirectAttributes) {
+
         String email = principal.getAttribute("email");
-        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
-        like.setUser_id(Math.toIntExact(currentUser.getId()));
-        like.setLikes(true);
-        likesRepository.save(like);
-        redirectAttributes.addFlashAttribute("successMessage", "Like is successful!");
+
+        User currentUser = userRepository
+                .findUserByUsername(email)
+                .orElseThrow();
+
+        like.setUserId(currentUser.getId());
+
+        if (likesRepository.existsByUserIdAndPostId(
+                currentUser.getId(),
+                like.getPostId())) {
+
+            Likes existingLike = likesRepository
+                    .findByUserIdAndPostId(
+                            currentUser.getId(),
+                            like.getPostId())
+                    .orElseThrow();
+
+            likesRepository.delete(existingLike);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "Post unliked!");
+
+        } else {
+
+            likesRepository.save(like);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "Post liked!");
+        }
+
         return new RedirectView("/posts_likes");
-
     }
-
-
-
-
-
-
 }

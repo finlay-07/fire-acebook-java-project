@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Data
 @Entity
 @Table(name = "LIKES")
 @Getter
@@ -19,17 +18,21 @@ public class Likes {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Integer user_id;
-    private Integer post_id;
-    private boolean likes;
 
+    @Column(name = "user_id")
+    private Long userId;
 
-    public Likes(Long id, Integer user_id, Integer post_id, boolean likes) {
+    @Column(name = "post_id")
+    private Long postId;
+
+    public Likes(Long id, Long user_id, Long post_id) {
         this.id = id;
-        this.user_id = user_id;
-        this.post_id = post_id;
-        this.likes = likes;
+        this.userId = user_id;
+        this.postId = post_id;
     }
 
+    public void setUser_id(Long user_id) {
+        this.userId = user_id;
+    }
 }
 
