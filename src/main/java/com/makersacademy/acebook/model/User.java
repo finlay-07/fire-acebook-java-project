@@ -17,6 +17,8 @@ public class User {
     private Long id;
     private String username;
     private boolean enabled;
+    private String name;
+    private String avatarUrl = "/images/default-avatar.png";
 
     @OneToMany(mappedBy = "user")
     private List<Post> posts = new ArrayList<>();
@@ -33,5 +35,11 @@ public class User {
     public User(String username, boolean enabled) {
         this.username = username;
         this.enabled = enabled;
+    }
+
+    public User(String username, String name) {
+        this.username = username;
+        this.name = name;
+        this.enabled = TRUE;
     }
 }
