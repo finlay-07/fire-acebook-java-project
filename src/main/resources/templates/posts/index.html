@@ -14,10 +14,15 @@
         Hello, you are logged in as <span sec:authentication="principal.attributes['email']"></span>
       </div>
 
-    <form action="#" th:action="@{/posts}" th:object="${post}" method="post">
-        <p>Content: <input type="text" th:field="*{content}" th:id="new-post-content" /></p>
-        <p><input id="submit-new-post" type="submit" value="Submit" /> <input type="reset" value="Reset" /></p>
+    <form class="new-post" action="#" th:action="@{/posts}" th:object="${post}" method="post">
+        <label for="new-post-content" class="new-post-label">New post</label>
+        <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
+        <div class="new-post-actions">
+            <input type="reset" value="Reset" />
+            <input id="submit-new-post" type="submit" value="Submit" />
+        </div>
     </form>
+
     <ul class="posts-main">
         <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
             <div th:if="${post.user != null}" style="display: flex; align-items: center; gap: 8px;">
