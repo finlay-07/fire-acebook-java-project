@@ -10,19 +10,36 @@
 
 <h1>My Profile</h1>
 
-<div style="display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 550px; margin: 50px auto; padding: 48px; font-size: 1.5rem;">
-    <img th:src="${user.avatarUrl}" style="width: 220px; height: 220px; border-radius: 50%; object-fit: cover; margin-bottom: 28px;" alt="Profile avatar" />
+<div style="display: flex; flex-direction: column; align-items: center; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
 
-    <p style="margin: 10px 0;"><strong>Email:</strong> <span th:text="${user.username}"></span></p>
-    <p th:if="${user.name != null}" style="margin: 10px 0;"><strong>Name:</strong> <span th:text="${user.name}"></span></p>
+    <!-- Top Card: User Info & Current Avatar -->
+    <div style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 36px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);">
+        <img th:src="${user.avatarUrl}" style="width: 190px; height: 190px; border-radius: 50%; object-fit: cover; border: 4px solid #f5c542; margin-bottom: 20px;" alt="Profile avatar" />
 
-    <form th:action="@{/myprofile}" method="post" enctype="multipart/form-data" style="margin-top: 32px; width: 100%;">
-        <label for="avatarFile" style="display: block; margin-bottom: 16px; font-weight: bold;">Change Profile Photo</label>
-        <input type="file" id="avatarFile" name="avatarFile" accept="image/*" required style="font-size: 1.2rem; margin-bottom: 20px;" />
-        <br>
-        <button type="submit" style="font-size: 1.3rem; padding: 14px 32px; cursor: pointer;">Save Photo</button>
-    </form>
+        <h2 th:if="${user.name != null}" th:text="${user.name}" style="margin: 0 0 8px 0; font-size: 1.9rem;"></h2>
+        <p style="margin: 0; font-size: 1.2rem; opacity: 0.9;">
+            <strong>Email:</strong> <span th:text="${user.username}"></span>
+        </p>
+    </div>
+
+    <!-- Bottom Card: Stand-Out Upload Zone -->
+    <div style="width: 100%; background: rgba(0, 0, 0, 0.25); border: 2px dashed #f5c542; border-radius: 16px; padding: 32px; text-align: center;">
+        <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #f5c542;">Update Profile Picture</h3>
+        <p style="margin: 0 0 20px 0; font-size: 1rem; opacity: 0.85;">Choose a JPG or PNG from your laptop to replace your avatar</p>
+
+        <form th:action="@{/myprofile}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; align-items: center; gap: 18px;">
+            <input type="file" id="avatarFile" name="avatarFile" accept="image/*" required
+                   style="background: rgba(255, 255, 255, 0.12); padding: 12px 16px; border-radius: 8px; font-size: 1rem; cursor: pointer;" />
+
+            <button type="submit"
+                    style="background-color: #f5c542; color: #1a241b; font-size: 1.15rem; font-weight: bold; padding: 14px 36px; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);">
+                Save New Photo
+            </button>
+        </form>
+    </div>
+
 </div>
+
 
 
 </body>
