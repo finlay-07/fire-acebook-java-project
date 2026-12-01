@@ -21,8 +21,12 @@
         <p>Content: <input type="text" th:field="*{content}" th:id="new-post-content" /></p>
         <p><input id="submit-new-post" type="submit" value="Submit" /> <input type="reset" value="Reset" /></p>
     </form>
-    <ul>
-        <li th:each="post: ${posts}" th:id="'post-' + ${post.id}">
+    <ul style="list-style: none; padding-left: 0;">
+        <li th:each="post: ${posts}" th:id="'post-' + ${post.id}" class="post-item">
+            <div th:if="${post.user != null}" style="display: flex; align-items: center; gap: 8px;">
+                <img th:src="${post.user.avatarUrl}" style="width:28px; height:28px; border-radius: 50%;" alt="User Avatar" />
+                <span th:text="${post.user.username}"></span>
+            </div>
             <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
 
             <ul th:id="'comments-post-' + ${post.id}">
