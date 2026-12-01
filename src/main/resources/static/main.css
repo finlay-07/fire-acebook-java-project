@@ -111,7 +111,6 @@ article {
 
 /* --top of the page: line it up with the posts */
 body > h1,
-#greeting,
 body > form {
     max-width: 600px;
     margin-left: auto;
@@ -152,27 +151,47 @@ body > form {
 
 /* Flash Message Banner */
 #flash-message {
-    background-color: #d4edda; /* Soft green background */
-    color: #155724;            /* Dark green text */
-    border: 1px solid #c3e6cb;
-    padding: 12px 16px;
-    border-radius: 6px;
-    margin-bottom: 15px;
+    position:relative;
+    box-sizing: border-box;
+    width: calc(100% - 2rem); /* leaves space at the sides on small screens */
+    max-width: calc(600px - 2rem); /* same width as the post cards */
+    margin: 1rem auto 15px; /* auto centres it */
+    padding: .9rem 1.25rem .9rem 2.75rem; /* extra left padding makes room for the spade symbol */
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid rgba(0,0,0,.12);
+    border-radius: 12px;
+    box-shadow: inset 6px 0 0 var(--felt), var(--shadow); /* green stripe on the left + card shadow */
+    overflow: hidden;
     animation: hideBanner 3.5s forwards;
+    /*background-color: #d4edda; !* Soft green background *!*/
+    /*color: #155724;            !* Dark green text *!*/
+}
+
+#flash-message:before {
+    content: "\2663"; /*  ♣  */
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%); /* centers it vertically */
+    font-size: 1.2rem;
+    color: var(--felt);
 }
 
 @keyframes hideBanner {
     0%, 80% {
         opacity: 1;
         max-height: 100px;
-        padding: 12px 16px;
+        /*padding: 12px 16px;*/
+        padding: .9rem 1.25rem .9rem 2.75rem;
         margin-bottom: 15px;
         border-width: 1px;
     }
     100% {
         opacity: 0;
         max-height: 0;
-        padding: 0 16px;
+        /*padding: 0 16px;*/
+        padding: 0 1.25rem 0 2.75rem;
         margin-bottom: 0;
         border-width: 0;
         overflow: hidden;
