@@ -22,8 +22,11 @@ public class Post {
     @ToString.Exclude
     private User user;
 
+
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
     private List<Comment> comments = new ArrayList<>();
+
 
     public Post() {}
 
