@@ -11,10 +11,6 @@
 
 <h1>Posts</h1>
 
-<div sec:authorize="isAuthenticated()" id="greeting">
-    Signed in as <span sec:authentication="principal.attributes['email']"></span>
-</div>
-
 <div th:if="${successMessage}" th:text="${successMessage}" class="flash-message"></div>
     <article th:each="post: ${posts}" th:id="'post-' + ${post.id}" >
         <p th:text="${post.content}"></p>
