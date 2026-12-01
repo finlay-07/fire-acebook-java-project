@@ -92,11 +92,11 @@ body {
 /* --articles-- */
 article {
     width: 100%;
-    max-width: 320px; /* fills the space available but never goes beyond 320px */
+    max-width: 600px; /* was 320, now matches main page */
+    margin: 0 auto 24px; /* auto centers */
     border: 1px solid rgba(0,0,0,.08);
     border-left: 6px solid var(--felt);
     border-radius: var(--radius);
-    margin-bottom: 24px;
     padding: 16px;
     background: var(--card);
     box-shadow: var(--shadow);
