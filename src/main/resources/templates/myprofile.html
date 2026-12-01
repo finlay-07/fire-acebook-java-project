@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head lang="en">
+    <meta charset="UTF-8"/>
+    <title>Acebook</title>
+    <link rel="stylesheet" href="/main.css" />
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<h1>My Profile</h1>
+
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 550px; margin: 50px auto; padding: 48px; font-size: 1.5rem;">
+    <img th:src="${user.avatarUrl}" style="width: 220px; height: 220px; border-radius: 50%; object-fit: cover; margin-bottom: 28px;" alt="Profile avatar" />
+
+    <p style="margin: 10px 0;"><strong>Email:</strong> <span th:text="${user.username}"></span></p>
+    <p th:if="${user.name != null}" style="margin: 10px 0;"><strong>Name:</strong> <span th:text="${user.name}"></span></p>
+
+    <form th:action="@{/myprofile}" method="post" enctype="multipart/form-data" style="margin-top: 32px; width: 100%;">
+        <label for="avatarFile" style="display: block; margin-bottom: 16px; font-weight: bold;">Change Profile Photo</label>
+        <input type="file" id="avatarFile" name="avatarFile" accept="image/*" required style="font-size: 1.2rem; margin-bottom: 20px;" />
+        <br>
+        <button type="submit" style="font-size: 1.3rem; padding: 14px 32px; cursor: pointer;">Save Photo</button>
+    </form>
+</div>
+
+
+</body>
+</html>

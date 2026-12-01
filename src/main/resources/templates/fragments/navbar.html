@@ -6,8 +6,7 @@
 <nav th:fragment="navbar" id="navbar">
     <a th:href="@{/posts}">Posts</a>
     <a th:href="@{/posts_likes}">Likes</a>
-    <div sec:authorize="isAuthenticated()">
-        <div id="greeting">Signed in as <span sec:authentication="principal.attributes['email']"></span></div>
+    <a th:href="@{/myprofile}">My Profile</a>
         <form th:action="@{/logout}" method="post">
             <button type="submit" id="logout-button">Log out</button>
         </form>

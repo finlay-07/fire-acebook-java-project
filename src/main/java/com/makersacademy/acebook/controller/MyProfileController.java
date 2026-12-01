@@ -1,0 +1,71 @@
+package com.makersacademy.acebook.controller;
+
+import com.makersacademy.acebook.model.Post;
+import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.repository.CommentRepository;
+import com.makersacademy.acebook.repository.LikesRepository;
+import com.makersacademy.acebook.repository.PostRepository;
+import com.makersacademy.acebook.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.view.RedirectView;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+
+@Controller
+public class MyProfileController {
+    @Autowired
+    UserRepository userRepository;
+
+    @Autowired
+    PostRepository postRepository;
+
+    @Autowired
+    LikesRepository likesRepository;
+
+    @Autowired
+    CommentRepository commentRepository;
+
+
+    @GetMapping("/myprofile")
+    public String myProfilePage(Model model, @AuthenticationPrincipal DefaultOidcUser principal) {
+        String username = (String) principal.getAttributes().get("email");
+        User user = userRepository.findUserByUsername(username).orElseThrow();
+
+        model.addAttribute("user", user);
+        return "myprofile";
+    }
+
+    @PostMapping("/myprofile")
+    public RedirectView updateProfile(@RequestParam("avatarFile") MultipartFile file,
+                                      @AuthenticationPrincipal DefaultOidcUser principal) throws IOException {
+        String username = (String) principal.getAttributes().get("email");
+        User user = userRepository.findUserByUsername(username).orElseThrow();
+
+        if (file != null && !file.isEmpty()) {
+            Files.createDirectories(Paths.get("uploads"));
+            String filename = user.getId() + "_" + file.getOriginalFilename();
+            Path filePath = Paths.get("uploads", filename);
+            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+            user.setAvatarUrl("/uploads/" + filename);
+            userRepository.save(user);
+        }
+
+        return new RedirectView("/myprofile");
+    }
+
+}
+
