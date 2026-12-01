@@ -40,9 +40,9 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
         }
 
         @Test
-        public void likesLinkGoesToLikesPage() {
+        public void MyProfileLinkGoesToMyProfilePage() {
             browserHelper.visit("/posts");
-            page.locator("#navbar a", new Page.LocatorOptions().setHasText("Likes")).click();
-            assertThat(page).hasURL(browserHelper.url("/posts_likes"));
+            page.locator("#navbar a", new Page.LocatorOptions().setHasText("My Profile")).click();
+            assertThat(page).hasURL(browserHelper.url("/myprofile"));
         }
     }

@@ -16,7 +16,7 @@
 
     <form class="new-post" action="#" th:action="@{/posts}" th:object="${post}" method="post">
         <label for="new-post-content" class="new-post-label">New post</label>
-        <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
+        <input type="text" th:field="*{content}" id="new-post-content" placeholder="What's on your mind?" />
         <div class="new-post-actions">
             <input type="reset" value="Reset" />
             <input id="submit-new-post" type="submit" value="Submit" />
