@@ -14,6 +14,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.view.RedirectView;
+import com.makersacademy.acebook.model.Likes;
+import com.makersacademy.acebook.repository.LikesRepository;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import java.util.HashMap;
+import java.util.List;
 
 
 @Controller
@@ -28,14 +34,54 @@ public class PostsController {
     @Autowired
     CommentRepository commentRepository;
 
+    @Autowired
+    LikesRepository likesRepository;
+
+//    @GetMapping("/posts")
+//    public String index(Model model) {
+//        Iterable<Post> posts = postRepository.findAllByOrderByIdDesc();
+//
+//        model.addAttribute("posts", posts);
+//        model.addAttribute("post", new Post());
+//        return "posts/index";
+//    }
+
+
     @GetMapping("/posts")
-    public String index(Model model) {
+    public String index(Model model,
+                        @AuthenticationPrincipal OAuth2User principal) {
+
+        // Retrieve all posts
         Iterable<Post> posts = postRepository.findAllByOrderByIdDesc();
 
+        // Retrieve the currently logged-in user
+        String email = principal.getAttribute("email");
+
+        User currentUser = userRepository
+                .findUserByUsername(email)
+                .orElseThrow();
+
+        // Retrieve the user's likes
+        List<Likes> userLikes =
+                likesRepository.findByUserId(currentUser.getId());
+
+        // Count the likes for each post
+        HashMap<Long, Long> likeCounts = new HashMap<>();
+
+        for (Post post : posts) {
+            Long count = likesRepository.countByPostId(post.getId());
+            likeCounts.put(post.getId(), count);
+        }
+
+        // Send all the information to the HTML template
         model.addAttribute("posts", posts);
         model.addAttribute("post", new Post());
+        model.addAttribute("userLikes", userLikes);
+        model.addAttribute("likeCounts", likeCounts);
+
         return "posts/index";
     }
+
 
     @PostMapping("/posts")
     public RedirectView create(@ModelAttribute Post post) {
