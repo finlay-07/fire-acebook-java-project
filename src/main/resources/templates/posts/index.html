@@ -26,11 +26,12 @@
     <!-- POSTS & LIKES-->
     <ul class="posts-main">
         <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
-            <div th:if="${post.user != null}" style="display: flex; align-items: center; gap: 8px;">
-                <img th:src="${post.user.avatarUrl}" style="width:28px; height:28px; border-radius: 50%;" alt="User Avatar" />
-                <span th:text="${post.user.username}"></span>
+            <div class="post-author" th:if="${post.user != null}">
+                <img class="post-avatar" th:src="${post.user.avatarUrl}" alt="User Avatar" />
+                <span class="post-username" th:text="${post.user.username}"></span>
             </div>
             <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
+            <div class="post-actions">
             <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
                 <input type="hidden" name="postId" th:value="${post.id}" />
                 <button type="submit" class="like-button" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
@@ -44,6 +45,7 @@
             <p>
                 <span th:text="${likeCounts.get(post.id)}"></span>
                 likes</p>
+          </div>
             <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
                 <li class="comment" th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
