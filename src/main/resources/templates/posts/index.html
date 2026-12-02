@@ -10,9 +10,9 @@
     <nav th:replace="~{fragments/navbar :: navbar}"></nav>
     <h1>Posts</h1>
 
-    <div id="flash-message" sec:authorize="isAuthenticated()" >
+    <div id="flash-message" th:if="${justLoggedIn}" sec:authorize="isAuthenticated()">
         Hello, you are logged in as <span sec:authentication="principal.attributes['email']"></span>
-      </div>
+    </div>
     <!-- NEW POSTS -->
     <form class="new-post" action="#" th:action="@{/posts}" th:object="${post}" method="post">
         <label for="new-post-content" class="new-post-label">New post</label>
