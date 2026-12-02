@@ -158,7 +158,6 @@ body > h1 {
 .post-main ul {
     list-style: none;
     padding-left: 0;
-    margin: .75rem 0;
 }
 
 /* only show the line if there is at least one comment */
@@ -583,4 +582,20 @@ button[id^="submit-comment-"]:hover {
     .post-main input[type="text"] {
         border-color: rgba(255,255,255,.15);
     }
+
+    .like-button, .unlike-button {
+        background: transparent;
+        border: none;
+        margin: 0;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 1.5rem;
+    }
+
+    .unlike-button {
+        color: #65676b;
+    }
+
+
+
 }
