@@ -20,6 +20,8 @@ public class Post {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String content;
+    private String title;
+    private String photos;
 
     @ManyToOne
     @JoinColumn(name = "user_id")

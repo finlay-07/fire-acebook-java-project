@@ -1,5 +1,9 @@
 package com.makersacademy.acebook.controller;
-
+import java.nio.file.*;
+import java.util.UUID;
+import java.io.IOException;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 import com.makersacademy.acebook.model.Comment;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
@@ -16,13 +20,18 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.RedirectView;
 import com.makersacademy.acebook.model.Likes;
 import com.makersacademy.acebook.repository.LikesRepository;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
+
+import javax.imageio.ImageIO;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 
 
 @Controller
@@ -39,6 +48,8 @@ public class PostsController {
 
     @Autowired
     LikesRepository likesRepository;
+
+
 
 //    @GetMapping("/posts")
 //    public String index(Model model) {
@@ -83,6 +94,7 @@ public class PostsController {
         }
 
         // Send all the information to the HTML template
+        model.addAttribute("posts", posts);
         model.addAttribute("post", new Post());
         model.addAttribute("userLikes", userLikes);
         model.addAttribute("likeCounts", likeCounts);
@@ -95,34 +107,46 @@ public class PostsController {
         return "posts/index";
     }
 
+    @PostMapping("/posts_page")
+    public RedirectView create(
+            @ModelAttribute Post post,
+            @RequestParam(value = "photoFile", required = false)
+            MultipartFile photoFile) throws IOException {
 
-    @PostMapping("/posts")
-    public RedirectView create(@ModelAttribute Post post) {
-        /*CHALLENGE: Do you notice anything about this bit of code? Is it already in use someplace else?
-        Could you maybe think of a way to make retrieving principal information easier throughout your app?*/
         DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
                 .getContext()
                 .getAuthentication()
                 .getPrincipal();
 
         String userEmail = (String) principal.getAttributes().get("email");
-        String userName = (String) principal.getAttributes().get("name");
 
-        /*CHALLENGE: Try and understand what happens if an error occurs here.
-        * What template gets brought up?
-        * What mechanism tells Springboot to load that template?
-        * How can you use it to your advantage on your own routes to handle errors in a user-friendly-way?*/
-            User loggedInUser = userRepository
-                    .findUserByUsername(userEmail)
-                    .orElseThrow(() -> new IllegalStateException(
-                            "Operation failed - try again later"
-                    ));
+        User loggedInUser = userRepository
+                .findUserByUsername(userEmail)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Operation failed - try again later"
+                ));
 
-        System.out.println(loggedInUser);
-            post.setUser(loggedInUser);
+        post.setUser(loggedInUser);
+        post.setPhotos(null);
 
-            postRepository.save(post);
-            return new RedirectView("/posts");
+        if (photoFile != null && !photoFile.isEmpty()) {
+
+            Files.createDirectories(Paths.get("uploads"));
+
+            String filename = UUID.randomUUID() + "_" +
+                    Paths.get(photoFile.getOriginalFilename()).getFileName();
+
+            Path filePath = Paths.get("uploads", filename);
+
+            Files.copy(photoFile.getInputStream(), filePath,
+                    StandardCopyOption.REPLACE_EXISTING);
+
+            post.setPhotos("/uploads/" + filename);
+        }
+
+        postRepository.save(post);
+
+        return new RedirectView("/posts");
     }
     // Handles form submissions sent to /posts/{id}/comments for a specific post
     @PostMapping("/posts/{postId}/comments")
@@ -154,5 +178,16 @@ public class PostsController {
         }
         // redirects back to GET /posts so the updated list renders smoothly
         return new RedirectView("/posts");
+    }
+
+
+
+    @GetMapping("/posts_page")
+    public String posts_page(Model model,
+                             @AuthenticationPrincipal OAuth2User principal) {
+        model.addAttribute("post", new Post());
+        return "posts/posts_page";
+
+
     }
 }
