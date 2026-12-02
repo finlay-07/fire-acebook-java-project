@@ -112,6 +112,41 @@ public class PostTest {
     }
 
     @Test
+    public void testUserCanNavigateToANewPage(){
+        browserHelper.visit("/posts");
+        page.locator("#new-post-content").fill("This is a new test post and should appear on another page");
+        page.locator("#submit-new-post").click();
+//        for (int i = 0; i < 13; i++) {
+//            page.locator("#new-post-content").fill("This is a new test post");
+//            page.locator("button:has-text('Submit')").click();
+//        }
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator("#new-post-content").fill("This is a new test post");
+        page.locator("#submit-new-post").click();
+        page.locator(".page-button").first().click();
+
+        assertThat(page.getByText("This is a new test post and should appear on another page")).isVisible();
+
+    }
+
+    @Test
     public void testCanAddMultiplePosts() {
         browserHelper.visit("/posts");
 
