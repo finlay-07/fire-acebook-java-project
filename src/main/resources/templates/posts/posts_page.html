@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<head lang="en">
+    <meta charset="UTF-8"/>
+    <title>Acebook</title>
+    <link rel="stylesheet" th:href="@{/main.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<h1>Create your post</h1>
+
+<div id="flash-message" sec:authorize="isAuthenticated()" >
+    Hello, you are logged in as <span sec:authentication="principal.attributes['email']"></span>
+</div>
+
+<form enctype="multipart/form-data" class="new-post" action="#" th:action="@{/posts_page}" th:object="${post}" method="post">
+    <label for="new-post-content" class="new-post-label">New post</label>
+    <input type="text" th:field="*{title}" th:id="new-title-content" placeholder="Title" /> <br>
+    <label for="new-photo" class="photo-upload">  📷 Want to upload a photo?</label> <br>
+    <input type="file" name="photoFile" id="new-photo" accept="image/*" />
+    <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
+    <div class="new-post-actions">
+        <input type="reset" value="Reset" />
+        <input id="submit-new-post" type="submit" value="Submit" />
+    </div>
+</form>
+</body>
+</html>
