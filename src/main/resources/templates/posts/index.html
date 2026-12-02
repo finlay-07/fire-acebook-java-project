@@ -13,6 +13,15 @@
     <div id="flash-message" sec:authorize="isAuthenticated()" >
         Hello, you are logged in as <span sec:authentication="principal.attributes['email']"></span>
       </div>
+
+<!--    <form class="new-post" action="#" th:action="@{/posts}" th:object="${post}" method="post">-->
+<!--        <label for="new-post-content" class="new-post-label">New post</label>-->
+<!--        <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />-->
+<!--        <div class="new-post-actions">-->
+<!--            <input type="reset" value="Reset" />-->
+<!--            <input id="submit-new-post" type="submit" value="Submit" />-->
+<!--        </div>-->
+<!--    </form>-->
     <!-- NEW POSTS -->
     <form class="new-post" action="#" th:action="@{/posts}" th:object="${post}" method="post">
         <label for="new-post-content" class="new-post-label">New post</label>
@@ -30,8 +39,14 @@
                 <img class="post-avatar" th:src="${post.user.avatarUrl}" alt="User Avatar" />
                 <span class="post-username" th:text="${post.user.username}"></span>
             </div>
-            <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
-            <div class="post-actions">
+            <br class="space">
+
+            <div class="post-body">
+            <img class="post-photos" th:src="${post.photos}" th:id = "'post-photos-' + ${post.id}" th:if="${post.photos !=null}" alt="Post photos"/>
+                <div class="post-text">
+                   <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
+                   <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p> </div>
+            </div>
             <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
                 <input type="hidden" name="postId" th:value="${post.id}" />
                 <button type="submit" class="like-button" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
