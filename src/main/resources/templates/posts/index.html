@@ -47,9 +47,6 @@
                    <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
                    <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p> </div>
             </div>
-            <form action="#" th:action="@{/posts/posts}" method="post">
-            <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
-            <div class="post-actions">
             <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
                 <input type="hidden" name="postId" th:value="${post.id}" />
                 <button type="submit" class="like-button" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
