@@ -24,6 +24,7 @@ public class User {
     private boolean enabled;
     private String name;
     private String avatarUrl = "/images/default-avatar.png";
+    private String bio;
 
     @OneToMany(mappedBy = "user")
     private List<Post> posts = new ArrayList<>();

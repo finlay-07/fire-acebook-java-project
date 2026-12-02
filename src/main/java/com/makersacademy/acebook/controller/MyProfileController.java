@@ -107,6 +107,16 @@ public class MyProfileController {
         return new RedirectView("/posts?page=" + targetPage + "#post-" + postId);
     }
 
+    @PostMapping("/myprofile/bio")
+    public RedirectView updateBio(@RequestParam("bio") String bio,
+                                  @AuthenticationPrincipal DefaultOidcUser principal) {
+        String username = (String) principal.getAttributes().get("email");
+        User user = userRepository.findUserByUsername(username).orElseThrow();
+        user.setBio(bio);
+        userRepository.save(user);
+
+        return new RedirectView("/myprofile");
+    }
 
 }
 

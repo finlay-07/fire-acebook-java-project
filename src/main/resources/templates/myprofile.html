@@ -22,14 +22,35 @@
         <p  id= username; style="margin: 0; font-size: 1.2rem; opacity: 0.9;">
             <strong>Username:</strong> <span th:text="${user.username}"></span>
         </p>
+
+        <p th:if="${user.bio != null and !user.bio.isEmpty()}"
+           id="user-bio"
+           style="margin: 8px 0 14px 0; font-size: 1.15rem;">
+            <strong>Bio:</strong> <span th:text="${user.bio}"></span>
+        </p>
+
+
     </div>
 
     <!--====================================================================================================================-->
 
     <!-- Bottom Card: Stand-Out Upload Zone -->
     <div style="width: 100%; background: rgba(0, 0, 0, 0.25); border: 2px dashed #f5c542; border-radius: 16px; padding: 32px; text-align: center;">
+
+        <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #f5c542;">Update Bio</h3>
+        <p style="margin: 0 0 20px 0; font-size: 1rem; opacity: 0.85;"> Write a short description about yourself </p>
+
+        <form th:action="@{/myprofile/bio}" method="post" style="display: flex; margin-top: 10px; flex-direction: column; align-items: center; gap: 18px;">
+
+            <input type="text" id="bio-input" name="bio"  placeholder="Write a short bio..." style="background: rgba(255, 255, 255, 0.12); padding: 12px 16px; border-radius: 8px; font-size: 1rem; cursor: pointer;" />
+
+            <button type="submit" id="save-bio-button" style="background-color: #f5c542; color: #1a241b; font-size: 1.15rem; font-weight: bold; padding: 14px 36px; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);">Save Bio</button>
+        </form>
+
+        <br>
         <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #f5c542;">Update Profile Picture</h3>
         <p style="margin: 0 0 20px 0; font-size: 1rem; opacity: 0.85;">Choose a JPG or PNG from your laptop to replace your avatar</p>
+
 
         <form th:action="@{/myprofile}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; align-items: center; gap: 18px;">
             <input type="file" id="avatarFile" name="avatarFile" accept="image/*" required
@@ -47,7 +68,7 @@
 <!--====================================================================================================================-->
 
 <!-- Bottom Card: Total Likes Received  Dropdown -->
-<div id="Likes Received"; style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
 
     <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 32px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
         <summary style="font-size: 1.6rem; font-weight: bold; color: #f5c542; list-style: none;">
@@ -79,7 +100,7 @@
                        th:href="@{'/posts/jump/' + ${comment.post.id}}"
                        style="text-decoration: none; color: inherit; display: block;">
                         <small style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
-                            On post: "<span th:text="${comment.post.content}"></span>" From: "<span th:text="${comment.user.username}"></span>" ↗
+                            On post: <span th:text="${comment.post.title}"></span> From: <span th:text="${comment.user.username}"></span> ↗
                         </small>
                         <span th:text="${comment.content}"></span>
                     </a>
@@ -114,7 +135,7 @@
                        th:href="@{'/posts/jump/' + ${comment.post.id}}"
                        style="text-decoration: none; color: inherit; display: block;">
                         <small style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
-                            On post: "<span th:text="${comment.post.content}"></span>" Posted By: "<span th:text="${comment.post.user.username}"></span>" ↗
+                            On post: <span th:text="${comment.post.title}"></span> Creator: <span th:text="${comment.post.user.username}"></span> ↗
                         </small>
                         <span th:text="${comment.content}"></span>
                     </a>
@@ -146,7 +167,7 @@
                     <a th:href="@{'/posts/jump/' + ${post.id}}"
                        style="text-decoration: none; color: inherit; display: block;">
                         <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
-                            From: <span th:text="${post.user.username}"></span> ↗
+                            Creator: <span th:text="${post.user.username}"></span> ↗
                         </small>
                         <span th:text="${post.content}"></span>
                     </a>
@@ -155,6 +176,36 @@
         </div>
     </details>
 </div>
+
+
+<!--====================================================================================================================-->
+<!----><!-- Bottom Card: Compact Saved Posts Dropdown -->
+<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+
+    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
+        <summary id="saved-posts-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
+            Saved Posts (<span th:text="${userLikedPosts.size()}">0</span>) ▾
+        </summary>
+
+        <div id="saved-posts-list" style="margin-top: 14px; text-align: left;">
+            <p th:if="${userLikedPosts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                You haven't saved any posts yet.
+            </p>
+            <ul th:unless="${userLikedPosts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                <li th:each="post : ${userLikedPosts}" class="profile-post-item">
+                    <a th:href="@{'/posts/jump/' + ${post.id}}"
+                       style="text-decoration: none; color: inherit; display: block;">
+                        <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
+                            Creator: <span th:text="${post.user.username}"></span> ↗
+                        </small>
+                        <span th:text="${post.content}"></span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </details>
+</div>
+
 
 
 <!--====================================================================================================================-->
@@ -175,7 +226,7 @@
                     <a th:href="@{'/posts/jump/' + ${post.id}}"
                        style="text-decoration: none; color: inherit; display: block;">
                         <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
-                            Title PLaceholder: <span th:text="${post.user.username}"></span> ↗
+                            Title: <span th:text="${post.title}"></span> ↗
                         </small>
                         <span th:text="${post.content}"></span>
                     </a>
@@ -183,8 +234,6 @@
             </ul>
         </div>
     </details>
-
-
 </div>
 
 

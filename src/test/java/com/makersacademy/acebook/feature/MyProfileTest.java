@@ -135,7 +135,8 @@ public class MyProfileTest {
         page.locator("summary", new Page.LocatorOptions().setHasText("My Comments")).click();
         page.locator("#my-comments-list a").first().click();
 
-        assertThat(page).hasURL(Pattern.compile(".*/posts#post-" + post.getId() + "$"));
+        assertThat(page).hasURL(Pattern.compile(".*/posts(\\?.*)?#post-" + post.getId() + "$"));
+
     }
 
     @Test
@@ -158,5 +159,22 @@ public class MyProfileTest {
         page.locator("summary", new Page.LocatorOptions().setHasText("My Posts")).click();
         assertThat(page.locator("#my-posts-list")).isVisible();
     }
+
+    @Test
+    public void testUserCanSeeTheirSavedPosts() {
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("Saved Posts")).click();
+        assertThat(page.locator("#saved-posts-list")).isVisible();
+    }
+
+    @Test
+    public void testUserCanUpdateBio() {
+        browserHelper.visit("/myprofile");
+        page.fill("#bio-input", "Hello, this is my new bio!");
+        page.click("#save-bio-button");
+
+        assertThat(page.locator("body")).containsText("Hello, this is my new bio!");
+    }
+
 
 }
