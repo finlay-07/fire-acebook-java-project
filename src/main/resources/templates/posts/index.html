@@ -30,13 +30,13 @@
                 <span th:text="${post.user.username}"></span>
             </div>
             <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
-            <form action="#" th:action="@{/posts/posts}" method="post">
+            <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
                 <input type="hidden" name="postId" th:value="${post.id}" />
-                <button type="submit" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                <button type="submit" class="like-button" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
                     ❤️
                 </button>
 
-                <button type="submit" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
                     ♡
                 </button>
 
