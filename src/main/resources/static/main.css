@@ -25,7 +25,7 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif; /* the system tries each font in order with sans serif as a last resort */
     line-height: 1.5;
     background-color: var(--table);
-    background-image:   /* this is jus the SVG image se we dont need the save the img - its a felt texture */
+    background-image:   /* this is just the SVG image se we dont need the save the img - its a felt texture */
             url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),
             radial-gradient(ellipse at 50% 35%, var(--table) 0%, var(--table-edge) 100%);
     background-attachment: fixed;
@@ -163,7 +163,7 @@ body > h1 {
 
 /* only show the line if there is at least one comment */
 .post-main ul:has(li) {
-    border-top: 1px solid rgba(0,0,0, .08); /* thin line between the post and its comments */
+    border-top: 1px solid var(--nav-line); /* thin line between the post and its comments */
     padding-top: .5rem;
 }
 
