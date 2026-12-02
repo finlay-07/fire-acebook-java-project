@@ -195,13 +195,22 @@ public class PostTest {
 
     @Test
     public void testFlashMessageAppearsAndDisappears() {
-        browserHelper.visit("/posts");
+        browserHelper.visit("/users/after-login");
 
         Locator flashMessage = page.locator("#flash-message");
         assertThat(flashMessage).isVisible();
         assertThat(flashMessage).containsText("Hello, you are logged in as " + testUser.getUsername());
 
-        // Wait for the 3.5s CSS animation to finish and verify the banner is hidden
         assertThat(flashMessage).isHidden();
+    }
+
+    @Test
+    public void testFlashMessageOnlyShowsOnceAfterLogin() {
+        browserHelper.visit("/users/after-login");
+        assertThat(page.locator("#flash-message")).isVisible();
+
+        // any later page load (e.g. after liking or commenting) should not show it again
+        browserHelper.visit("/posts");
+        assertThat(page.locator("#flash-message")).hasCount(0);
     }
 }
