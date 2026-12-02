@@ -8,6 +8,9 @@ import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import net.minidev.json.JSONUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.stereotype.Controller;
@@ -47,12 +50,18 @@ public class PostsController {
 //    }
 
 
+
     @GetMapping("/posts")
     public String index(Model model,
-                        @AuthenticationPrincipal OAuth2User principal) {
+                        @AuthenticationPrincipal OAuth2User principal,
+                        @RequestParam(defaultValue = "0") int page) {
 
         // Retrieve all posts
-        Iterable<Post> posts = postRepository.findAllByOrderByIdDesc();
+        // Iterable<Post> posts = postRepository.findAllByOrderByIdDesc();
+        int pageNumber = Math.max(0, page);
+        Page<Post> postsPage = postRepository.findAll(PageRequest.of(pageNumber, 10, Sort.by(Sort.Direction.DESC, "id")));
+        List<Post> posts = postsPage.getContent();
+
 
         // Retrieve the currently logged-in user
         String email = principal.getAttribute("email");
@@ -74,10 +83,14 @@ public class PostsController {
         }
 
         // Send all the information to the HTML template
-        model.addAttribute("posts", posts);
         model.addAttribute("post", new Post());
         model.addAttribute("userLikes", userLikes);
         model.addAttribute("likeCounts", likeCounts);
+        model.addAttribute("posts", posts); //getting posts
+        model.addAttribute("currentPage", pageNumber); //getting the current page
+        model.addAttribute("totalPages", postsPage.getTotalPages()); //getting the total number of pages
+        model.addAttribute("hasNext", postsPage.hasNext()); //bool whether there is a page after
+        model.addAttribute("hasPrevious", postsPage.hasPrevious()); //bool whether there is a page before
 
         return "posts/index";
     }
