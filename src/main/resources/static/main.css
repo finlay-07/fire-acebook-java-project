@@ -75,7 +75,6 @@ body {
 
 /* --posts list-- */
 .posts-main {
-    border-collapse: collapse;
     list-style: none; /* removes the bullet point */
     max-width: var(--card-width);
     margin: 1.5rem auto;
@@ -93,8 +92,6 @@ body {
     outline: 1px solid rgba(0,0,0,.12); /* inner frame line */
     outline-offset: -2.25rem; /* pulls the outline inside the card */
     padding: 3rem; /* keeps text inside the frame */
-    min-height: 140px;
-    text-align: left;
     margin-bottom: 1.25rem;
     transition: transform .2s ease, box-shadow .2s ease; /* makes the hover effect smooth */
     aspect-ratio: 5 / 7; /* real playing card shapr */
@@ -153,26 +150,6 @@ body {
     color: var(--ink);
 }
 
-/* --articles-- */
-article {
-    width: 100%;
-    max-width: 600px; /* was 320, now matches main page */
-    margin: 0 auto 24px; /* auto centers */
-    border: 1px solid rgba(0,0,0,.08);
-    border-left: 6px solid var(--felt);
-    border-radius: var(--radius);
-    padding: 16px;
-    background: var(--card);
-    box-shadow: var(--shadow);
-    box-sizing: border-box;
-
-    /* just in case i have left these here */
-    /*background: #eff6ff;*/
-    /*margin: 32px 0;*/
-    /*border: 2px solid #cbd5f5;*/
-    /*border-left: 6px solid #2563eb;*/
-}
-
 /* --top of the page: line it up with the posts */
 body > h1,
 body > form {
@@ -188,25 +165,13 @@ body > h1 {
     font-family: Georgia, "Times New Roman", serif;
 }
 
-/* comments inside each post */
-.post-main p{
-    margin-top: 0; /*removes the big gap above the post text */
-}
-
-.post-main ul {
-    list-style: none;
-    padding-left: 0;
-}
-
 /* only show the line if there is at least one comment */
+/* posts hold about 4 comments, then it scrolls within the card */
 .post-main ul:has(li) {
     border-top: 1px solid var(--nav-line); /* thin line between the post and its comments */
     padding-top: .5rem;
-}
-
-.post-main ul li {
-    font-size: .9rem;
-    padding: .2rem 0;
+    max-height: 260px;
+    overflow-y: auto;
 }
 
 /* --comment form: box and button on one row-- */
@@ -230,12 +195,6 @@ body > h1 {
 .post-main input[type="text"]:focus {
     outline: none;
     border-color: var(--felt);  /* green edge while typing */
-}
-
-/* posts hold about 4 comments, then it scrolls within the card */
-.post-main ul:has(li) {
-    max-height: 260px;
-    overflow-y: auto;
 }
 
 /* --comment button: green outline, fills in on hover-- */
@@ -272,8 +231,6 @@ button[id^="submit-comment-"]:hover {
     box-shadow: inset 6px 0 0 var(--felt), var(--shadow); /* green stripe on the left + card shadow */
     overflow: hidden;
     animation: hideBanner 3.5s forwards;
-    /*background-color: #d4edda; !* Soft green background *!*/
-    /*color: #155724;            !* Dark green text *!*/
 }
 
 #flash-message:before {
@@ -290,7 +247,6 @@ button[id^="submit-comment-"]:hover {
     0%, 80% {
         opacity: 1;
         max-height: 100px;
-        /*padding: 12px 16px;*/
         padding: .9rem 1.25rem .9rem 2.75rem;
         margin-bottom: 15px;
         border-width: 1px;
@@ -298,11 +254,9 @@ button[id^="submit-comment-"]:hover {
     100% {
         opacity: 0;
         max-height: 0;
-        /*padding: 0 16px;*/
         padding: 0 1.25rem 0 2.75rem;
         margin-bottom: 0;
         border-width: 0;
-        overflow: hidden;
         visibility: hidden;
     }
 }
@@ -543,17 +497,12 @@ button[id^="submit-comment-"]:hover {
 }
 
 /* --like button and count on one row, under the post text-- */
-.post-main form[action="/posts/posts"] {
-    display: inline-flex;   /* sits on a line with what comes next */
-    vertical-align: middle;
+.like-form {
     margin: 0;
 }
 
-/* the "0 likes" paragraph straight after the like form */
-.post-main form[action="/posts/posts"] + p {
-    display: inline-block;
-    vertical-align: middle;
-    margin: 0 0 0 .5rem;    /* small gap after the button, space below the row */
+.post-actions p {
+    margin: 0;
     font-size: .95rem;
 }
 
@@ -676,37 +625,14 @@ button[id^="submit-comment-"]:hover {
         border-color: rgba(255,255,255,.15);
     }
 
-    .like-button, .unlike-button {
-        background: transparent;
-        border: none;
-        margin: 0;
-        padding: 0;
-        border-radius: 50%;
-        font-size: 1.5rem;
-    }
-
-    .unlike-button {
-        color: #65676b;
-    }
     .post-avatar {
         box-shadow: 0 0 0 2px var(--card),
         0 0 0 3.5px #8fd1a8;
     }
 
-    .pages{
-        justify-content: center;
-        gap: 12px;
-        margin: 28px 0;
-        display: flex;
-    }
-
-    .page-button{
-        padding: 8px 18px;
-        font-weight: 500;
+    .page-button {
         color: #8fd1a8;
-        background: transparent;
-        border-radius: 999px;
-        border: 2px solid #8fd4a8;
+        border-color: #8fd1a8;
     }
 
     .page-button:hover {
