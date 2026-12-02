@@ -39,7 +39,6 @@
                 <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
                     ♡
                 </button>
-
             </form>
             <p>
                 <span th:text="${likeCounts.get(post.id)}"></span>
@@ -57,6 +56,17 @@
             </form>
         </li>
     </ul>
+    <div class = "pages">
+        <a th:if="${hasPrevious}" class="page-button" th:href="@{/posts(page=${currentPage - 1})}">
+            Previous
+        </a>
+        <a th:if="${hasNext}" class="page-button" th:href="@{/posts(page=${currentPage + 1})}">
+            Next
+        </a>
+    </div>
+
+
+
 
     </body>
 </html>

@@ -30,6 +30,40 @@ body {
             radial-gradient(ellipse at 50% 35%, var(--table) 0%, var(--table-edge) 100%);
     background-attachment: fixed;
 }
+.like-button, .unlike-button {
+    background: transparent;
+    border: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.5rem;
+}
+
+.unlike-button {
+    color: #65676b;
+}
+
+
+.pages{
+    justify-content: center;
+    gap: 12px;
+    margin: 28px 0;
+    display: flex;
+}
+
+.page-button{
+    padding: 8px 18px;
+    font-weight: 500;
+    color: #1e4d34;
+    border: 2px solid #1e4d34;
+    background: transparent;
+    border-radius: 999px;
+}
+
+.page-button:hover {
+    background: #1e4d34;
+    color: #fdfcf7;
+}
 
 /*space between each post*/
 .post-item {
@@ -562,6 +596,27 @@ button[id^="submit-comment-"]:hover {
         color: #65676b;
     }
 
+    .pages{
+        justify-content: center;
+        gap: 12px;
+        margin: 28px 0;
+        display: flex;
+    }
 
+    .page-button{
+        padding: 8px 18px;
+        font-weight: 500;
+        color: #8fd1a8;
+        background: transparent;
+        border-radius: 999px;
+        border: 2px solid #8fd4a8;
+    }
+
+    .page-button:hover {
+        background: var(--felt);
+        color: #fff;
+        border-color: var(--felt);
+
+    }
 
 }
