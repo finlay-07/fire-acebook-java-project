@@ -13,7 +13,7 @@
     <div id="flash-message" sec:authorize="isAuthenticated()" >
         Hello, you are logged in as <span sec:authentication="principal.attributes['email']"></span>
       </div>
-
+    <!-- NEW POSTS -->
     <form class="new-post" action="#" th:action="@{/posts}" th:object="${post}" method="post">
         <label for="new-post-content" class="new-post-label">New post</label>
         <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
@@ -23,6 +23,7 @@
         </div>
     </form>
 
+    <!-- POSTS & LIKES-->
     <ul class="posts-main">
         <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
             <div th:if="${post.user != null}" style="display: flex; align-items: center; gap: 8px;">
@@ -44,13 +45,19 @@
             <p>
                 <span th:text="${likeCounts.get(post.id)}"></span>
                 likes</p>
+            <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
-                <li th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
-                    <span th:text="${comment.content}"></span>
-                    <span th:if="${comment.user != null}" th:text="' — ' + ${comment.user.username}"></span>
+                <li class="comment" th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
+                    <img class="comment-avatar"
+                         th:src="${comment.user != null ? comment.user.avatarUrl : '/images/default-avatar.png'}"
+                         alt="" />
+                    <div class="comment-bubble">
+                        <span class="comment-author" th:if="${comment.user != null}" th:text="${comment.user.username}"></span>
+                        <span class="comment-text" th:text="${comment.content}"></span>
+                    </div>
                 </li>
             </ul>
-
+            <!-- ADD COMMENT -->
             <form th:action="@{/posts/{postId}/comments(postId=${post.id})}" method="post" th:id="'comment-form-' + ${post.id}">
                 <input type="text" name="content" th:id="'comment-input-' + ${post.id}" placeholder="Add a comment..." required />
                 <button type="submit" th:id="'submit-comment-' + ${post.id}">Comment</button>
