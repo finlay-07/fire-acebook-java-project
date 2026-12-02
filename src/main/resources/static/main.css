@@ -511,6 +511,40 @@ button[id^="submit-comment-"]:hover {
     font-size: .95rem;
 }
 
+/* comments - avatar on the left, bubble with name and text on the right */
+.post-main .comment {
+    display: flex; /*avatar and bubble side by side */
+    align-items: flex-start; /* avatar lines up with top of bubble */
+    gap: .5rem;
+    padding: .3rem 0;
+}
+.comment-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%; /* round the circle */
+    object-fit: cover; /* fills the circle without getting shrunk*/
+    flex-shrink: 0; /* neve gets squashed by a comment*/
+}
+
+.comment-bubble {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: .45rem .85rem;
+    max-width: 85%; /*long comments wrap instead of filling the whole card */
+}
+
+.comment-author {
+    display: block; /* puts it on its own line */
+    font-weight: 600;
+    font-size: .85rem;
+}
+
+.comment-text {
+    display: block;
+    font-size: .9rem;
+    overflow-wrap: anywhere; /* very long words or links wrap instead of overflowing */
+}
+
 /* --dark mode-- */
 @media (prefers-color-scheme: dark) {
     :root {
