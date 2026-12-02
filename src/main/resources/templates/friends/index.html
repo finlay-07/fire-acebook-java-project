@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Acebook</title>
+    <link rel="stylesheet" th:href="@{/main.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<h1>Find friends</h1>
+
+<ul>
+    <li th:each="user : ${otherUsers}">
+        <img class="post-avatar" th:src="${user.avatarUrl}" alt="" />
+        <span class="post-username" th:text="${user.username}"></span>
+        <form th:action="@{/friends/{id}(id=${user.id})}" method="post">
+            <button type="submit" th:id="'add-friend-' + ${user.id}">Add friend</button>
+        </form>
+    </li>
+</ul>
+</body>
+</html>

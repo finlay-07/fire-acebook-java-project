@@ -1,8 +1,9 @@
 package com.makersacademy.acebook.model;
 
-import com.google.errorprone.annotations.InlineMeValidationDisabled;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 @Data
 @Entity
 @Table(name = "FRIENDSHIPS")
@@ -17,12 +18,11 @@ public class Friendship {
     private User user;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
-    private User userFriend;
+    @JoinColumn(name = "friend_id")
+    private User friend;
 
-    public Friendship(User user, User userFriend) {
+    public Friendship(User user, User friend) {
         this.user = user;
-        this.userFriend = userFriend;
+        this.friend = friend;
     }
 }
-
