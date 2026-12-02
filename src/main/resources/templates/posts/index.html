@@ -10,9 +10,9 @@
     <nav th:replace="~{fragments/navbar :: navbar}"></nav>
     <h1>Posts</h1>
 
-    <div id="flash-message" sec:authorize="isAuthenticated()" >
+    <div id="flash-message" th:if="${justLoggedIn}" sec:authorize="isAuthenticated()">
         Hello, you are logged in as <span sec:authentication="principal.attributes['email']"></span>
-      </div>
+    </div>
 
 <!--    <form class="new-post" action="#" th:action="@{/posts}" th:object="${post}" method="post">-->
 <!--        <label for="new-post-content" class="new-post-label">New post</label>-->
@@ -42,25 +42,30 @@
             <br class="space">
 
             <div class="post-body">
-            <img class="post-photos" th:src="${post.photos}" th:id = "'post-photos-' + ${post.id}" th:if="${post.photos !=null}" alt="Post photos"/>
+                <img class="post-photos" th:src="${post.photos}" th:id="'post-photos-' + ${post.id}" th:if="${post.photos != null}" alt="Post photos"/>
                 <div class="post-text">
-                   <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
-                   <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p> </div>
+                    <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
+                    <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
+                </div>
             </div>
-            <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
-                <input type="hidden" name="postId" th:value="${post.id}" />
-                <button type="submit" class="like-button" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
-                    ❤️
-                </button>
 
-                <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
-                    ♡
-                </button>
-            </form>
-            <p>
-                <span th:text="${likeCounts.get(post.id)}"></span>
-                likes</p>
-          </div>
+            <!-- LIKES: heart button and count on one row -->
+            <div class="post-actions">
+                <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
+                    <input type="hidden" name="postId" th:value="${post.id}" />
+                    <button type="submit" class="like-button" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                        ❤️
+                    </button>
+
+                    <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                        ♡
+                    </button>
+                </form>
+                <p>
+                    <span th:text="${likeCounts.get(post.id)}"></span>
+                    likes</p>
+            </div>
+
             <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
                 <li class="comment" th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
@@ -73,6 +78,7 @@
                     </div>
                 </li>
             </ul>
+
             <!-- ADD COMMENT -->
             <form th:action="@{/posts/{postId}/comments(postId=${post.id})}" method="post" th:id="'comment-form-' + ${post.id}">
                 <input type="text" name="content" th:id="'comment-input-' + ${post.id}" placeholder="Add a comment..." required />
@@ -80,7 +86,9 @@
             </form>
         </li>
     </ul>
-    <div class = "pages">
+
+    <!-- PAGES -->
+    <div class="pages">
         <a th:if="${hasPrevious}" class="page-button" th:href="@{/posts(page=${currentPage - 1})}">
             Previous
         </a>
@@ -88,9 +96,6 @@
             Next
         </a>
     </div>
-
-
-
 
     </body>
 </html>
