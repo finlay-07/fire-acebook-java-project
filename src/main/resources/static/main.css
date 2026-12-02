@@ -1,6 +1,6 @@
 /* 0.5rem is about 8px, 1rem is about 16px, 1.5rem is about 24px */
 
-/*  --theme variables-- */
+/* ===theme variables=== */
 :root {
     --felt: #0f5132;
     --card: #fffdf7;
@@ -16,7 +16,10 @@
     --table: #f4f0e6;   /* warm cream, lit centre */
     --table-edge: #e3dccb;  /* soft beige at the edges */
     --heading: #1c1c1e; /* dark heading text */
+    --card-width: 440px;
 }
+
+/* ===base & page structure=== */
 
 body {
     margin: 0;
@@ -25,120 +28,16 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif; /* the system tries each font in order with sans serif as a last resort */
     line-height: 1.5;
     background-color: var(--table);
-    background-image:   /* this is jus the SVG image se we dont need the save the img - its a felt texture */
+    background-image:   /* this is just the SVG image so we dont need the save the img - its a felt texture */
             url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),
             radial-gradient(ellipse at 50% 35%, var(--table) 0%, var(--table-edge) 100%);
     background-attachment: fixed;
 }
 
-/*space between each post*/
-.post-item {
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #e0e0e0;
-}
-
-/* --posts list-- */
-.posts-main {
-    border-collapse: collapse;
-    list-style: none; /* removes the bullet point */
-    max-width: 600px;
-    margin: 1.5rem auto;
-    padding: 0 1rem;
-}
-
-.post-main {
-    position: relative;
-    background: var(--card);
-    border: 1px solid rgba(0,0,0,.12);
-    border-radius: 12px;
-    box-shadow: var(--shadow); /*applies the layered shadow */
-    outline: 1px solid rgba(0,0,0,.12); /* inner frame line */
-    outline-offset: -2.25rem; /* pulls the outline inside the card */
-    padding: 3rem; /* keeps text inside the frame */
-    min-height: 140px;
-    text-align: left;
-    margin-bottom: 1.25rem;
-    transition: transform .2s ease, box-shadow .2s ease; /* makes the hover effect smooth */
-}
-
-.post-main:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(0,0,0,.12); /*makes the shadow bigger and darker */
-}
-
-/* put a little suit in the corner */
-.post-main:before,
-.post-main:after {
-    content: "A\A\2660"; /* A, new line, ♠️ */
-    white-space: pre; /* makes the \A new line actually work */
-    position: absolute;
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: bold;
-    font-size: 1rem;
-    line-height: 1.1;
-    text-align: center;
-    color: var(--ink);
-    pointer-events: none; /*clicks go through to whatever is underneath */
-}
-
-.post-main:before {
-    top: .5rem;
-    left: .6rem;
-}
-
-.post-main:after {
-    bottom: .5rem;
-    right: .6rem;
-    transform: rotate(180deg);
-}
-
-/* --cycle through all four suits: ♠ ♥ ♦ ♣-- */
-/* 1st, 5th, 9th... post: spades (black). This is already the default */
-/* 2nd, 6th, 10th... post: hearts (red) */
-.post-main:nth-child(4n+2):before,
-.post-main:nth-child(4n+2):after {
-    content: "A\A\2665";    /* A, new line, heart */
-    color: var(--heart);
-}
-/* 4th, 8th, 12th... post: clubs (black) */
-.post-main:nth-child(4n):before,
-.post-main:nth-child(4n):after {
-    content: "A\A\2666";    /* A, new line, club  */
-    color: var(--heart);
-}
-
-/* 3rd, 7th, 11th... post: diamonds (red) */
-.post-main:nth-child(4n+3):before,
-.post-main:nth-child(4n+3):after {
-    content: "A\A\2663";    /* A, new line, diamond */
-    color: var(--ink);
-}
-
-/* --articles-- */
-article {
-    width: 100%;
-    max-width: 600px; /* was 320, now matches main page */
-    margin: 0 auto 24px; /* auto centers */
-    border: 1px solid rgba(0,0,0,.08);
-    border-left: 6px solid var(--felt);
-    border-radius: var(--radius);
-    padding: 16px;
-    background: var(--card);
-    box-shadow: var(--shadow);
-    box-sizing: border-box;
-
-    /* just in case i have left these here */
-    /*background: #eff6ff;*/
-    /*margin: 32px 0;*/
-    /*border: 2px solid #cbd5f5;*/
-    /*border-left: 6px solid #2563eb;*/
-}
-
 /* --top of the page: line it up with the posts */
 body > h1,
 body > form {
-    max-width: 600px;
+    max-width: calc(var(--card-width) + 2rem);
     margin-left: auto;
     margin-right: auto;
     padding: 0 1rem;
@@ -150,120 +49,7 @@ body > h1 {
     font-family: Georgia, "Times New Roman", serif;
 }
 
-/* comments inside each post */
-.post-main p{
-    margin-top: 0; /*removes the big gap above the post text */
-}
-
-.post-main ul {
-    list-style: none;
-    padding-left: 0;
-    margin: .75rem 0;
-}
-
-/* only show the line if there is at least one comment */
-.post-main ul:has(li) {
-    border-top: 1px solid rgba(0,0,0, .08); /* thin line between the post and its comments */
-    padding-top: .5rem;
-}
-
-.post-main ul li {
-    font-size: .9rem;
-    padding: .2rem 0;
-}
-
-/* --comment form: box and button on one row-- */
-.post-main form[id^="comment-form-"] {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-}
-
-.post-main input[type="text"] {
-    flex: 1;    /* fills the space the button doesn't use */
-    padding: .5rem .9rem;
-    font: inherit;
-    font-size: .95rem;
-    background: var(--bg);
-    color: var(--ink);
-    border: 1px solid rgba(0,0,0,.15);
-    border-radius: 999px;
-}
-
-.post-main input[type="text"]:focus {
-    outline: none;
-    border-color: var(--felt);  /* green edge while typing */
-}
-
-/* --comment button: green outline, fills in on hover-- */
-button[id^="submit-comment-"] {
-    background: transparent;
-    color: var(--felt);
-    border: 1.5px solid var(--felt);
-    border-radius: 999px;
-    padding: .45rem 1.1rem;
-    font: inherit;
-    font-size: .95rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .15s ease, color .15s ease;
-}
-
-button[id^="submit-comment-"]:hover {
-    background: var(--felt);
-    color: #fff;
-}
-
-/* Flash Message Banner */
-#flash-message {
-    position:relative;
-    box-sizing: border-box;
-    width: calc(100% - 2rem); /* leaves space at the sides on small screens */
-    max-width: calc(600px - 2rem); /* same width as the post cards */
-    margin: 1rem auto 15px; /* auto centres it */
-    padding: .9rem 1.25rem .9rem 2.75rem; /* extra left padding makes room for the club symbol */
-    background: var(--card);
-    color: var(--ink);
-    border: 1px solid rgba(0,0,0,.12);
-    border-radius: 12px;
-    box-shadow: inset 6px 0 0 var(--felt), var(--shadow); /* green stripe on the left + card shadow */
-    overflow: hidden;
-    animation: hideBanner 3.5s forwards;
-    /*background-color: #d4edda; !* Soft green background *!*/
-    /*color: #155724;            !* Dark green text *!*/
-}
-
-#flash-message:before {
-    content: "\2663"; /*  ♣  */
-    position: absolute;
-    left: 1rem;
-    top: 50%;
-    transform: translateY(-50%); /* centers it vertically */
-    font-size: 1.2rem;
-    color: var(--felt);
-}
-
-@keyframes hideBanner {
-    0%, 80% {
-        opacity: 1;
-        max-height: 100px;
-        /*padding: 12px 16px;*/
-        padding: .9rem 1.25rem .9rem 2.75rem;
-        margin-bottom: 15px;
-        border-width: 1px;
-    }
-    100% {
-        opacity: 0;
-        max-height: 0;
-        /*padding: 0 16px;*/
-        padding: 0 1.25rem 0 2.75rem;
-        margin-bottom: 0;
-        border-width: 0;
-        overflow: hidden;
-        visibility: hidden;
-    }
-}
-
+/* ===global navigation & flash banner=== */
 /* --nav bar-- */
 .navbar {
     position: sticky;
@@ -288,6 +74,27 @@ button[id^="submit-comment-"]:hover {
 .nav-links {
     display: flex;
     gap: 1.25rem;
+}
+
+/* links get a red underline that slide in on hover */
+.nav-links a {
+    position: relative;
+    padding: .25rem 0;
+}
+
+.nav-links a:after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    background: var(--heart);
+    transition: width .2s ease;
+}
+
+.nav-links a:hover:after {
+    width: 100%;
 }
 
 .nav-user {
@@ -346,34 +153,62 @@ button[id^="submit-comment-"]:hover {
     margin-right: 0;
 }
 
-/* links get a red underline that slide in on hover */
-.nav-links a {
-    position: relative;
-    padding: .25rem 0;
+/* flash message stuff */
+/* Flash Message Banner */
+#flash-message {
+    position:relative;
+    box-sizing: border-box;
+    width: calc(100% - 2rem); /* leaves space at the sides on small screens */
+    max-width: calc(var(--card-width) - 2rem); /* same width as the joker */
+    margin: 1rem auto 15px; /* auto centres it */
+    padding: .9rem 1.25rem .9rem 2.75rem; /* extra left padding makes room for the club symbol */
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid rgba(0,0,0,.12);
+    border-radius: 12px;
+    box-shadow: inset 6px 0 0 var(--felt), var(--shadow); /* green stripe on the left + card shadow */
+    overflow: hidden;
+    animation: hideBanner 3.5s forwards;
 }
 
-.nav-links a:after {
-    content: "";
+#flash-message:before {
+    content: "\2663"; /*  ♣  */
     position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 0;
-    height: 2px;
-    background: var(--heart);
-    transition: width .2s ease;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%); /* centers it vertically */
+    font-size: 1.2rem;
+    color: var(--felt);
 }
 
-.nav-links a:hover:after {
-    width: 100%;
+@keyframes hideBanner {
+    0%, 80% {
+        opacity: 1;
+        max-height: 100px;
+        padding: .9rem 1.25rem .9rem 2.75rem;
+        margin-bottom: 15px;
+        border-width: 1px;
+    }
+    100% {
+        opacity: 0;
+        max-height: 0;
+        padding: 0 1.25rem 0 2.75rem;
+        margin-bottom: 0;
+        border-width: 0;
+        visibility: hidden;
+    }
 }
 
+/* ===new post - joker=== */
 /* new post form*/
 .new-post {
+    display: flex;
+    flex-direction: column;
     position: relative; /* so the corner marks sit inside this card */
     box-sizing: border-box;
     width: calc(100% - 2rem);
-    max-width: calc(600px - 2rem);
-    min-height: 200px;   /* tall enough for J-O-K-E-R down the side */
+    max-width: calc(var(--card-width) - 2rem);   /* joker stays a little thinner */
+    aspect-ratio: 5 / 7;
     margin: 0 auto 1.5rem;
     padding: 2.75rem 3rem;  /* keeps everything inside the frame */
     background: var(--card);
@@ -430,6 +265,7 @@ button[id^="submit-comment-"]:hover {
 
 /* in the big waiting area, like the picture in the middle of an actual card */
 #new-post-content {
+    flex: 1;
     display: block;
     box-sizing: border-box;
     width: 100%;
@@ -588,19 +424,266 @@ button[id^="submit-comment-"]:hover {
     transform: rotate(0deg);    /* straightens while typing */
 }
 
+/* ===post feed, cards and suits */
+/* --posts list-- */
+.posts-main {
+    list-style: none; /* removes the bullet point */
+    max-width: var(--card-width);
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+}
+
+/*space between each post*/
+.post-item {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.post-main {
+    display: flex;
+    flex-direction: column; /* author, text, likes, comments, comment box: top to bottom */
+    position: relative;
+    background: var(--card);
+    border: 1px solid rgba(0,0,0,.12);
+    border-radius: 12px;
+    box-shadow: var(--shadow); /*applies the layered shadow */
+    outline: 1px solid rgba(0,0,0,.12); /* inner frame line */
+    outline-offset: -2.25rem; /* pulls the outline inside the card */
+    padding: 3rem; /* keeps text inside the frame */
+    margin-bottom: 1.25rem;
+    transition: transform .2s ease, box-shadow .2s ease; /* makes the hover effect smooth */
+    aspect-ratio: 5 / 7; /* real playing card shape */
+}
+
+.post-main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0,0,0,.12); /*makes the shadow bigger and darker */
+}
+
+.post-main:before {
+    top: .5rem;
+    left: .6rem;
+}
+
+.post-main:after {
+    bottom: .5rem;
+    right: .6rem;
+    transform: rotate(180deg);
+}
+/* put a little suit in the corner */
+.post-main:before,
+.post-main:after {
+    content: "A\A\2660"; /* A, new line, ♠️ */
+    white-space: pre; /* makes the \A new line actually work */
+    position: absolute;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: bold;
+    font-size: 1rem;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--ink);
+    pointer-events: none; /*clicks go through to whatever is underneath */
+}
+
+/* --cycle through all four suits: ♠ ♥ ♣ ♦ (alternating black and red)-- */
+/* 1st, 5th, 9th... post: spades (black). This is already the default */
+
+/* 2nd, 6th, 10th... post: hearts (red) */
+.post-main:nth-child(4n+2):before,
+.post-main:nth-child(4n+2):after {
+    content: "A\A\2665";    /* A, new line, heart */
+    color: var(--heart);
+}
+
+/* 3rd, 7th, 11th... post: clubs (black) */
+.post-main:nth-child(4n+3):before,
+.post-main:nth-child(4n+3):after {
+    content: "A\A\2663";    /* A, new line, club */
+    color: var(--ink);
+}
+
+/* 4th, 8th, 12th... post: diamonds (red) */
+.post-main:nth-child(4n):before,
+.post-main:nth-child(4n):after {
+    content: "A\A\2666";    /* A, new line, diamond */
+    color: var(--heart);
+}
+
+/* -- post author w/ bigger img and bold name-- */
+.post-author {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin-bottom: .75rem; /*space between author and post text */
+}
+
+.post-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px var(--card), /* thin gap*/
+    0 0 0 3.5px var(--felt); /* green ring around the picture */
+}
+
+.post-username {
+    font-family: Georgia, "Times New Roman", serif;   /* matches the card lettering */
+    font-weight: bold;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere; /* long email addresses wrap instead of overflowing */
+}
+
+/* the post text sits large in the middle of the card, like the big pip on an ace */
+.post-main p[id^="post-content-"] {
+    flex: 1; /* takes up all the spare height */
+    display: flex;
+    align-items: center; /* centres the text top-to-bottom */
+    justify-content: center; /* centres it left-to-right */
+    text-align: center; /* centres each line if it wraps */
+    margin: 1rem 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.4rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.post-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: auto; /* pushes this row and everything below it to the bottom of the card */
+}
+
 /* --like button and count on one row, under the post text-- */
-.post-main form[action="/posts/posts"] {
-    display: inline-flex;   /* sits on a line with what comes next */
-    vertical-align: middle;
+.like-form {
     margin: 0;
 }
 
-/* the "0 likes" paragraph straight after the like form */
-.post-main form[action="/posts/posts"] + p {
-    display: inline-block;
-    vertical-align: middle;
-    margin: 0 0 0 .5rem;    /* small gap after the button, space below the row */
+.post-actions p {
+    margin: 0;
     font-size: .95rem;
+}
+
+.like-button, .unlike-button {
+    background: transparent;
+    border: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.5rem;
+}
+
+.unlike-button {
+    color: #65676b;
+}
+
+/* ===comments & pages=== */
+/* only show the line if there is at least one comment */
+/* posts hold about 4 comments, then it scrolls within the card */
+.post-main ul:has(li) {
+    border-top: 1px solid var(--nav-line); /* thin line between the post and its comments */
+    padding-top: .5rem;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+/* comments - avatar on the left, bubble with name and text on the right */
+.post-main .comment {
+    display: flex; /*avatar and bubble side by side */
+    align-items: flex-start; /* avatar lines up with top of bubble */
+    gap: .5rem;
+    padding: .3rem 0;
+}
+.comment-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%; /* round the circle */
+    object-fit: cover; /* fills the circle without getting shrunk*/
+    flex-shrink: 0; /* never gets squashed by a comment*/
+}
+
+.comment-bubble {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: .45rem .85rem;
+    max-width: 85%; /*long comments wrap instead of filling the whole card */
+}
+
+.comment-author {
+    display: block; /* puts it on its own line */
+    font-weight: 600;
+    font-size: .85rem;
+}
+
+.comment-text {
+    display: block;
+    font-size: .9rem;
+    overflow-wrap: anywhere; /* very long words or links wrap instead of overflowing */
+}
+
+/* --comment form: box and button on one row-- */
+.post-main form[id^="comment-form-"] {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.post-main input[type="text"] {
+    flex: 1;    /* fills the space the button doesn't use */
+    padding: .5rem .9rem;
+    font: inherit;
+    font-size: .95rem;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid rgba(0,0,0,.15);
+    border-radius: 999px;
+}
+
+.post-main input[type="text"]:focus {
+    outline: none;
+    border-color: var(--felt);  /* green edge while typing */
+}
+
+/* --comment button: green outline, fills in on hover-- */
+button[id^="submit-comment-"] {
+    background: transparent;
+    color: var(--felt);
+    border: 1.5px solid var(--felt);
+    border-radius: 999px;
+    padding: .45rem 1.1rem;
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+button[id^="submit-comment-"]:hover {
+    background: var(--felt);
+    color: #fff;
+}
+
+.pages{
+    justify-content: center;
+    gap: 12px;
+    margin: 28px 0;
+    display: flex;
+}
+
+.page-button{
+    padding: 8px 18px;
+    font-weight: 500;
+    color: #1e4d34;
+    border: 2px solid #1e4d34;
+    background: transparent;
+    border-radius: 999px;
+}
+
+.page-button:hover {
+    background: #1e4d34;
+    color: #fdfcf7;
 }
 
 /* --dark mode-- */
@@ -641,4 +724,22 @@ button[id^="submit-comment-"]:hover {
     .post-main input[type="text"] {
         border-color: rgba(255,255,255,.15);
     }
+
+    .post-avatar {
+        box-shadow: 0 0 0 2px var(--card),
+        0 0 0 3.5px #8fd1a8;
+    }
+
+    .page-button {
+        color: #8fd1a8;
+        border-color: #8fd1a8;
+    }
+
+    .page-button:hover {
+        background: var(--felt);
+        color: #fff;
+        border-color: var(--felt);
+
+    }
+
 }
