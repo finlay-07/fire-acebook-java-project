@@ -1,0 +1,3 @@
+ALTER TABLE posts
+ADD COLUMN title VARCHAR(255),
+ADD COLUMN photos TEXT;
