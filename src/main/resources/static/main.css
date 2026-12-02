@@ -49,6 +49,8 @@ body {
 }
 
 .post-main {
+    display: flex;
+    flex-direction: column; /* author, text, likes, comments, comment box: top to bottom */
     position: relative;
     background: var(--card);
     border: 1px solid rgba(0,0,0,.12);
@@ -580,9 +582,25 @@ button[id^="submit-comment-"]:hover {
     overflow-wrap: anywhere; /* long email addresses wrap instead of overflowing */
 }
 
-/* the post text itself, slightly bigger than the comments */
+/* the post text sits large in the middle of the card, like the big pip on an ace */
 .post-main p[id^="post-content-"] {
-    font-size: 1.1rem;
+    flex: 1; /* takes up all the spare height */
+    display: flex;
+    align-items: center; /* centres the text top-to-bottom */
+    justify-content: center; /* centres it left-to-right */
+    text-align: center; /* centres each line if it wraps */
+    margin: 1rem 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.4rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.post-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: auto; /* pushes this row and everything below it to the bottom of the card */
 }
 
 /* --dark mode-- */
