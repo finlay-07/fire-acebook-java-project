@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -88,6 +89,24 @@ public class MyProfileController {
 
         return new RedirectView("/myprofile");
     }
+
+    @GetMapping("/posts/jump/{postId}")
+    public RedirectView jumpToPost(@PathVariable Long postId) {
+        int pageSize = 10;
+        List<Post> allPosts = postRepository.findAllByOrderByIdDesc(); // match PostsController's sort order
+
+        int index = 0;
+        for (int i = 0; i < allPosts.size(); i++) {
+            if (allPosts.get(i).getId().equals(postId)) {
+                index = i;
+                break;
+            }
+        }
+
+        int targetPage = index / pageSize;
+        return new RedirectView("/posts?page=" + targetPage + "#post-" + postId);
+    }
+
 
 }
 
