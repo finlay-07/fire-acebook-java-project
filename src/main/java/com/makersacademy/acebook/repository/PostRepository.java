@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 public interface PostRepository extends CrudRepository<Post, Long>, PagingAndSortingRepository<Post, Long> {
 
 // public List<Post> findByContentContainingIgnoreCaseOrderByIdDesc(String keyword);
-List<Post> findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrderByIdDesc(String title, String content);
+// List<Post> findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrderByIdDesc(String title, String content);
 
 @Query("""
 SELECT post FROM Post post 
