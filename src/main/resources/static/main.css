@@ -10,14 +10,60 @@
     --bg: #f1efe9;
     --radius: 14px;
     --shadow: 0 2px 6px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06); /* two shadows layered together */
+    --nav-bg: #fffdf7;     /* cream, same as the cards */
+    --nav-text: #0f5132;    /* felt green text */
+    --nav-line: rgba(0,0,0,.08);    /* faint line under the bar */
+    --table: #f4f0e6;   /* warm cream, lit centre */
+    --table-edge: #e3dccb;  /* soft beige at the edges */
+    --heading: #1c1c1e; /* dark heading text */
+    --card-width: 440px;
 }
 
 body {
     margin: 0;
-    background: var(--bg);
+    min-height: 100vh;
     color: var(--ink);
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif; /* the system tries each font in order with sans serif as a last resort */
     line-height: 1.5;
+    background-color: var(--table);
+    background-image:   /* this is just the SVG image se we dont need the save the img - its a felt texture */
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),
+            radial-gradient(ellipse at 50% 35%, var(--table) 0%, var(--table-edge) 100%);
+    background-attachment: fixed;
+}
+.like-button, .unlike-button {
+    background: transparent;
+    border: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.5rem;
+}
+
+.unlike-button {
+    color: #65676b;
+}
+
+
+.pages{
+    justify-content: center;
+    gap: 12px;
+    margin: 28px 0;
+    display: flex;
+}
+
+.page-button{
+    padding: 8px 18px;
+    font-weight: 500;
+    color: #1e4d34;
+    border: 2px solid #1e4d34;
+    background: transparent;
+    border-radius: 999px;
+}
+
+.page-button:hover {
+    background: #1e4d34;
+    color: #fdfcf7;
 }
 
 /*space between each post*/
@@ -31,12 +77,14 @@ body {
 .posts-main {
     border-collapse: collapse;
     list-style: none; /* removes the bullet point */
-    max-width: 600px;
+    max-width: var(--card-width);
     margin: 1.5rem auto;
     padding: 0 1rem;
 }
 
 .post-main {
+    display: flex;
+    flex-direction: column; /* author, text, likes, comments, comment box: top to bottom */
     position: relative;
     background: var(--card);
     border: 1px solid rgba(0,0,0,.12);
@@ -49,6 +97,7 @@ body {
     text-align: left;
     margin-bottom: 1.25rem;
     transition: transform .2s ease, box-shadow .2s ease; /* makes the hover effect smooth */
+    aspect-ratio: 5 / 7; /* real playing card shapr */
 }
 
 .post-main:hover {
@@ -82,11 +131,26 @@ body {
     transform: rotate(180deg);
 }
 
-/* --every second post is the ace of diamonds, in red-- */
-.post-main:nth-child(even):before,
-.post-main:nth-child(even):after {
-    content: "A\A\2666"; /* A, new line, ♦️ */
+/* --cycle through all four suits: ♠ ♥ ♦ ♣-- */
+/* 1st, 5th, 9th... post: spades (black). This is already the default */
+/* 2nd, 6th, 10th... post: hearts (red) */
+.post-main:nth-child(4n+2):before,
+.post-main:nth-child(4n+2):after {
+    content: "A\A\2665";    /* A, new line, heart */
     color: var(--heart);
+}
+/* 4th, 8th, 12th... post: clubs (black) */
+.post-main:nth-child(4n):before,
+.post-main:nth-child(4n):after {
+    content: "A\A\2666";    /* A, new line, club  */
+    color: var(--heart);
+}
+
+/* 3rd, 7th, 11th... post: diamonds (red) */
+.post-main:nth-child(4n+3):before,
+.post-main:nth-child(4n+3):after {
+    content: "A\A\2663";    /* A, new line, diamond */
+    color: var(--ink);
 }
 
 /* --articles-- */
@@ -112,11 +176,16 @@ article {
 /* --top of the page: line it up with the posts */
 body > h1,
 body > form {
-    max-width: 600px;
+    max-width: calc(var(--card-width) + 2rem);
     margin-left: auto;
     margin-right: auto;
     padding: 0 1rem;
     box-sizing: border-box;
+}
+
+body > h1 {
+    color: var(--heading);
+    font-family: Georgia, "Times New Roman", serif;
 }
 
 /* comments inside each post */
@@ -127,12 +196,11 @@ body > form {
 .post-main ul {
     list-style: none;
     padding-left: 0;
-    margin: 0 0 .75rem;
 }
 
 /* only show the line if there is at least one comment */
 .post-main ul:has(li) {
-    border-top: 1px solid rgba(0,0,0, .08); /* thin line between the post and its comments */
+    border-top: 1px solid var(--nav-line); /* thin line between the post and its comments */
     padding-top: .5rem;
 }
 
@@ -141,12 +209,52 @@ body > form {
     padding: .2rem 0;
 }
 
-/* --comment box-- */
-.post-main input[type="text"]  {
-    padding: .4rem .6rem;
-    border: 1px solid rgba(0,0,0, .15);
+/* --comment form: box and button on one row-- */
+.post-main form[id^="comment-form-"] {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.post-main input[type="text"] {
+    flex: 1;    /* fills the space the button doesn't use */
+    padding: .5rem .9rem;
+    font: inherit;
+    font-size: .95rem;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid rgba(0,0,0,.15);
     border-radius: 999px;
-    width: 60%;
+}
+
+.post-main input[type="text"]:focus {
+    outline: none;
+    border-color: var(--felt);  /* green edge while typing */
+}
+
+/* posts hold about 4 comments, then it scrolls within the card */
+.post-main ul:has(li) {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+/* --comment button: green outline, fills in on hover-- */
+button[id^="submit-comment-"] {
+    background: transparent;
+    color: var(--felt);
+    border: 1.5px solid var(--felt);
+    border-radius: 999px;
+    padding: .45rem 1.1rem;
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+button[id^="submit-comment-"]:hover {
+    background: var(--felt);
+    color: #fff;
 }
 
 /* Flash Message Banner */
@@ -154,7 +262,7 @@ body > form {
     position:relative;
     box-sizing: border-box;
     width: calc(100% - 2rem); /* leaves space at the sides on small screens */
-    max-width: calc(600px - 2rem); /* same width as the post cards */
+    max-width: calc(var(--card-width) - 2rem); /* same width as the joker */
     margin: 1rem auto 15px; /* auto centres it */
     padding: .9rem 1.25rem .9rem 2.75rem; /* extra left padding makes room for the club symbol */
     background: var(--card);
@@ -201,21 +309,22 @@ body > form {
 
 /* --nav bar-- */
 .navbar {
-    position: sticky; /* stays at the top */
+    position: sticky;
     top: 0;
-    z-index: 10; /* sits above the cards whn they scroll under it */
-    display: flex; /* logo, links and user in a row */
+    z-index: 10;
+    display: flex;
     align-items: center;
-    flex-wrap: wrap; /* wraps onto 2 line on small screens */
+    flex-wrap: wrap;
     gap: 1.5rem;
     padding: .75rem 1.5rem;
-    background: var(--felt);
-    color: #fff;
-    box-shadow: 0 2px 10px rgba(0,0,0,.2);
+    background: var(--nav-bg);
+    color: var(--nav-text);
+    border-bottom: 1px solid var(--nav-line);
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);   /* softer shadow */
 }
 
 .navbar a {
-    color: #fff;
+    color: var(--nav-text);
     text-decoration: none;
 }
 
@@ -238,15 +347,18 @@ body > form {
 
 #logout-button {
     background: transparent;
-    color: #fff;
-    border: 1px solid rgba(255,255,255,.6);
+    color: var(--nav-text);
+    border: 1px solid currentColor;     /* border uses the same colour as the text */
     border-radius: 999px;
     padding: .3rem .9rem;
+    font: inherit;
     cursor: pointer;
+    transition: background .15s ease, color .15s ease;
 }
 
 #logout-button:hover {
-    background: rgba(255,255,255,.15);
+    background: var(--nav-text);    /* swaps the colours: green fill in light mode, white in dark */
+    color: var(--nav-bg);
 }
 
 /* logo sits on a little white playing card */
@@ -259,12 +371,13 @@ body > form {
     align-items: center;
     gap: .35rem;
     background: #fffdf7;
-    color: #1c1c1e !important; /* overwrites the white navbar color - this means it changes for dark mode */
+    color: #1c1c1e !important; /* overwrites the white navbar color - always a cream card with dark text*/
     padding: .2rem .8rem;
     border-radius: 8px;
     box-shadow: 0 2px 6px rgba(0,0,0,.3);
     transform: rotate(-3deg); /* slightly tilted, like a freshly dealt card */
     transition: transform .2s ease;
+    border: 1px solid rgba(0,0,0,.12);
 }
 
 .logo:hover {
@@ -297,6 +410,233 @@ body > form {
     width: 100%;
 }
 
+/* new post form*/
+.new-post {
+    display: flex;
+    flex-direction: column;
+    position: relative; /* so the corner marks sit inside this card */
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: calc(var(--card-width) - 2rem);   /* joker stays a little thinner */
+    aspect-ratio: 5 / 7;
+    margin: 0 auto 1.5rem;
+    padding: 2.75rem 3rem;  /* keeps everything inside the frame */
+    background: var(--card);
+    border: 1px solid rgba(0,0,0,.12);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    outline:1px solid rgba(0,0,0,.12);  /* inner frame line, same as the posts */
+    outline-offset: -2rem;
+    transform: rotate(-0.8deg);
+    transition: transform .2s ease;
+}
+
+/* --JOKER written down the corners-- */
+.new-post:before,
+.new-post:after {
+    content: "\2605\A J\A O\A K\A E\A R";   /* * then J O K E R, one per line */
+    white-space: pre;
+    position: absolute;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: bold;
+    font-size: .75rem;
+    line-height: 1.05;
+    text-align: center;
+    color: var(--heart);
+    pointer-events: none;
+}
+
+.new-post:before {
+    top: .6rem;
+    left: .7rem;
+}
+
+.new-post:after{
+    bottom: .6rem;
+    right: .7rem;
+    transform: rotate(180deg);  /* upside down, like a real card */
+}
+
+/* heading, centred like the title on a card */
+.new-post-label {
+    display: block;
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: bold;
+    font-size: 1.3rem;
+    letter-spacing: .05em;
+    margin-bottom: 1rem;
+}
+
+.new-post-label:before {
+    content: "\1F0CF"; /* joker card emoji */
+    margin-right: .4rem;
+}
+
+/* in the big waiting area, like the picture in the middle of an actual card */
+#new-post-content {
+    flex: 1;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 120px;
+    padding: 1rem 1.1rem;
+    font: inherit;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--ink);
+    border: 2px dashed rgba(200,16,46,.35); /* faint red dashed edge */
+    border-radius: 10px;
+    resize: vertical; /* can be dragged taller, not wider */
+}
+
+#new-post-content::placeholder {
+    color: var(--ink);
+    opacity: .5;
+    font-style: italic;
+}
+
+#new-post-content:focus {
+    outline: none;
+    border-style: solid;    /* dashes become a solid red line while typing */
+    border-color: var(--heart);
+}
+
+/* buttons */
+.new-post-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    margin-top: 1rem;
+}
+
+#submit-new-post {
+    background: var(--felt);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: .5rem 1.4rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter .15s ease;
+}
+
+#submit-new-post:hover {
+    filter: brightness(1.2);
+}
+
+.new-post input[type="reset"] {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid rgba(0,0,0,.2);
+    border-radius: 999px;
+    padding: .5rem 1.1rem;
+    font: inherit;
+    cursor: pointer;
+    opacity: .7;
+}
+
+.new-post:focus-within {
+    transform: rotate(0deg);    /* straightens while typing */
+}
+
+/* --like button and count on one row, under the post text-- */
+.post-main form[action="/posts/posts"] {
+    display: inline-flex;   /* sits on a line with what comes next */
+    vertical-align: middle;
+    margin: 0;
+}
+
+/* the "0 likes" paragraph straight after the like form */
+.post-main form[action="/posts/posts"] + p {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 0 0 .5rem;    /* small gap after the button, space below the row */
+    font-size: .95rem;
+}
+
+/* comments - avatar on the left, bubble with name and text on the right */
+.post-main .comment {
+    display: flex; /*avatar and bubble side by side */
+    align-items: flex-start; /* avatar lines up with top of bubble */
+    gap: .5rem;
+    padding: .3rem 0;
+}
+.comment-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%; /* round the circle */
+    object-fit: cover; /* fills the circle without getting shrunk*/
+    flex-shrink: 0; /* neve gets squashed by a comment*/
+}
+
+.comment-bubble {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: .45rem .85rem;
+    max-width: 85%; /*long comments wrap instead of filling the whole card */
+}
+
+.comment-author {
+    display: block; /* puts it on its own line */
+    font-weight: 600;
+    font-size: .85rem;
+}
+
+.comment-text {
+    display: block;
+    font-size: .9rem;
+    overflow-wrap: anywhere; /* very long words or links wrap instead of overflowing */
+}
+
+/* -- post author w/ bigger img and bold name-- */
+.post-author {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin-bottom: .75rem; /*space between author and post text */
+}
+
+.post-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px var(--card), /* thin gap*/
+                0 0 0 3.5px var(--felt); /* green ring around the picture */
+}
+
+.post-username {
+    font-family: Georgia, "Times New Roman", serif;   /* matches the card lettering */
+    font-weight: bold;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere; /* long email addresses wrap instead of overflowing */
+}
+
+/* the post text sits large in the middle of the card, like the big pip on an ace */
+.post-main p[id^="post-content-"] {
+    flex: 1; /* takes up all the spare height */
+    display: flex;
+    align-items: center; /* centres the text top-to-bottom */
+    justify-content: center; /* centres it left-to-right */
+    text-align: center; /* centres each line if it wraps */
+    margin: 1rem 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.4rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.post-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: auto; /* pushes this row and everything below it to the bottom of the card */
+}
+
 /* --dark mode-- */
 @media (prefers-color-scheme: dark) {
     :root {
@@ -305,12 +645,75 @@ body > form {
         --ink: #f2efe6;
         --muted: #a3a89f;
         --shadow: 0 4px 20px rgba(0, 0, 0, .4);
+        --nav-bg: #0f5132;  /* green bar stays in dark mode */
+        --nav-text: #fff;
+        --nav-line: rgba(255,255,255,.08);
+        --table: #123d29;   /* deep felt green */
+        --table-edge: #06170f;   /* almost black at the edges */
+        --heading: #fffdf7;     /* light heading text */
     }
 
     .post-main,
     article,
-    #flash-message {
-        border-color: rgba(255,255,255,.08);
+    #flash-message,
+    .new-post,
+    .new-post input[type="reset"] {
+        border-color: rgba(255,255,255,.12);
         outline-color: rgba(255,255,255,.12);
     }
+    button[id^="submit-comment-"] {
+        color: #8fd1a8;
+        border-color: #8fd1a8;
+    }
+
+    button[id^="submit-comment-"]:hover {
+        background: var(--felt);
+        color: #fff;
+        border-color: var(--felt);
+    }
+
+    .post-main input[type="text"] {
+        border-color: rgba(255,255,255,.15);
+    }
+
+    .like-button, .unlike-button {
+        background: transparent;
+        border: none;
+        margin: 0;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 1.5rem;
+    }
+
+    .unlike-button {
+        color: #65676b;
+    }
+    .post-avatar {
+        box-shadow: 0 0 0 2px var(--card),
+        0 0 0 3.5px #8fd1a8;
+    }
+
+    .pages{
+        justify-content: center;
+        gap: 12px;
+        margin: 28px 0;
+        display: flex;
+    }
+
+    .page-button{
+        padding: 8px 18px;
+        font-weight: 500;
+        color: #8fd1a8;
+        background: transparent;
+        border-radius: 999px;
+        border: 2px solid #8fd4a8;
+    }
+
+    .page-button:hover {
+        background: var(--felt);
+        color: #fff;
+        border-color: var(--felt);
+
+    }
+
 }
