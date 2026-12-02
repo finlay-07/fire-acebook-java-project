@@ -16,6 +16,7 @@
     --table: #f4f0e6;   /* warm cream, lit centre */
     --table-edge: #e3dccb;  /* soft beige at the edges */
     --heading: #1c1c1e; /* dark heading text */
+    --card-width: 440px;
 }
 
 body {
@@ -42,7 +43,7 @@ body {
 .posts-main {
     border-collapse: collapse;
     list-style: none; /* removes the bullet point */
-    max-width: 600px;
+    max-width: var(--card-width);
     margin: 1.5rem auto;
     padding: 0 1rem;
 }
@@ -60,6 +61,7 @@ body {
     text-align: left;
     margin-bottom: 1.25rem;
     transition: transform .2s ease, box-shadow .2s ease; /* makes the hover effect smooth */
+    aspect-ratio: 5 / 7; /* real playing card shapr */
 }
 
 .post-main:hover {
@@ -138,7 +140,7 @@ article {
 /* --top of the page: line it up with the posts */
 body > h1,
 body > form {
-    max-width: 600px;
+    max-width: calc(var(--card-width) + 2rem);
     margin-left: auto;
     margin-right: auto;
     padding: 0 1rem;
@@ -194,6 +196,12 @@ body > h1 {
     border-color: var(--felt);  /* green edge while typing */
 }
 
+/* posts hold about 4 comments, then it scrolls within the card */
+.post-main ul:has(li) {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
 /* --comment button: green outline, fills in on hover-- */
 button[id^="submit-comment-"] {
     background: transparent;
@@ -218,7 +226,7 @@ button[id^="submit-comment-"]:hover {
     position:relative;
     box-sizing: border-box;
     width: calc(100% - 2rem); /* leaves space at the sides on small screens */
-    max-width: calc(600px - 2rem); /* same width as the post cards */
+    max-width: calc(var(--card-width) - 2rem); /* same width as the joker */
     margin: 1rem auto 15px; /* auto centres it */
     padding: .9rem 1.25rem .9rem 2.75rem; /* extra left padding makes room for the club symbol */
     background: var(--card);
@@ -368,11 +376,13 @@ button[id^="submit-comment-"]:hover {
 
 /* new post form*/
 .new-post {
+    display: flex;
+    flex-direction: column;
     position: relative; /* so the corner marks sit inside this card */
     box-sizing: border-box;
     width: calc(100% - 2rem);
-    max-width: calc(600px - 2rem);
-    min-height: 200px;   /* tall enough for J-O-K-E-R down the side */
+    max-width: calc(var(--card-width) - 2rem);   /* joker stays a little thinner */
+    aspect-ratio: 5 / 7;
     margin: 0 auto 1.5rem;
     padding: 2.75rem 3rem;  /* keeps everything inside the frame */
     background: var(--card);
@@ -429,6 +439,7 @@ button[id^="submit-comment-"]:hover {
 
 /* in the big waiting area, like the picture in the middle of an actual card */
 #new-post-content {
+    flex: 1;
     display: block;
     box-sizing: border-box;
     width: 100%;
@@ -544,6 +555,36 @@ button[id^="submit-comment-"]:hover {
     overflow-wrap: anywhere; /* very long words or links wrap instead of overflowing */
 }
 
+/* -- post author w/ bigger img and bold name-- */
+.post-author {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin-bottom: .75rem; /*space between author and post text */
+}
+
+.post-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px var(--card), /* thin gap*/
+                0 0 0 3.5px var(--felt); /* green ring around the picture */
+}
+
+.post-username {
+    font-family: Georgia, "Times New Roman", serif;   /* matches the card lettering */
+    font-weight: bold;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere; /* long email addresses wrap instead of overflowing */
+}
+
+/* the post text itself, slightly bigger than the comments */
+.post-main p[id^="post-content-"] {
+    font-size: 1.1rem;
+}
+
 /* --dark mode-- */
 @media (prefers-color-scheme: dark) {
     :root {
@@ -594,6 +635,10 @@ button[id^="submit-comment-"]:hover {
 
     .unlike-button {
         color: #65676b;
+    }
+    .post-avatar {
+        box-shadow: 0 0 0 2px var(--card),
+        0 0 0 3.5px #8fd1a8;
     }
 
 

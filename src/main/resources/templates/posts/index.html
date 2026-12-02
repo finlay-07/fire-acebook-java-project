@@ -26,9 +26,9 @@
     <!-- POSTS & LIKES-->
     <ul class="posts-main">
         <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
-            <div th:if="${post.user != null}" style="display: flex; align-items: center; gap: 8px;">
-                <img th:src="${post.user.avatarUrl}" style="width:28px; height:28px; border-radius: 50%;" alt="User Avatar" />
-                <span th:text="${post.user.username}"></span>
+            <div class="post-author" th:if="${post.user != null}">
+                <img class="post-avatar" th:src="${post.user.avatarUrl}" alt="User Avatar" />
+                <span class="post-username" th:text="${post.user.username}"></span>
             </div>
             <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
             <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
