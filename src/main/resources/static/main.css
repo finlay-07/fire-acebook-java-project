@@ -511,6 +511,105 @@ button[id^="submit-comment-"]:hover {
     font-size: .95rem;
 }
 
+/* =========================================================
+   PROFILE ACTIVITY ITEMS (Shared Layout & Shapes)
+   ========================================================= */
+.profile-post-item {
+    border-radius: 10px;
+    padding: 18px 20px;
+    text-align: center;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.profile-post-item:hover {
+    transform: translateY(-2px);
+}
+
+.profile-post-text {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.profile-comment-item {
+    border-radius: 6px 22px 22px 22px;
+    padding: 12px 18px;
+    margin-left: 16px;
+    text-align: left;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.profile-comment-item:hover {
+    transform: translateX(4px);
+}
+
+.profile-comment-text {
+    font-style: italic;
+    font-size: 1.05rem;
+}
+
+/* =========================================================
+   LIGHT MODE (Clean White Cards & Forest Green Accents)
+   ========================================================= */
+@media (prefers-color-scheme: light) {
+    div[style*="rgba(255, 255, 255, 0.08)"] {
+        background: #ffffff !important;
+        border: 1px solid #d8e2dc !important;
+        box-shadow: 0 4px 16px rgba(26, 58, 38, 0.08) !important;
+    }
+
+    div[style*="rgba(0, 0, 0, 0.25)"] {
+        background: #f4f7f5 !important;
+        border: 2px dashed #2e6f40 !important;
+    }
+
+    h3[style*="#f5c542"],
+    summary[style*="#f5c542"],
+    small[style*="#f5c542"],
+    p[style*="#f5c542"] {
+        color: #1b4d2e !important;
+    }
+
+    img#profile-avatar {
+        border-color: #2e6f40 !important;
+    }
+
+    button#save-photo-button {
+        background-color: #1b4d2e !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(27, 77, 46, 0.25) !important;
+    }
+
+    details {
+        background: #ffffff !important;
+        border: 1px solid #d8e2dc !important;
+        box-shadow: 0 2px 10px rgba(26, 58, 38, 0.06) !important;
+    }
+
+    .profile-post-item {
+        background: #f8faf9 !important;
+        color: #1a241b !important;
+        border: 1px solid #cbd5cf !important;
+    }
+
+    .profile-post-item:hover {
+        border-color: #2e6f40 !important;
+        background: #eef4f0 !important;
+    }
+
+    .profile-comment-item {
+        background: #edf3ef !important;
+        color: #1a241b !important;
+        border: 1px solid #d5e0d9 !important;
+        border-left: 4px solid #2e6f40 !important;
+    }
+
+    .profile-comment-item:hover {
+        background: #e1ece5 !important;
+    }
+}
+
 /* --dark mode-- */
 @media (prefers-color-scheme: dark) {
     :root {
@@ -548,5 +647,60 @@ button[id^="submit-comment-"]:hover {
 
     .post-main input[type="text"] {
         border-color: rgba(255,255,255,.15);
+    }
+
+
+    /* Posts: Structured rectangular card, centered text, works in both light & dark mode */
+    .profile-post-item {
+        background: rgba(128, 128, 128, 0.14);
+        border: 1px solid rgba(128, 128, 128, 0.35);
+        border-radius: 10px;
+        padding: 18px 20px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .profile-post-item:hover {
+        background: rgba(128, 128, 128, 0.22);
+        border-color: #c99a1e;
+        transform: translateY(-2px);
+    }
+
+    .profile-post-text {
+        display: block;
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-top: 4px;
+    }
+
+    /* Comments: Indented curved speech-bubble shape with stronger contrast */
+    .profile-comment-item {
+        background: rgba(128, 128, 128, 0.22);
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-left: 4px solid #c99a1e;
+        border-radius: 6px 22px 22px 22px;
+        padding: 12px 18px;
+        margin-left: 16px;
+        text-align: left;
+        transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .profile-comment-item:hover {
+        background: rgba(128, 128, 128, 0.3);
+        transform: translateX(4px);
+    }
+
+    .profile-comment-text {
+        font-style: italic;
+        font-size: 1.05rem;
+    }
+
+    /* Fix washed-out yellow <small> text inside profile cards in light mode */
+    .profile-post-item small,
+    .profile-comment-item small {
+        color: inherit !important;
+        opacity: 0.72 !important;
+        font-weight: 600;
     }
 }

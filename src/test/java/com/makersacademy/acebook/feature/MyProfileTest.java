@@ -1,9 +1,12 @@
 package com.makersacademy.acebook.feature;
 
 import com.makersacademy.acebook.config.TestSecurityConfiguration;
+import com.makersacademy.acebook.model.Comment;
+import com.makersacademy.acebook.model.Likes;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.CommentRepository;
+import com.makersacademy.acebook.repository.LikesRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.microsoft.playwright.Locator;
@@ -39,6 +42,9 @@ public class MyProfileTest {
     @Autowired
     public CommentRepository commentRepository;
 
+    @Autowired
+    public LikesRepository likesRepository;
+
     BrowserHelper browserHelper;
     Page page;
     Faker faker;
@@ -69,6 +75,7 @@ public class MyProfileTest {
     @AfterEach
     public void tearDown() {
         //Clean up the test data after each test
+        likesRepository.deleteAll();
         commentRepository.deleteAll();
         postRepository.deleteAll();
         userRepository.deleteAll();
@@ -97,7 +104,59 @@ public class MyProfileTest {
         Files.deleteIfExists(tempImage);
     }
 
+    @Test
+    public void testUserCanSeeTotalLikesReceived() {
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("Likes Received")).click();
+        assertThat(page.getByText("Total Likes Received:")).isVisible();
+        assertThat(page.locator("#total-likes")).hasText("0");
+    }
 
+    @Test
+    public void testUserCanSeeTheCommentsTheyMade() {
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Comments")).click();
+        assertThat(page.locator("#my-comments-list")).isVisible();
+    }
 
+    @Test
+    public void testClickingMyCommentsFirstCommentRedirectsToPost() {
+        Post post = new Post("Target post");
+        post.setUser(testUser);
+        postRepository.save(post);
+
+        Comment comment = new Comment();
+        comment.setContent("First comment");
+        comment.setPost(post);
+        comment.setUser(testUser);
+        commentRepository.save(comment);
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Comments")).click();
+        page.locator("#my-comments-list a").first().click();
+
+        assertThat(page).hasURL(Pattern.compile(".*/posts#post-" + post.getId() + "$"));
+    }
+
+    @Test
+    public void testUserCanSeeTheCommentsTheyReceived() {
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("Comments Received")).click();
+        assertThat(page.locator("#comments-received-list")).isVisible();
+    }
+
+    @Test
+    public void testUserCanSeeTheirLikedPosts() {
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("Liked Posts")).click();
+        assertThat(page.locator("#liked-posts-list")).isVisible();
+    }
+
+    @Test
+    public void testUserCanSeeTheirPosts() {
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Posts")).click();
+        assertThat(page.locator("#my-posts-list")).isVisible();
+    }
 
 }

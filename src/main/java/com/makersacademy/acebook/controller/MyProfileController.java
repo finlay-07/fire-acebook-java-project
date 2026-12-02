@@ -1,5 +1,7 @@
 package com.makersacademy.acebook.controller;
 
+import com.makersacademy.acebook.model.Comment;
+import com.makersacademy.acebook.model.Likes;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.CommentRepository;
@@ -50,8 +52,21 @@ public class MyProfileController {
         for (Post post : userPosts) {
             totalLikes += likesRepository.countByPostId(post.getId());
         }
+        List<Comment> userComments = commentRepository.findByUserId(user.getId());
+        List<Comment> userReceivedComments = commentRepository.findByPostUserId(user.getId());
+        List<Long> likedPostIds = likesRepository.findByUserId(user.getId())
+                .stream()
+                .map(Likes::getPostId)
+                .toList();
+        Iterable<Post> userLikedPosts = postRepository.findAllById(likedPostIds);
+
+
         model.addAttribute("user", user);
         model.addAttribute("totalLikes", totalLikes);
+        model.addAttribute("userComments", userComments);
+        model.addAttribute("userReceivedComments", userReceivedComments);
+        model.addAttribute("userLikedPosts", userLikedPosts);
+        model.addAttribute("userPosts", userPosts);
         return "myprofile";
     }
 

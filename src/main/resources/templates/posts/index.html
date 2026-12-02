@@ -58,5 +58,19 @@
         </li>
     </ul>
 
+    <script>
+        window.addEventListener("load", () => {
+            if (window.location.hash) {
+                const target = document.querySelector(window.location.hash);
+                if (target) {
+                    target.scrollIntoView({ behavior: "smooth", block: "center" });
+                    target.style.outline = "3px solid #f5c542";
+                    setTimeout(() => target.style.outline = "", 2500);
+                }
+            }
+        });
+    </script>
+
+
     </body>
 </html>
