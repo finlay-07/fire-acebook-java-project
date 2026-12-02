@@ -8,11 +8,18 @@
     <div class="nav-links">
         <a th:href="@{/posts}">Posts</a>
         <a th:href="@{/posts_page}">Create a Post</a>
+        <a th:href="@{/myprofile}">My Profile</a>
         <a th:href="@{/friends}">Find friends</a>
     </div>
 
     <div class="nav-user" sec:authorize="isAuthenticated()">
-        <div id="greeting">Signed in as <span sec:authentication="principal.attributes['email']"></span></div>
+        <div id="greeting" style="display: flex; align-items: center; gap: 8px;">
+            <img th:if="${currentUser != null}" th:src="${currentUser.avatarUrl}"
+                 style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;"
+                 alt="Navbar avatar" />
+            <span sec:authentication="principal.attributes['email']"></span>
+        </div>
+
         <form th:action="@{/logout}" method="post">
             <button type="submit" id="logout-button">Log out</button>
         </form>
@@ -20,3 +27,10 @@
 </nav>
 
 </html>
+
+<div id="greeting" style="display: flex; align-items: center; gap: 8px;">
+    <img th:if="${currentUser != null}" th:src="${currentUser.avatarUrl}"
+         style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;"
+         alt="Navbar avatar" />
+    <span sec:authentication="principal.attributes['email']"></span>
+</div>
