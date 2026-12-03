@@ -16,6 +16,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.web.servlet.view.RedirectView;
+
+import java.nio.file.Paths;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -89,9 +92,10 @@ public class PostTest {
 
     @Test
     public void testUserCanCreateNewPost() {
+        String newTitleContent = faker.lorem().sentence();
         String newPostContent = faker.lorem().sentence();
-        browserHelper.visit("/posts");
-
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill(newTitleContent);
         page.locator("#new-post-content").fill(newPostContent);
         page.locator("#submit-new-post").click();
 
@@ -101,10 +105,10 @@ public class PostTest {
 
     @Test
     public void testCannotPostIfLoggedInUserDoesNotExist() {
-        browserHelper.visit("/posts");
+        browserHelper.visit("/posts_page");
 
         userRepository.delete(testUser);
-
+        page.locator("#new-title-content").fill("This is a new title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
 
@@ -113,31 +117,62 @@ public class PostTest {
 
     @Test
     public void testUserCanNavigateToANewPage(){
-        browserHelper.visit("/posts");
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post and should appear on another page");
         page.locator("#submit-new-post").click();
 //        for (int i = 0; i < 13; i++) {
 //            page.locator("#new-post-content").fill("This is a new test post");
 //            page.locator("button:has-text('Submit')").click();
 //        }
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
         page.locator("#submit-new-post").click();
         page.locator(".page-button").first().click();
@@ -147,21 +182,88 @@ public class PostTest {
     }
 
     @Test
-    public void testCanAddMultiplePosts() {
-        browserHelper.visit("/posts");
+    public void testCanAddMultiplePostsWithoutImage() {
+        browserHelper.visit("/posts_page");  //as the posts and create a posts are on different pages, use playwright to direct it to each specific correct page.
 
 //        create first post
+        page.locator("#new-title-content").fill("First test title");
         page.locator("#new-post-content").fill("First test post");
         page.locator("#submit-new-post").click();
 
+        browserHelper.visit("/posts");
+        assertThat(page.locator("body")).containsText("First test title");
+        assertThat(page.locator("body")).containsText("First test post");
+
 //        create second post
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("Second test title");
         page.locator("#new-post-content").fill("Second test post");
         page.locator("#submit-new-post").click();
 
 //        Verify both posts are visible on page
-        assertThat(page.locator("body")).containsText("First test post");
+        browserHelper.visit("/posts");
+        assertThat(page.locator("body")).containsText("Second test title");
         assertThat(page.locator("body")).containsText("Second test post");
     }
+
+
+    @Test //Test if a user can upload an image to their post
+    public void testIfUserCanUploadImageToPost() {
+        browserHelper.visit("/posts_page"); //visit the post page
+
+        page.locator("#new-title-content").fill("This is a test title");
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-post-content").fill("This is my test content");
+        page.locator("#submit-new-post").click();
+
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("body")).containsText("This is a test title");
+        assertThat(page.locator(".post-photos")).isVisible();
+        assertThat(page.locator("body")).containsText("This is my test content");
+
+
+    }
+
+
+    @Test //test to see if users can upload multiple posts with photos
+    public void testUsersCanUploadMultiplePostsWithPictures() {
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("This is test title one");
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-post-content").fill("This is my test content one");
+        page.locator("#submit-new-post").click();
+
+
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("body")).containsText("This is test title one");
+        assertThat(page.locator(".post-photos")).isVisible();
+        assertThat(page.locator("body")).containsText("This is my test content one");
+
+
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("This is test title two");
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-post-content").fill("This is my test content two");
+        page.locator("#submit-new-post").click();
+
+
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("body")).containsText("This is test title two");
+        assertThat(page.locator(".post-photos").nth(1)).isVisible();
+        assertThat(page.locator("body")).containsText("This is my test content two");
+
+    }
+
+
+
     @Test // test a user can comment on a post
     public void testUserCanCommentOnAPost() {
         browserHelper.visit("/posts");

@@ -53,6 +53,14 @@
                     likes</p>
             </div>
 
+                <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                    ♡
+                </button>
+            </form>
+            <p class="likes-count">
+                <span th:text="${likeCounts.get(post.id)}"></span>
+                likes</p>
+          </div>
             <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
                 <li class="comment" th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
