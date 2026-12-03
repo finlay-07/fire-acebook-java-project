@@ -182,13 +182,16 @@ public class PostsController {
     }
 
 
-
     @GetMapping("/posts_page")
     public String posts_page(Model model,
                              @AuthenticationPrincipal OAuth2User principal) {
         model.addAttribute("post", new Post());
         return "posts/posts_page";
+    }
 
-
+    @PostMapping("/posts/delete")
+    public String deletePost(@RequestParam Long postId){
+        postRepository.deleteById(postId);
+        return "redirect:/posts";
     }
 }
