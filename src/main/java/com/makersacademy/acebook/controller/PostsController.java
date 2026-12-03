@@ -22,6 +22,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
 import com.makersacademy.acebook.model.Likes;
 import com.makersacademy.acebook.repository.LikesRepository;
@@ -111,7 +112,7 @@ public class PostsController {
     public RedirectView create(
             @ModelAttribute Post post,
             @RequestParam(value = "photoFile", required = false)
-            MultipartFile photoFile) throws IOException {
+            MultipartFile photoFile, RedirectAttributes redirectAttributes) throws IOException {
 
         DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
                 .getContext()
@@ -130,6 +131,7 @@ public class PostsController {
         post.setPhotos(null);
 
         if (photoFile != null && !photoFile.isEmpty()) {
+                redirectAttributes.addFlashAttribute("photoUploaded", true);
 
             Files.createDirectories(Paths.get("uploads"));
 
@@ -146,14 +148,20 @@ public class PostsController {
 
         postRepository.save(post);
 
-        return new RedirectView("/posts");
-    }
+
+            return new RedirectView("/posts");
+
+        }
+
+
+
     // Handles form submissions sent to /posts/{id}/comments for a specific post
     @PostMapping("/posts/{postId}/comments")
     public RedirectView createComment(
             @PathVariable Long postId,  // reads {postId} from url path
             @RequestParam String content // reads the 'content' input field from the submitted html form
-    ) {
+    )
+        {
         // finds the target post or throws an exception if no post exists with that id
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid post id: " + postId));
