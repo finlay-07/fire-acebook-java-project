@@ -48,4 +48,16 @@ public class FriendsTest {
 
         assertThat(page.locator("#add-friend-" + friend.getId())).hasCount(0);
     }
+    @Test
+    public void friendShowsOnMyProfile() {
+        User friend = userRepository.save(new User("friend@example.com"));
+
+        browserHelper.visit("/friends");
+        page.locator("#add-friend-" + friend.getId()).click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("#my-friends-summary").click();
+
+        assertThat(page.locator("#my-friends-list")).containsText("friend@example.com");
+    }
 }
