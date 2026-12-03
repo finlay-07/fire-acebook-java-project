@@ -100,6 +100,24 @@
         });
     </script>
 
+    <script>
+        // Save scroll position before any like/comment form submits
+        document.querySelectorAll("form").forEach(form => {
+            form.addEventListener("submit", () => {
+                sessionStorage.setItem("postsScrollY", window.scrollY);
+            });
+        });
+
+        // Restore scroll position after reload (unless jumping to a specific #post-id)
+        window.addEventListener("load", () => {
+            const savedScrollY = sessionStorage.getItem("postsScrollY");
+            if (savedScrollY && !window.location.hash) {
+                window.scrollTo(0, parseInt(savedScrollY, 10));
+                sessionStorage.removeItem("postsScrollY");
+            }
+        });
+    </script>
+
 
     </body>
 </html>

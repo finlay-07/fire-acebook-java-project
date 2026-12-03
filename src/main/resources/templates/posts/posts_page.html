@@ -17,7 +17,7 @@
 
 <form enctype="multipart/form-data" class="new-post" action="#" th:action="@{/posts_page}" th:object="${post}" method="post">
     <label for="new-post-content" class="new-post-label">New post</label>
-    <input type="text" th:field="*{title}" th:id="new-title-content" placeholder="Title" /> <br>
+    <input type="text" th:field="*{title}" th:id="new-title-content" placeholder="Title" required/> <br>
     <label for="new-photo" class="photo-upload">  📷 Want to upload a photo?</label> <br>
     <input type="file" name="photoFile" id="new-photo" accept="image/*" />
     <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
