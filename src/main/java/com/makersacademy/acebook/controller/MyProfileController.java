@@ -1,13 +1,7 @@
 package com.makersacademy.acebook.controller;
 
-import com.makersacademy.acebook.model.Comment;
-import com.makersacademy.acebook.model.Likes;
-import com.makersacademy.acebook.model.Post;
-import com.makersacademy.acebook.model.User;
-import com.makersacademy.acebook.repository.CommentRepository;
-import com.makersacademy.acebook.repository.LikesRepository;
-import com.makersacademy.acebook.repository.PostRepository;
-import com.makersacademy.acebook.repository.UserRepository;
+import com.makersacademy.acebook.model.*;
+import com.makersacademy.acebook.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -41,6 +36,10 @@ public class MyProfileController {
 
     @Autowired
     CommentRepository commentRepository;
+
+    @Autowired
+    FriendshipRepository friendshipRepository;
+
 
 
     @GetMapping("/myprofile")
@@ -61,6 +60,11 @@ public class MyProfileController {
                 .toList();
         Iterable<Post> userLikedPosts = postRepository.findAllById(likedPostIds);
 
+        // an empty list is created for the user's friends
+        List<User> friends = new ArrayList<>();
+        for (Friendship friendship : friendshipRepository.findByUser(user)) {
+            friends.add(friendship.getFriend());
+        }
 
         model.addAttribute("user", user);
         model.addAttribute("totalLikes", totalLikes);
@@ -68,6 +72,8 @@ public class MyProfileController {
         model.addAttribute("userReceivedComments", userReceivedComments);
         model.addAttribute("userLikedPosts", userLikedPosts);
         model.addAttribute("userPosts", userPosts);
+        model.addAttribute("friends", friends);
+
         return "myprofile";
     }
 

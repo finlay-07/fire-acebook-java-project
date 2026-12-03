@@ -33,6 +33,28 @@
     </div>
 
     <!--====================================================================================================================-->
+    <!----><!-- Bottom Card: My Friends Dropdown -->
+    <div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+
+        <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
+            <summary id="my-friends-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
+                My Friends (<span th:text="${friends.size()}">0</span>) ▾
+            </summary>
+
+            <div id="my-friends-list" style="margin-top: 14px; text-align: left;">
+                <p th:if="${friends.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                    You haven't added any friends yet.
+                </p>
+                <ul th:unless="${friends.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <li th:each="friend : ${friends}" class="profile-post-item">
+                        <span th:text="${friend.username}"></span>
+                    </li>
+                </ul>
+            </div>
+        </details>
+    </div>
+
+    <!--====================================================================================================================-->
 
     <!-- Bottom Card: Stand-Out Upload Zone -->
     <div style="width: 100%; background: rgba(0, 0, 0, 0.25); border: 2px dashed #f5c542; border-radius: 16px; padding: 32px; text-align: center;">
@@ -235,8 +257,6 @@
         </div>
     </details>
 </div>
-
-
 
 
 </body>
