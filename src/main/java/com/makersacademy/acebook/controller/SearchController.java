@@ -41,15 +41,17 @@ public class SearchController {
             List<Post> results = postRepository.searchPosts(strippedKeyword, strippedUsername);
             User currentUser = userRepository.findUserByUsername(principal.getAttribute("email")).orElseThrow();
         modelAndView.addObject("userLikes", likesRepository.findByUserId(currentUser.getId()));
-
         HashMap<Long, Long> likeCounts = new HashMap<>();
         for (Post post : results) {
             likeCounts.put(post.getId(), likesRepository.countByPostId(post.getId()));
         }
+        int count = results.size();
         modelAndView.addObject("likeCounts", likeCounts);
             modelAndView.addObject("searchResults", results);
             modelAndView.addObject("keyword", keyword);
             modelAndView.addObject("username", strippedUsername);
+            modelAndView.addObject("users", userRepository.findAll());
+            modelAndView.addObject("numOfResults", count);
             return modelAndView;
         }
     }
