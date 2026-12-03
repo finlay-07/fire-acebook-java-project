@@ -103,6 +103,7 @@ public class PostsController {
         model.addAttribute("totalPages", postsPage.getTotalPages()); //getting the total number of pages
         model.addAttribute("hasNext", postsPage.hasNext()); //bool whether there is a page after
         model.addAttribute("hasPrevious", postsPage.hasPrevious()); //bool whether there is a page before
+        model.addAttribute("users", userRepository.findAll());
 
         return "posts/index";
     }
