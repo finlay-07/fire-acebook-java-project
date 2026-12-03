@@ -50,7 +50,7 @@
                     </button>
 
 
-                    <button type="submit" class="delete-button" th:formaction="@{/posts/delete}">
+                    <button type="submit" class="delete-button" th:formaction="@{/posts/delete}" th:if="${post.user != null and post.user.id == currentUser.Id}">
                         🗑️
                     </button>
                 </form>
