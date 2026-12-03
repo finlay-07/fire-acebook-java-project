@@ -32,11 +32,9 @@
             <br class="space">
 
             <div class="post-body">
+                <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
                 <img class="post-photos" th:src="${post.photos}" th:id="'post-photos-' + ${post.id}" th:if="${post.photos != null}" alt="Post photos"/>
-                <div class="post-text">
-                    <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
-                    <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
-                </div>
+                <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
             </div>
 
             <!-- LIKES: heart button and count on one row -->
@@ -61,13 +59,13 @@
                     likes</p>
             </div>
 
-                <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
-                    ♡
-                </button>
-            </form>
-            <p class="likes-count">
-                <span th:text="${likeCounts.get(post.id)}"></span>
-                likes</p>
+<!--                <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">-->
+<!--                    ♡-->
+<!--                </button>-->
+<!--            </form>-->
+<!--            <p class="likes-count">-->
+<!--                <span th:text="${likeCounts.get(post.id)}"></span>-->
+<!--                likes</p>-->
           </div>
             <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
@@ -112,6 +110,24 @@
                     target.style.outline = "3px solid #f5c542";
                     setTimeout(() => target.style.outline = "", 2500);
                 }
+            }
+        });
+    </script>
+
+    <script>
+        // Save scroll position before any like/comment form submits
+        document.querySelectorAll("form").forEach(form => {
+            form.addEventListener("submit", () => {
+                sessionStorage.setItem("postsScrollY", window.scrollY);
+            });
+        });
+
+        // Restore scroll position after reload (unless jumping to a specific #post-id)
+        window.addEventListener("load", () => {
+            const savedScrollY = sessionStorage.getItem("postsScrollY");
+            if (savedScrollY && !window.location.hash) {
+                window.scrollTo(0, parseInt(savedScrollY, 10));
+                sessionStorage.removeItem("postsScrollY");
             }
         });
     </script>
