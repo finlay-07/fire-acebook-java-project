@@ -48,6 +48,11 @@
                     <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
                         ♡
                     </button>
+
+
+                    <button type="submit" class="delete-button" th:formaction="@{/posts/delete}" th:if="${post.user != null and post.user.id == currentUser.Id}">
+                        🗑️
+                    </button>
                 </form>
                 <p>
                     <span th:text="${likeCounts.get(post.id)}"></span>

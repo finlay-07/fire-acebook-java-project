@@ -81,6 +81,8 @@ public class PostsController {
         User currentUser = userRepository
                 .findUserByUsername(email)
                 .orElseThrow();
+        // I have added this method for the delete button itis not realted to the likes
+        model.addAttribute("currentUser", currentUser);
 
         // Retrieve the user's likes
         List<Likes> userLikes =
@@ -190,13 +192,21 @@ public class PostsController {
     }
 
 
-
     @GetMapping("/posts_page")
     public String posts_page(Model model,
                              @AuthenticationPrincipal OAuth2User principal) {
         model.addAttribute("post", new Post());
         return "posts/posts_page";
+    }
 
-
+    @PostMapping("/posts/delete")
+    public String deletePost(@RequestParam Long postId, @AuthenticationPrincipal OAuth2User principal){
+        String email = principal.getAttribute("email");
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        Post post = postRepository.findById(postId).orElseThrow();
+        if(currentUser.getId() != null && currentUser.getId().equals(post.getUser().getId())){
+            postRepository.deleteById(postId);
+        }
+        return "redirect:/posts";
     }
 }
