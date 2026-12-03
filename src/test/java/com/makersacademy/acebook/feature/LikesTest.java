@@ -88,7 +88,7 @@ public class LikesTest {
         browserHelper.visit("/posts");
         Locator post = page.locator("#post-" + testPost.getId());
         post.locator("form").first().locator("button").click();
-        assertThat(post.locator("p").nth(1)).hasText("1 likes");
+        assertThat(post.locator(".likes-count")).hasText("1 likes");
     }
 
     @Test
@@ -97,7 +97,7 @@ public class LikesTest {
         Locator post = page.locator("#post-" + testPost.getId());
         post.locator("form").first().locator("button").click();
         post.locator("form").first().locator("button").click();
-        assertThat(post.locator("p").nth(1)).hasText("0 likes");
+        assertThat(post.locator(".likes-count")).hasText("0 likes");
     }
 //        String newPostContent = faker.lorem().sentence();
 //        browserHelper.visit("/posts");
