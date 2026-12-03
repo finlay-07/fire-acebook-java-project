@@ -108,10 +108,4 @@ public class LikesTest {
 //        long newPostId = testPost.getId() + 1;
 
 
-//        @Test
-//        public void likesLinkGoesToLikesPage() {
-//            browserHelper.visit("/posts");
-//            page.locator("#navbar a", new Page.LocatorOptions().setHasText("Likes")).click();
-//            assertThat(page).hasURL(browserHelper.url("/posts_likes"));
-//        }
 }
