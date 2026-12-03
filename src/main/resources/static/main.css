@@ -377,15 +377,28 @@ body > h1 {
 
 
 .post-title {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;   /* matches the card lettering */
     font-weight: bold;
-    font-size: 20px;
-    margin-top:0;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    letter-spacing: -0.01rem; /* slightly tighter, like a headline */
+}
 
+.post-title:after {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin-top: .6rem;
+    background: var(--heart);
+    border-radius: 2px;
 }
 
 .post-photos {
-    width: 150px;
-    height: auto;
+    width: 100%; /* full width, like the picture on a card */
+    max-height: 280px;
+    object-fit: cover; /* fills the space without squashing the photo */
     border-radius: 10px;
 }
 
@@ -405,17 +418,16 @@ body > h1 {
 }
 
 .post-body {
+    flex: 1;    /* takes up the spare height on the card */
     display: flex;
+    flex-direction: column; /* photo, title, text stacked top to bottom */
+    justify-content: center;    /* short posts sit in the middle of the card, not stuck at the top */
     align-items: flex-start;
-    gap: 20px;
-    margin-bottom: 15px;
-    flex-direction: row-reverse;
-}
-
-.post-text {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: break-word;
+    gap: .75rem;
+    margin: 1rem 0;
+    min-width: 0; /* lets the body shrink to fit the card */
+    max-width: 100%; /* never wider than the card */
+    overflow-wrap: anywhere; /* long words break instead of overflowing; title and text inherit this */
 }
 
 .new-post:focus-within {
@@ -429,6 +441,17 @@ body > h1 {
     max-width: var(--card-width);
     margin: 1.5rem auto;
     padding: 0 1rem;
+}
+
+/* text-only posts: centre the title and text across the card as well */
+.post-main .post-body:not(:has(.post-photos)) {
+    align-items: center;
+    text-align: center;
+}
+
+.post-main .post-body:not(:has(.post-photos)) .post-title::after {
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /*space between each post*/
@@ -535,15 +558,10 @@ body > h1 {
 
 /* the post text sits large in the middle of the card, like the big pip on an ace */
 .post-main p[id^="post-content-"] {
-    flex: 1; /* takes up all the spare height */
-    display: flex;
-    align-items: center; /* centres the text top-to-bottom */
-    justify-content: center; /* centres it left-to-right */
-    text-align: center; /* centres each line if it wraps */
-    margin: 1rem 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.4rem;
-    line-height: 1.35;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--muted);
     overflow-wrap: anywhere;
 }
 
@@ -580,11 +598,21 @@ body > h1 {
 /* ===comments & pages=== */
 /* only show the line if there is at least one comment */
 /* posts hold about 4 comments, then it scrolls within the card */
+.post-main ul {
+    list-style: none;
+    padding-left: 0;    /* removes the default list indent */
+    margin: .75rem 0;
+}
+
 .post-main ul:has(li) {
     border-top: 1px solid var(--nav-line); /* thin line between the post and its comments */
     padding-top: .5rem;
     max-height: 260px;
     overflow-y: auto;
+}
+
+.post-main br.space {
+    display: none;
 }
 
 /* comments - avatar on the left, bubble with name and text on the right */
