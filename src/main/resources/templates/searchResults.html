@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Search</title>
+    <link rel="stylesheet" th:href="@{/main.css}">
+
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<h1 class="search-heading">Search results</h1>
+<div class = search-details>
+<p th:if="${keyword != null and ! keyword.isEmpty()}"
+      th:text="|Keyword: '${keyword}'|"></p>
+    <p th:if="${username != null and ! username.isEmpty()}"
+          th:text="|User: '${username}'|"></p>
+</div>
+
+<div th:if="${searchResults != null}">
+    <p th:if="${#lists.isEmpty(searchResults)}">No results found</p>
+    <ul class="posts-main">
+        <li class="post-main post-item" th:each="post: ${searchResults}">
+        <!-- <h3 th:text="${post.title}">Post title</h3> -->
+        <div class="post-author" th:if="${post.user != null}">
+            <img class="post-avatar" th:src="${post.user.avatarUrl}" alt="User Avatar" />
+            <span class="post-username" th:text="${post.user.username}"></span>
+        </div>
+     <br class = "space">
+            <div class="post-body">
+                <img class="post-photos"
+                     th:src="${post.photos}"
+                     th:id="'post-photos-' + ${post.id}"
+                     th:if="${post.photos != null}">
+                <div class="post-text">
+                    <p class="post=title"
+                       th:text="${post.title}"
+                       th:id="'post-title-' + ${post.id}"></p>
+                    <p th:text="${post.content}" th:id = "'post-content-' + ${post.id}"></p>
+
+                </div>
+            </div>
+                <div class = "post-actions">
+                    <span>❤️</span>
+                    <span th:text="${likeCounts.get(post.id)}"></span>
+                    <span>likes</span>
+                </div>
+            <ul th:id="'comments-post-' + ${post.id}">
+                <li class="comment" th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
+                    <img class="comment-avatar"
+                         th:src="${comment.user != null ? comment.user.avatarUrl : '/images/default-avatar.png'}"
+                         alt="" />
+                    <div class="comment-bubble">
+                        <span class="comment-author" th:if="${comment.user != null}" th:text="${comment.user.username}"></span>
+                        <span class="comment-text" th:text="${comment.content}"></span>
+                    </div>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</div>
+</body>
+</html>

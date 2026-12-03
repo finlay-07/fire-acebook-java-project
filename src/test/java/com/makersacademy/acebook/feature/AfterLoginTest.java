@@ -51,7 +51,7 @@ public class AfterLoginTest {
         browserHelper.visit("/users/after-login");
 
         assertThat(page).hasURL(browserHelper.url("/posts"));
-        assertThat(page.locator("#greeting")).hasText("Signed in as " + TestSecurityConfiguration.TEST_USER_EMAIL);
+        assertThat(page.locator("#flash-message")).hasText("Hello, you are logged in as " + TestSecurityConfiguration.TEST_USER_EMAIL);
     }
 
     @Test
