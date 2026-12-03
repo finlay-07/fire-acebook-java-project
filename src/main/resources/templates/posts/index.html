@@ -55,16 +55,14 @@
                         ♡
                     </button>
 
-
                     <button type="submit" class="delete-button" th:formaction="@{/posts/delete}" th:if="${post.user != null and post.user.id == currentUser.Id}">
                         🗑️
                     </button>
                 </form>
-                <p>
+                <p class="likes-count">
                     <span th:text="${likeCounts.get(post.id)}"></span>
                     likes</p>
             </div>
-
             <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
                 <li class="comment" th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
