@@ -11,7 +11,10 @@
     <h1>Posts</h1>
     <form class="search-form" th:action="@{/search}" method="get">
         <input type="search" name="keyword" placeholder="Search posts...">
-        <input type="search" name="username" placeholder="Fitler by a user...">
+        <select name ="username">
+            <option value ="">All users</option>
+            <option th:each="user:${users}" th:value="${user.username}" th:text="${user.username}"></option>
+        </select>
         <button type="submit">Search</button>
     </form>
     <div id="flash-message" th:if="${justLoggedIn}" sec:authorize="isAuthenticated()" >

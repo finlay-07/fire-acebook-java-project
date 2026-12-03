@@ -14,7 +14,10 @@
       th:text="|Keyword: '${keyword}'|"></p>
     <p th:if="${username != null and ! username.isEmpty()}"
           th:text="|User: '${username}'|"></p>
+    <p th:text="|Number of Results: ${numOfResults}|" ></p>
 </div>
+
+<p></p>
 
 <div th:if="${searchResults != null}">
     <p th:if="${#lists.isEmpty(searchResults)}">No results found</p>
