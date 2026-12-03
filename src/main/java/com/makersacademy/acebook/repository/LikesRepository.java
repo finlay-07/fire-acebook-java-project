@@ -13,6 +13,7 @@ public interface LikesRepository extends CrudRepository<Likes, Long> {
     Optional<Likes> findByUserIdAndPostId(Long userId, Long postId);
 
     List<Likes> findByUserId(Long userId);
+    List<Likes> findByPostId(Long postId);
 
     Long countByPostId(Long postId);
 }

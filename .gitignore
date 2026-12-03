@@ -15,3 +15,5 @@ dependency-reduced-pom.xml
 # Keep the Gradle wrapper jar
 !gradle/wrapper/gradle-wrapper.jar
 application.yml
+uploads/
+uploads/

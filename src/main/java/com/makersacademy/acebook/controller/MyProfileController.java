@@ -1,0 +1,122 @@
+package com.makersacademy.acebook.controller;
+
+import com.makersacademy.acebook.model.Comment;
+import com.makersacademy.acebook.model.Likes;
+import com.makersacademy.acebook.model.Post;
+import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.repository.CommentRepository;
+import com.makersacademy.acebook.repository.LikesRepository;
+import com.makersacademy.acebook.repository.PostRepository;
+import com.makersacademy.acebook.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.view.RedirectView;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.List;
+
+@Controller
+public class MyProfileController {
+    @Autowired
+    UserRepository userRepository;
+
+    @Autowired
+    PostRepository postRepository;
+
+    @Autowired
+    LikesRepository likesRepository;
+
+    @Autowired
+    CommentRepository commentRepository;
+
+
+    @GetMapping("/myprofile")
+    public String myProfilePage(Model model, @AuthenticationPrincipal DefaultOidcUser principal) {
+        String username = (String) principal.getAttributes().get("email");
+        User user = userRepository.findUserByUsername(username).orElseThrow();
+
+        List<Post> userPosts = postRepository.findByUserId(user.getId());
+        long totalLikes = 0;
+        for (Post post : userPosts) {
+            totalLikes += likesRepository.countByPostId(post.getId());
+        }
+        List<Comment> userComments = commentRepository.findByUserId(user.getId());
+        List<Comment> userReceivedComments = commentRepository.findByPostUserId(user.getId());
+        List<Long> likedPostIds = likesRepository.findByUserId(user.getId())
+                .stream()
+                .map(Likes::getPostId)
+                .toList();
+        Iterable<Post> userLikedPosts = postRepository.findAllById(likedPostIds);
+
+
+        model.addAttribute("user", user);
+        model.addAttribute("totalLikes", totalLikes);
+        model.addAttribute("userComments", userComments);
+        model.addAttribute("userReceivedComments", userReceivedComments);
+        model.addAttribute("userLikedPosts", userLikedPosts);
+        model.addAttribute("userPosts", userPosts);
+        return "myprofile";
+    }
+
+    @PostMapping("/myprofile")
+    public RedirectView updateProfile(@RequestParam("avatarFile") MultipartFile file,
+                                      @AuthenticationPrincipal DefaultOidcUser principal) throws IOException {
+        String username = (String) principal.getAttributes().get("email");
+        User user = userRepository.findUserByUsername(username).orElseThrow();
+
+        if (file != null && !file.isEmpty()) {
+            Files.createDirectories(Paths.get("uploads"));
+            String filename = user.getId() + "_" + file.getOriginalFilename();
+            Path filePath = Paths.get("uploads", filename);
+            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+            user.setAvatarUrl("/uploads/" + filename);
+            userRepository.save(user);
+        }
+
+        return new RedirectView("/myprofile");
+    }
+
+    @GetMapping("/posts/jump/{postId}")
+    public RedirectView jumpToPost(@PathVariable Long postId) {
+        int pageSize = 10;
+        List<Post> allPosts = postRepository.findAllByOrderByIdDesc(); // match PostsController's sort order
+
+        int index = 0;
+        for (int i = 0; i < allPosts.size(); i++) {
+            if (allPosts.get(i).getId().equals(postId)) {
+                index = i;
+                break;
+            }
+        }
+
+        int targetPage = index / pageSize;
+        return new RedirectView("/posts?page=" + targetPage + "#post-" + postId);
+    }
+
+    @PostMapping("/myprofile/bio")
+    public RedirectView updateBio(@RequestParam("bio") String bio,
+                                  @AuthenticationPrincipal DefaultOidcUser principal) {
+        String username = (String) principal.getAttributes().get("email");
+        User user = userRepository.findUserByUsername(username).orElseThrow();
+        user.setBio(bio);
+        userRepository.save(user);
+
+        return new RedirectView("/myprofile");
+    }
+
+}
+
