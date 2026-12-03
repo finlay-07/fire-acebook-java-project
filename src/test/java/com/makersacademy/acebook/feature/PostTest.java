@@ -4,6 +4,7 @@ import com.makersacademy.acebook.config.TestSecurityConfiguration;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.CommentRepository;
+import com.makersacademy.acebook.repository.LikesRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.microsoft.playwright.Locator;
@@ -21,6 +22,8 @@ import org.springframework.web.servlet.view.RedirectView;
 import java.nio.file.Paths;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // RANDOM_PORT starts the app on a free port for these tests, so you don't need to run it yourself
 @ActiveProfiles("test")
@@ -37,6 +40,9 @@ public class PostTest {
 
     @Autowired
     public CommentRepository commentRepository;
+
+    @Autowired
+    public LikesRepository likesRepository;
 
     BrowserHelper browserHelper;
     Page page;
@@ -70,9 +76,10 @@ public class PostTest {
     @AfterEach
     public void tearDown() {
         //Clean up the test data after each test
+        likesRepository.deleteAll();
+        commentRepository.deleteAll();
         postRepository.deleteAll();
         userRepository.deleteAll();
-        commentRepository.deleteAll();
 
         /*This will close the browser used for the test.
         * CHALLENGE: What do you think would happen if you omit this line?
@@ -122,10 +129,7 @@ public class PostTest {
         page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post and should appear on another page");
         page.locator("#submit-new-post").click();
-//        for (int i = 0; i < 13; i++) {
-//            page.locator("#new-post-content").fill("This is a new test post");
-//            page.locator("button:has-text('Submit')").click();
-//        }
+
         browserHelper.visit("/posts_page");
         page.locator("#new-title-content").fill("A new test title");
         page.locator("#new-post-content").fill("This is a new test post");
@@ -315,4 +319,129 @@ public class PostTest {
         browserHelper.visit("/posts");
         assertThat(page.locator("#flash-message")).hasCount(0);
     }
+
+    @Test
+    public void testEmptyTitleSubmissionDoesNotCreatePost() {
+        long initialPostCount = postRepository.count();
+
+        browserHelper.visit("/posts_page");
+        page.fill("#new-title-content", "");
+        page.fill("#new-post-content", "Body without a title");
+        page.click("#submit-new-post");
+
+        assertEquals(initialPostCount, postRepository.count());
+    }
+
+    @Test
+    public void testLikingPostPreservesScrollPosition() {
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("1");
+        page.locator("#new-post-content").fill("First test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("2");
+        page.locator("#new-post-content").fill("Second test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("3");
+        page.locator("#new-post-content").fill("Third test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("4");
+        page.locator("#new-post-content").fill("Fourth test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("5");
+        page.locator("#new-post-content").fill("Fifth test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("6");
+        page.locator("#new-post-content").fill("Sixth test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("7");
+        page.locator("#new-post-content").fill("Seventh test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("8");
+        page.locator("#new-post-content").fill("Eight test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts");
+        Locator secondPost = page.locator("li.post-item", new Page.LocatorOptions().setHasText("Second test post"));
+        secondPost.locator("form button").first().click();
+
+        assertThat(secondPost).isInViewport();
+    }
+
+    @Test
+    public void testCommentsPostPreservesScrollPosition() {
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("1");
+        page.locator("#new-post-content").fill("First test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("2");
+        page.locator("#new-post-content").fill("Second test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("3");
+        page.locator("#new-post-content").fill("Third test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("4");
+        page.locator("#new-post-content").fill("Fourth test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("5");
+        page.locator("#new-post-content").fill("Fifth test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("6");
+        page.locator("#new-post-content").fill("Sixth test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("7");
+        page.locator("#new-post-content").fill("Seventh test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("8");
+        page.locator("#new-post-content").fill("Eight test post");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts");
+        Locator secondPost = page.locator("li.post-item", new Page.LocatorOptions().setHasText("Second test post"));
+        String commentText = "Great Post!";
+
+        secondPost.locator("input[id^='comment-input-']").fill(commentText);
+        secondPost.locator("button[id^='submit-comment-']").click();
+
+
+        assertThat(secondPost).isInViewport();
+        assertThat(secondPost).containsText(commentText);
+
+        page.reload();
+        assertThat(secondPost).containsText(commentText);
+    }
+
+
+
+
+
 }
