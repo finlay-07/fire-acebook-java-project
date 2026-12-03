@@ -5,6 +5,9 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
+import org.hibernate.annotations.CreationTimestamp;
+import java.time.LocalDateTime;
+
 @Data
 @Entity
 @Table(name = "comments")
@@ -26,6 +29,10 @@ public class Comment {
     @ManyToOne // many comments can be written by one user
     @JoinColumn(name = "user_id") // foreign key
     private User user;
+
+    @CreationTimestamp // filled in automatically when the comment is first saved
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
     // no arg constructor need for some reason
     public Comment() {}

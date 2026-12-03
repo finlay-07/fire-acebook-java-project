@@ -27,7 +27,13 @@
         <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
             <div class="post-author" th:if="${post.user != null}">
                 <img class="post-avatar" th:src="${post.user.avatarUrl}" alt="User Avatar" />
-                <span class="post-username" th:text="${post.user.username}"></span>
+                <div class="post-author-text">
+                    <span class="post-username" th:text="${post.user.username}"></span>
+                    <time class="post-time"
+                          th:datetime="${post.createdAt}"
+                          th:title="${#temporals.format(post.createdAt, 'd MMM yyyy, HH:mm')}"
+                          th:text="${@timeAgo.format(post.createdAt)}"></time>
+                </div>
             </div>
             <br class="space">
 
@@ -37,31 +43,43 @@
                 <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
             </div>
 
-            <!-- LIKES: heart button and count on one row -->
+                <!-- LIKES: heart button and count on one row -->
             <div class="post-actions">
                 <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
                     <input type="hidden" name="postId" th:value="${post.id}" />
                     <button type="submit" class="like-button" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
                         ❤️
                     </button>
+                    <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                        ♡
+                    </button>
+                </form>
+                <p class="likes-count">
+                    <span th:text="${likeCounts.get(post.id)}"></span>
+                    likes</p>
 
-                <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
-                    ♡
-                </button>
-            </form>
-            <p class="likes-count">
-                <span th:text="${likeCounts.get(post.id)}"></span>
-                likes</p>
-          </div>
+                <!-- DELETE: separate form, only shown on your own posts -->
+                <form class="delete-form" th:action="@{/posts/delete}" method="post"
+                      th:if="${post.user != null and post.user.id == currentUser.Id}">
+                    <input type="hidden" name="postId" th:value="${post.id}" />
+                    <button type="submit" class="delete-button">🗑️</button>
+                </form>
+            </div>
             <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
                 <li class="comment" th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">
                     <img class="comment-avatar"
                          th:src="${comment.user != null ? comment.user.avatarUrl : '/images/default-avatar.png'}"
                          alt="" />
-                    <div class="comment-bubble">
-                        <span class="comment-author" th:if="${comment.user != null}" th:text="${comment.user.username}"></span>
-                        <span class="comment-text" th:text="${comment.content}"></span>
+                    <div class="comment-body">
+                        <div class="comment-bubble">
+                            <span class="comment-author" th:if="${comment.user != null}" th:text="${comment.user.username}"></span>
+                            <span class="comment-text" th:text="${comment.content}"></span>
+                        </div>
+                        <time class="comment-time"
+                              th:datetime="${comment.createdAt}"
+                              th:title="${#temporals.format(comment.createdAt, 'd MMM yyyy, HH:mm')}"
+                              th:text="${@timeAgo.format(comment.createdAt)}"></time>
                     </div>
                 </li>
             </ul>

@@ -8,6 +8,8 @@ import lombok.ToString;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.CreationTimestamp;
+import java.time.LocalDateTime;
 
 @Data
 @Entity
@@ -22,6 +24,10 @@ public class Post {
     private String content;
     private String title;
     private String photos;
+
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
