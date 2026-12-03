@@ -237,7 +237,18 @@
 </div>
 
 
-
+        <div id="my-friends-list" style="margin-top: 14px; text-align: left;">
+            <p th:if="${friends.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                You haven't added any friends yet.
+            </p>
+            <ul th:unless="${friends.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                <li th:each="friend : ${friends}" class="profile-post-item">
+                    <span th:text="${friend.username}"></span>
+                </li>
+            </ul>
+        </div>
+    </details>
+</div>
 
 </body>
 </html>
