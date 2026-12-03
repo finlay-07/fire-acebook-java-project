@@ -239,6 +239,26 @@ body > h1 {
     color: var(--felt);
 }
 
+
+.flashing-message-photo {
+
+    position:relative;
+    box-sizing: border-box;
+    width: calc(100% - 2rem); /* leaves space at the sides on small screens */
+    max-width: calc(var(--card-width) - 2rem); /* same width as the joker */
+    margin: 1rem auto 15px; /* auto centres it */
+    padding: .9rem 1.25rem .9rem 2.75rem; /* extra left padding makes room for the club symbol */
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid rgba(0,0,0,.12);
+    border-radius: 12px;
+    box-shadow: inset 6px 0 0 var(--felt), var(--shadow); /* green stripe on the left + card shadow */
+    overflow: hidden;
+    animation: hideBanner 1.8s forwards;
+
+
+}
+
 @keyframes hideBanner {
     0%, 80% {
         opacity: 1;
