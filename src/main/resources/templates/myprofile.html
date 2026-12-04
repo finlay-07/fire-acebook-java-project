@@ -33,6 +33,7 @@
     </div>
 
     <!--====================================================================================================================-->
+
     <!----><!-- Bottom Card: My Friends Dropdown -->
     <div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
 
@@ -45,11 +46,14 @@
                 <p th:if="${friends.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
                     You haven't added any friends yet.
                 </p>
-                <ul th:unless="${friends.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                 <ul th:unless="${friends.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
                     <li th:each="friend : ${friends}" class="profile-post-item">
                         <span th:text="${friend.username}"></span>
+                        <form th:action="@{/friends/{id}/remove(id=${friend.id})}" method="post" style="display: inline;">
+                            <button type="submit" th:id="'remove-friend-' + ${friend.id}">Remove</button>
+                        </form>
                     </li>
-                </ul>
+                 </ul>
             </div>
         </details>
     </div>
