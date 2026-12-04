@@ -101,6 +101,26 @@ body > h1 {
     color-scheme: light;
 }
 
+.like-button svg,
+.unlike-button svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vertical-align: middle;
+}
+
+.unlike-button svg {
+    fill: none;
+    stroke: currentColor;
+}
+
+.like-button svg {
+    fill: red;
+    stroke: red;
+}
+
 .search-form select:focus{
     outline: 2px solid #198754;
     outline-offset: 2px;
@@ -127,6 +147,66 @@ body > h1 {
     text-align: center;
     color: #444444;
     margin: 8px auto;
+}
+
+
+.post-actions .save-button, .post-actions .unsave-button {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    color: #253b2b;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.save-button svg, .unsave-button svg {
+    width: 25px;
+    height: 25px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.save-button svg {
+    fill: none;
+}
+
+.unsave-button {
+    fill: currentColor;
+}
+.save-button, .unsave-button{
+    margin-left: auto;
+}
+
+.delete-button svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: black;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+}
+
+.delete-button:hover svg {
+    stroke: red;
+}
+
+.delete-button{
+    background: transparent;
+    border: none;
+}
+
+.post-actions form {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 10px;
+    margin: 0
 }
 
 .nav-links {
@@ -647,7 +727,17 @@ body > h1 {
     display: flex;
     align-items: center;
     gap: .5rem;
+    width: 100%;
     margin-top: auto; /* pushes this row and everything below it to the bottom of the card */
+}
+
+.post-actions form {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 10px;
+    margin: 0;
+    width: 100%;
 }
 
 /* --like button and count on one row, under the post text-- */
@@ -667,6 +757,10 @@ body > h1 {
     padding: 0;
     border-radius: 50%;
     font-size: 1.5rem;
+}
+
+.like-button:hover, .unlike-button:hover{
+    cursor: pointer;
 }
 
 .unlike-button {
@@ -887,6 +981,11 @@ button[id^="submit-comment-"]:hover {
     .profile-comment-item:hover {
         background: #e1ece5 !important;
     }
+
+    .post-actions{
+        width: 100%;
+
+    }
 }
 
 /* --dark mode-- */
@@ -985,6 +1084,26 @@ button[id^="submit-comment-"]:hover {
         color-scheme: dark;
     }
 
+    .delete-button svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: white;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vertical-align: middle;
+    }
+
+    .delete-button:hover svg {
+        stroke: red;
+    }
+
+    .delete-button{
+        background: transparent;
+        border: none;
+    }
+
     .search-form select option{
         background: #173c30;
         color: white;
@@ -1063,5 +1182,38 @@ button[id^="submit-comment-"]:hover {
         color: inherit !important;
         opacity: 0.72 !important;
         font-weight: 600;
+    }
+
+    .post-actions .save-button, .post-actions .unsave-button {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        margin-left: auto;
+        cursor: pointer;
+        color: #a8d88d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .save-button svg, .unsave-button svg{
+        width: 25px;
+        height: 25px;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+    }
+
+    .save-button svg {
+        fill: none;
+    }
+
+    .unsave-button svg {
+        fill: currentColor;
+    }
+
+    .unsave-button{
+        background: #a8d88d;
+        color: #15251c
     }
 }

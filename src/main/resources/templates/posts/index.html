@@ -42,22 +42,46 @@
                 <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
                     <input type="hidden" name="postId" th:value="${post.id}" />
                     <button type="submit" class="like-button" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
-                        ❤️
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 21C10 19 2 13.5 2 7.5C2 2 9 0.5 12 6C15 0.5 22 2 22 7.5C22 13.5 14 19 12 21Z"/>
+                        </svg>
                     </button>
 
                     <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
-                        ♡
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 21C10 19 2 13.5 2 7.5C2 2 9 0.5 12 6C15 0.5 22 2 22 7.5C22 13.5 14 19 12 21Z"/>
+                        </svg>
                     </button>
+                    <p>
+                        <span th:text="${likeCounts.get(post.id)}"></span>
+                        likes</p>
 
 
-                    <button type="submit" class="delete-button" th:formaction="@{/posts/delete}" th:if="${post.user != null and post.user.id == currentUser.Id}">
-                        🗑️
+                  <button type="submit" class="delete-button" th:formaction="@{/posts/delete}" th:if="${post.user != null and post.user.id == currentUser.Id}">
+                      <svg viewBox="0 0 24 24">
+                          <path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/>
+                      </svg>
+                  </button>
+
+                    <button type="submit" class="unsave-button"
+                            th:formaction="@{/posts/saves}"
+                            th:if="${!userSaves.?[postId == #vars.post.id].isEmpty()}">
+                        <svg ViewBox="0 0 24 24">
+                            <path d="M6 3H18V21L12 16L6 21Z"/>
+                        </svg>
                     </button>
-                </form>
-                <p>
-                    <span th:text="${likeCounts.get(post.id)}"></span>
-                    likes</p>
-            </div>
+
+                    <button type="submit" class="save-button"
+                            th:formaction="@{/posts/saves}"
+                            th:unless="${!userSaves.?[postId == #vars.post.id].isEmpty()}">
+                        <svg ViewBox="0 0 24 24">
+                            <path d="M6 3H18V21L12 16L6 21Z"/>
+                        </svg>
+                    </button>
+
+              </form>
+
+          </div>
 
 <!--                <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">-->
 <!--                    ♡-->

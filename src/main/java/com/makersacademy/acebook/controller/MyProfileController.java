@@ -4,10 +4,7 @@ import com.makersacademy.acebook.model.Comment;
 import com.makersacademy.acebook.model.Likes;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
-import com.makersacademy.acebook.repository.CommentRepository;
-import com.makersacademy.acebook.repository.LikesRepository;
-import com.makersacademy.acebook.repository.PostRepository;
-import com.makersacademy.acebook.repository.UserRepository;
+import com.makersacademy.acebook.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -42,6 +39,9 @@ public class MyProfileController {
     @Autowired
     CommentRepository commentRepository;
 
+    @Autowired
+    SavesRepository savesRepository;
+
 
     @GetMapping("/myprofile")
     public String myProfilePage(Model model, @AuthenticationPrincipal DefaultOidcUser principal) {
@@ -60,7 +60,7 @@ public class MyProfileController {
                 .map(Likes::getPostId)
                 .toList();
         Iterable<Post> userLikedPosts = postRepository.findAllById(likedPostIds);
-
+        List<Post> userSavedPosts = savesRepository.findSavedPostsByUserId(user.getId());
 
         model.addAttribute("user", user);
         model.addAttribute("totalLikes", totalLikes);
@@ -68,6 +68,7 @@ public class MyProfileController {
         model.addAttribute("userReceivedComments", userReceivedComments);
         model.addAttribute("userLikedPosts", userLikedPosts);
         model.addAttribute("userPosts", userPosts);
+        model.addAttribute("userSavedPosts", userSavedPosts);
         return "myprofile";
     }
 
