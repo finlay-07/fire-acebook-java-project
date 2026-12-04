@@ -114,7 +114,7 @@
 
                             <form class="comment-like-form" th:action="@{/comments/like}" method="post">
                                 <input type="hidden" name="commentId" th:value="${comment.id}" />
-                                <button type="submit" class="comment-like-buttom"
+                                <button type="submit" class="comment-like-button"
                                         th:id="'like-comment-' + ${comment.id}"
                                         th:classappend="${likedCommentIds.contains(comment.id)} ? 'liked'"
                                         th:text="${likedCommentIds.contains(comment.id)} ? 'Liked' : 'Like'"></button>
