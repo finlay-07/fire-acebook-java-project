@@ -60,4 +60,18 @@ public class FriendsTest {
 
         assertThat(page.locator("#my-friends-list")).containsText("friend@example.com");
     }
+    @Test
+    public void userCanRemoveAFriend() {
+        User friend = userRepository.save(new User("friend@example.com"));
+
+        browserHelper.visit("/friends");
+        page.locator("#add-friend-" + friend.getId()).click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("#my-friends-summary").click();
+        page.locator("#remove-friend-" + friend.getId()).click();
+
+        browserHelper.visit("/friends");
+        assertThat(page.locator("#add-friend-" + friend.getId())).isVisible();
+    }
 }
