@@ -107,8 +107,10 @@ public class PostsController {
     }
 
     @PostMapping("/posts_page")
-    public RedirectView create(@ModelAttribute Post post, @RequestParam(value = "photoFile", required = false)
-            MultipartFile photoFile, RedirectAttributes redirectAttributes) throws IOException {
+    public RedirectView create(@ModelAttribute Post post,
+                               @RequestParam(value = "photoFile", required = false)  MultipartFile photoFile,
+                               @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
+                               RedirectAttributes redirectAttributes) throws IOException {
 
         // Not a clue what this does but looks important
         DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
@@ -140,6 +142,23 @@ public class PostsController {
                     StandardCopyOption.REPLACE_EXISTING);
 
             post.setPhotos("/uploads/" + filename);
+        }
+
+
+        if (videoFile !=null && !videoFile.isEmpty()) {
+            redirectAttributes.addFlashAttribute("videoUploaded", true);
+
+                Files.createDirectories(Paths.get("uploads"));
+
+                String filename = UUID.randomUUID() + "_" +
+                        Paths.get(videoFile.getOriginalFilename()).getFileName();
+
+                Path filePath = Paths.get("uploads", filename);
+
+                Files.copy(videoFile.getInputStream(), filePath,
+                        StandardCopyOption.REPLACE_EXISTING);
+
+                post.setVideos("/uploads/" + filename);
         }
 
         // saving post into the database

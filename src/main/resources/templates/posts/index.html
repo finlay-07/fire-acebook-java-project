@@ -40,6 +40,9 @@
             <div class="post-body">
                 <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
                 <img class="post-photos" th:src="${post.photos}" th:id="'post-photos-' + ${post.id}" th:if="${post.photos != null}" alt="Post photos"/>
+                <video width="400" controls th:if="${post.videos !=null}" class="video-display">
+                    <source th:src="${post.videos}" type="video/mp4" >
+                </video>
                 <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
             </div>
 
