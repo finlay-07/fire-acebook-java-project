@@ -174,11 +174,8 @@ body > h1 {
     fill: none;
 }
 
-.unsave-button {
+.unsave-button svg {
     fill: currentColor;
-}
-.save-button, .unsave-button{
-    margin-left: auto;
 }
 
 .delete-button svg {
@@ -199,14 +196,6 @@ body > h1 {
 .delete-button{
     background: transparent;
     border: none;
-}
-
-.post-actions form {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    gap: 10px;
-    margin: 0
 }
 
 .nav-links {
@@ -734,10 +723,13 @@ body > h1 {
 .post-actions form {
     display: flex;
     align-items: center;
-    flex: 1;
+    flex: 0 0 auto;
     gap: 10px;
     margin: 0;
-    width: 100%;
+}
+
+.post-actions .save-form {
+    margin-left: auto; /* pushes save and delete to the right of the row */
 }
 
 /* --like button and count on one row, under the post text-- */
@@ -980,11 +972,6 @@ button[id^="submit-comment-"]:hover {
 
     .profile-comment-item:hover {
         background: #e1ece5 !important;
-    }
-
-    .post-actions{
-        width: 100%;
-
     }
 }
 
