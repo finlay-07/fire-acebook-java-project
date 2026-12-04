@@ -38,6 +38,9 @@ public class MyProfileController {
     CommentRepository commentRepository;
 
     @Autowired
+    SavesRepository savesRepository;
+  
+    @Autowired
     FriendshipRepository friendshipRepository;
 
 
@@ -59,6 +62,7 @@ public class MyProfileController {
                 .map(Likes::getPostId)
                 .toList();
         Iterable<Post> userLikedPosts = postRepository.findAllById(likedPostIds);
+        List<Post> userSavedPosts = savesRepository.findSavedPostsByUserId(user.getId());
 
         // an empty list is created for the user's friends
         List<User> friends = new ArrayList<>();
@@ -72,6 +76,7 @@ public class MyProfileController {
         model.addAttribute("userReceivedComments", userReceivedComments);
         model.addAttribute("userLikedPosts", userLikedPosts);
         model.addAttribute("userPosts", userPosts);
+        model.addAttribute("userSavedPosts", userSavedPosts);
         model.addAttribute("friends", friends);
 
         return "myprofile";
