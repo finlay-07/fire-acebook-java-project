@@ -4,12 +4,9 @@ import java.util.UUID;
 import java.io.IOException;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
-import com.makersacademy.acebook.model.Comment;
-import com.makersacademy.acebook.model.Post;
-import com.makersacademy.acebook.model.User;
-import com.makersacademy.acebook.repository.CommentRepository;
-import com.makersacademy.acebook.repository.PostRepository;
-import com.makersacademy.acebook.repository.UserRepository;
+
+import com.makersacademy.acebook.model.*;
+import com.makersacademy.acebook.repository.*;
 import net.minidev.json.JSONUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -24,8 +21,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
-import com.makersacademy.acebook.model.Likes;
-import com.makersacademy.acebook.repository.LikesRepository;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
@@ -40,57 +35,40 @@ public class PostsController {
 
     @Autowired
     PostRepository postRepository;
-
     @Autowired
     UserRepository userRepository;
-
     @Autowired
     CommentRepository commentRepository;
-
     @Autowired
     LikesRepository likesRepository;
-
-
-
-//    @GetMapping("/posts")
-//    public String index(Model model) {
-//        Iterable<Post> posts = postRepository.findAllByOrderByIdDesc();
-//
-//        model.addAttribute("posts", posts);
-//        model.addAttribute("post", new Post());
-//        return "posts/index";
-//    }
-
-
+    @Autowired
+    SavesRepository savesRepository;
 
     @GetMapping("/posts")
     public String index(Model model,
                         @AuthenticationPrincipal OAuth2User principal,
                         @RequestParam(defaultValue = "0") int page) {
 
-        // Retrieve all posts
-        // Iterable<Post> posts = postRepository.findAllByOrderByIdDesc();
+        // Retrieve all posts - this is for the page numbers
         int pageNumber = Math.max(0, page);
         Page<Post> postsPage = postRepository.findAll(PageRequest.of(pageNumber, 10, Sort.by(Sort.Direction.DESC, "id")));
         List<Post> posts = postsPage.getContent();
 
-
         // Retrieve the currently logged-in user
         String email = principal.getAttribute("email");
-
-        User currentUser = userRepository
-                .findUserByUsername(email)
-                .orElseThrow();
-        // I have added this method for the delete button itis not realted to the likes
-        model.addAttribute("currentUser", currentUser);
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
 
         // Retrieve the user's likes
         List<Likes> userLikes =
                 likesRepository.findByUserId(currentUser.getId());
 
+        // Retrieve the user's saves
+        List<Save> userSaves = savesRepository.findByUserId(currentUser.getId());
+
         // Count the likes for each post
         HashMap<Long, Long> likeCounts = new HashMap<>();
 
+        // Counts post and adds to HashMap
         for (Post post : posts) {
             Long count = likesRepository.countByPostId(post.getId());
             likeCounts.put(post.getId(), count);
@@ -107,32 +85,32 @@ public class PostsController {
         model.addAttribute("hasNext", postsPage.hasNext()); //bool whether there is a page after
         model.addAttribute("hasPrevious", postsPage.hasPrevious()); //bool whether there is a page before
         model.addAttribute("users", userRepository.findAll());
+        model.addAttribute("userSaves", userSaves);
+        model.addAttribute("currentUser", currentUser);
 
         return "posts/index";
     }
 
     @PostMapping("/posts_page")
-    public RedirectView create(
-            @ModelAttribute Post post,
-            @RequestParam(value = "photoFile", required = false)
+    public RedirectView create(@ModelAttribute Post post, @RequestParam(value = "photoFile", required = false)
             MultipartFile photoFile, RedirectAttributes redirectAttributes) throws IOException {
 
+        // Not a clue what this does but looks important
         DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
                 .getContext()
                 .getAuthentication()
                 .getPrincipal();
 
+        // Getting the current user
         String userEmail = (String) principal.getAttributes().get("email");
-
-        User loggedInUser = userRepository
-                .findUserByUsername(userEmail)
+        User loggedInUser = userRepository.findUserByUsername(userEmail)
                 .orElseThrow(() -> new IllegalStateException(
                         "Operation failed - try again later"
                 ));
-
         post.setUser(loggedInUser);
-        post.setPhotos(null);
 
+        // To do with photos
+        post.setPhotos(null);
         if (photoFile != null && !photoFile.isEmpty()) {
                 redirectAttributes.addFlashAttribute("photoUploaded", true);
 
@@ -149,11 +127,9 @@ public class PostsController {
             post.setPhotos("/uploads/" + filename);
         }
 
+        // saving post into the database
         postRepository.save(post);
-
-
-            return new RedirectView("/posts");
-
+        return new RedirectView("/posts");
         }
 
 

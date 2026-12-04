@@ -25,9 +25,6 @@ import java.util.Map;
 public class LikesController {
 
     @Autowired
-    PostRepository postRepository;
-
-    @Autowired
     UserRepository userRepository;
 
     @Autowired
@@ -86,16 +83,8 @@ public class LikesController {
                     .orElseThrow();
 
             likesRepository.delete(existingLike);
-
-            redirectAttributes.addFlashAttribute(
-                    "successMessage", "Post unliked!");
-
         } else {
-
             likesRepository.save(like);
-
-            redirectAttributes.addFlashAttribute(
-                    "successMessage", "Post liked!");
         }
 
         return new RedirectView("/posts");
