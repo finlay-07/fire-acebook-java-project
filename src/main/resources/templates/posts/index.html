@@ -108,10 +108,26 @@
                             <span class="comment-author" th:if="${comment.user != null}" th:text="${comment.user.username}"></span>
                             <span class="comment-text" th:text="${comment.content}"></span>
                         </div>
-                        <time class="comment-time"
+                        <!-- time, commentLike and like count -->
+                        <div class="comment-meta">
+                            <time class="comment-time"
                               th:datetime="${comment.createdAt}"
                               th:title="${#temporals.format(comment.createdAt, 'd MMM yyyy, HH:mm')}"
                               th:text="${@timeAgo.format(comment.createdAt)}"></time>
+
+                            <form class="comment-like-form" th:action="@{/comments/like}" method="post">
+                                <input type="hidden" name="commentId" th:value="${comment.id}" />
+                                <button type="submit" class="comment-like-button"
+                                        th:id="'like-comment-' + ${comment.id}"
+                                        th:classappend="${likedCommentIds.contains(comment.id)} ? 'liked'"
+                                        th:text="${likedCommentIds.contains(comment.id)} ? 'Liked' : 'Like'"></button>
+                            </form>
+
+                            <span class="comment-like-count"
+                                  th:id="'comment-like-count-' + ${comment.id}"
+                                  th:if="${commentLikeCounts.get(comment.id) > 0}"
+                                  th:text="'❤️ ' + ${commentLikeCounts.get(comment.id)}"></span>
+                        </div>
                     </div>
                 </li>
             </ul>
