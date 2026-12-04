@@ -46,53 +46,57 @@
                 <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
             </div>
 
-                <!-- LIKES: heart button and count on one row -->
+            <!-- LIKES, SAVE, DELETE: one row of actions -->
             <div class="post-actions">
-                <form class="like-form" action="#" th:action="@{/posts/posts}" method="post">
+
+                <!-- LIKE / UNLIKE -->
+                <form class="like-form" th:action="@{/posts/posts}" method="post">
                     <input type="hidden" name="postId" th:value="${post.id}" />
-                    <button type="submit" class="like-button" th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                    <button type="submit" class="like-button" aria-label="Unlike"
+                            th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
                         <svg viewBox="0 0 24 24">
                             <path d="M12 21C10 19 2 13.5 2 7.5C2 2 9 0.5 12 6C15 0.5 22 2 22 7.5C22 13.5 14 19 12 21Z"/>
                         </svg>
                     </button>
-                    <button type="submit" class="unlike-button" th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                    <button type="submit" class="unlike-button" aria-label="Like"
+                            th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
                         <svg viewBox="0 0 24 24">
                             <path d="M12 21C10 19 2 13.5 2 7.5C2 2 9 0.5 12 6C15 0.5 22 2 22 7.5C22 13.5 14 19 12 21Z"/>
                         </svg>
                     </button>
-                    <p>
-                        <span th:text="${likeCounts.get(post.id)}"></span>
-                        likes</p>
+                </form>
+                <p class="likes-count">
+                    <span th:text="${likeCounts.get(post.id)}"></span>
+                    likes</p>
 
-
-                  <button type="submit" class="delete-button" th:formaction="@{/posts/delete}" th:if="${post.user != null and post.user.id == currentUser.Id}">
-                      <svg viewBox="0 0 24 24">
-                          <path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/>
-                      </svg>
-                  </button>
-
-                    <button type="submit" class="unsave-button"
-                            th:formaction="@{/posts/saves}"
+                <!-- SAVE / UNSAVE -->
+                <form class="save-form" th:action="@{/posts/saves}" method="post">
+                    <input type="hidden" name="postId" th:value="${post.id}" />
+                    <button type="submit" class="unsave-button" aria-label="Unsave"
                             th:if="${!userSaves.?[postId == #vars.post.id].isEmpty()}">
-                        <svg ViewBox="0 0 24 24">
+                        <svg viewBox="0 0 24 24">
                             <path d="M6 3H18V21L12 16L6 21Z"/>
                         </svg>
                     </button>
-
-                    <button type="submit" class="save-button"
-                            th:formaction="@{/posts/saves}"
+                    <button type="submit" class="save-button" aria-label="Save"
                             th:unless="${!userSaves.?[postId == #vars.post.id].isEmpty()}">
-                        <svg ViewBox="0 0 24 24">
+                        <svg viewBox="0 0 24 24">
                             <path d="M6 3H18V21L12 16L6 21Z"/>
                         </svg>
                     </button>
+                </form>
 
-              </form>
-
-          </div>
-
-
-
+                <!-- DELETE: only on your own posts -->
+                <form class="delete-form" th:action="@{/posts/delete}" method="post"
+                      th:if="${post.user != null and post.user.id == currentUser.Id}">
+                    <input type="hidden" name="postId" th:value="${post.id}" />
+                    <button type="submit" class="delete-button" aria-label="Delete post">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
             <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
                 <li class="comment" th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">

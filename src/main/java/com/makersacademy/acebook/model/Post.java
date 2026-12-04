@@ -37,6 +37,7 @@ public class Post {
 
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC, Id ASC")
     @ToString.Exclude
     private List<Comment> comments = new ArrayList<>();
 

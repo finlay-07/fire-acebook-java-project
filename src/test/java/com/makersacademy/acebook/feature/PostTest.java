@@ -1,6 +1,7 @@
 package com.makersacademy.acebook.feature;
 
 import com.makersacademy.acebook.config.TestSecurityConfiguration;
+import com.makersacademy.acebook.model.Comment;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.CommentRepository;
@@ -506,8 +507,27 @@ public class PostTest {
         assertThat(secondPost).containsText(commentText);
     }
 
+    // comments are sorted by date/time posted
+    @Test
+    public void testCommentsAreShownOldestFirst() {
+        Post post = new Post();
+        post.setUser(testUser);
+        post.setTitle("Sorting test");
+        post.setContent("Checking comment order");
+        postRepository.save(post);
 
+        commentRepository.save(new Comment("First comment", post, testUser));
+        commentRepository.save(new Comment("Second comment", post, testUser));
+        commentRepository.save(new Comment("Third comment", post, testUser));
 
+        browserHelper.visit("/posts");
 
+        Locator comments = page.locator("#comments-post-" + post.getId() + " .comment-text");
+        assertThat(comments).hasText(new String[] {
+                "First comment",
+                "Second comment",
+                "Third comment"
+        });
+    }
 
 }

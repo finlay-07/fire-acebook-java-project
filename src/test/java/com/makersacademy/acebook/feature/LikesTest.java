@@ -68,7 +68,7 @@ public class LikesTest {
     public void userCanLikeAPost() {
         browserHelper.visit("/posts");
         Locator post = page.locator("#post-" + testPost.getId());
-        post.locator("form").first().locator("button").click();
+        post.locator(".like-button, .unlike-button").click();
         assertEquals(1, likesRepository.countByPostId(testPost.getId())
         );
     }
@@ -77,8 +77,8 @@ public class LikesTest {
     public void userCanUnlikeAPost() {
         browserHelper.visit("/posts");
         Locator post = page.locator("#post-" + testPost.getId());
-        post.locator("form").first().locator("button").click();
-        post.locator("form").first().locator("button").click();
+        post.locator(".like-button, .unlike-button").click();
+        post.locator(".like-button, .unlike-button").click();
         assertEquals(0, likesRepository.countByPostId(testPost.getId())
         );
     }
@@ -87,7 +87,7 @@ public class LikesTest {
     public void countOfLikesAppear() {
         browserHelper.visit("/posts");
         Locator post = page.locator("#post-" + testPost.getId());
-        post.locator("form").first().locator("button").click();
+        post.locator(".like-button, .unlike-button").click();
         assertThat(post.locator(".likes-count")).hasText("1 likes");
     }
 
@@ -95,8 +95,8 @@ public class LikesTest {
     public void countOfLikesAppearWhenUnliked() {
         browserHelper.visit("/posts");
         Locator post = page.locator("#post-" + testPost.getId());
-        post.locator("form").first().locator("button").click();
-        post.locator("form").first().locator("button").click();
+        post.locator(".like-button, .unlike-button").click();
+        post.locator(".like-button, .unlike-button").click();
         assertThat(post.locator(".likes-count")).hasText("0 likes");
     }
 //        String newPostContent = faker.lorem().sentence();
