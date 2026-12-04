@@ -24,6 +24,7 @@ public class Post {
     private String content;
     private String title;
     private String photos;
+    private String videos;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
