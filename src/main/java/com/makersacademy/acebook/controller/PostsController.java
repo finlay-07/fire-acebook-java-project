@@ -1,6 +1,6 @@
 package com.makersacademy.acebook.controller;
 import java.nio.file.*;
-import java.util.UUID;
+import java.util.*;
 import java.io.IOException;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
@@ -25,9 +25,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
 import javax.imageio.ImageIO;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
 
 
 @Controller
@@ -43,6 +40,8 @@ public class PostsController {
     LikesRepository likesRepository;
     @Autowired
     SavesRepository savesRepository;
+    @Autowired
+    CommentLikesRepository commentLikesRepository;
 
     @GetMapping("/posts")
     public String index(Model model,
@@ -74,6 +73,20 @@ public class PostsController {
             likeCounts.put(post.getId(), count);
         }
 
+        // find which comments have the current user liked
+        Set<Long> likedCommentIds = new HashSet<>();
+        for (CommentLike commentLike : commentLikesRepository.findByUserId(currentUser.getId())) {
+            likedCommentIds.add(commentLike.getCommentId());
+        }
+
+        // how many likes does each comment on this page have
+        HashMap<Long, Long> commentLikeCounts = new HashMap<>();
+        for (Post post: posts) {
+            for (Comment comment: post.getComments()) {
+                commentLikeCounts.put(comment.getId(), commentLikesRepository.countByCommentId(comment.getId()));
+            }
+        }
+
         // Send all the information to the HTML template
         model.addAttribute("posts", posts);
         model.addAttribute("post", new Post());
@@ -87,6 +100,8 @@ public class PostsController {
         model.addAttribute("users", userRepository.findAll());
         model.addAttribute("userSaves", userSaves);
         model.addAttribute("currentUser", currentUser);
+        model.addAttribute("likedCommentIds", likedCommentIds);
+        model.addAttribute("commentLikeCounts", commentLikeCounts);
 
         return "posts/index";
     }
