@@ -232,7 +232,73 @@ public class PostTest {
     }
 
 
-    @Test //test to see if users can upload multiple posts with photos
+
+
+    @Test
+    public void testIfUserCanCreateAPostWithVideosAndImages() {
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("This is a test title");
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
+        page.locator("#new-post-content").fill("This is my test content");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts");
+
+
+        assertThat(page.locator("body")).containsText("This is a test title");
+        assertThat(page.locator(".video-display")).isVisible();
+        assertThat(page.locator(".post-photos")).isVisible();
+        assertThat(page.locator("body")).containsText("This is my test content");
+
+
+
+    }
+
+
+
+
+    @Test
+    public void testIfUserCanCreateMultiplePostWithVideosAndImages() {
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("This is a test title");
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
+        page.locator("#new-post-content").fill("This is my test content");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("body")).containsText("This is a test title");
+        assertThat(page.locator(".video-display")).isVisible();
+        assertThat(page.locator(".post-photos")).isVisible();
+        assertThat(page.locator("body")).containsText("This is my test content");
+
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("This is a test title 2");
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
+        page.locator("#new-post-content").fill("This is my test content 2");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("body")).containsText("This is a test title 2");
+        assertThat(page.locator(".post-photos").nth(1)).isVisible();
+        assertThat(page.locator(".video-display").nth(1)).isVisible();
+        assertThat(page.locator("body")).containsText("This is my test content 2");
+
+
+
+
+
+    }
+
+
+        @Test //test to see if users can upload multiple posts with photos
     public void testUsersCanUploadMultiplePostsWithPictures() {
         browserHelper.visit("/posts_page");
 
