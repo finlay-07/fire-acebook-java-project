@@ -1,9 +1,6 @@
 package com.makersacademy.acebook.controller;
 
-import com.makersacademy.acebook.model.Comment;
-import com.makersacademy.acebook.model.Likes;
-import com.makersacademy.acebook.model.Post;
-import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.model.*;
 import com.makersacademy.acebook.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -23,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -41,6 +39,10 @@ public class MyProfileController {
 
     @Autowired
     SavesRepository savesRepository;
+  
+    @Autowired
+    FriendshipRepository friendshipRepository;
+
 
 
     @GetMapping("/myprofile")
@@ -62,6 +64,12 @@ public class MyProfileController {
         Iterable<Post> userLikedPosts = postRepository.findAllById(likedPostIds);
         List<Post> userSavedPosts = savesRepository.findSavedPostsByUserId(user.getId());
 
+        // an empty list is created for the user's friends
+        List<User> friends = new ArrayList<>();
+        for (Friendship friendship : friendshipRepository.findByUser(user)) {
+            friends.add(friendship.getFriend());
+        }
+
         model.addAttribute("user", user);
         model.addAttribute("totalLikes", totalLikes);
         model.addAttribute("userComments", userComments);
@@ -69,6 +77,8 @@ public class MyProfileController {
         model.addAttribute("userLikedPosts", userLikedPosts);
         model.addAttribute("userPosts", userPosts);
         model.addAttribute("userSavedPosts", userSavedPosts);
+        model.addAttribute("friends", friends);
+
         return "myprofile";
     }
 
