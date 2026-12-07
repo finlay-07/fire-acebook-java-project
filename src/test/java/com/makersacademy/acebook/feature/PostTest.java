@@ -69,6 +69,7 @@ public class PostTest {
         //Creating a post linked to this test user
         testPost = new Post();
         testPost.setUser(testUser);
+        testPost.setTitle("Title");
         testPost.setContent("This is a test post");
         postRepository.save(testPost);
     }
@@ -359,7 +360,7 @@ public class PostTest {
     }
 
     @Test
-    public void signedInUserCanSeeLogoutButton() {
+    public void testSignedInUserCanSeeLogoutButton() {
         browserHelper.visit("/posts");
         // Verify post page has a log-out button //
         assertThat(page.locator("#logout-button")).hasText("Log out");
@@ -443,9 +444,8 @@ public class PostTest {
         page.locator("#submit-new-post").click();
 
         browserHelper.visit("/posts");
-        Locator secondPost = page.locator("li.post-item", new Page.LocatorOptions().setHasText("Second test post"));
-        secondPost.locator("form button").first().click();
-
+        Locator secondPost = page.locator("li.post-main.post-item", new Page.LocatorOptions().setHasText("Second test post"));
+        secondPost.locator("form:not(.delete-form) button").first().click();
         assertThat(secondPost).isInViewport();
     }
 
@@ -529,5 +529,49 @@ public class PostTest {
                 "Third comment"
         });
     }
+
+    @Test
+    public void testThreeDotMenuShowsForOwner() {
+        browserHelper.visit("/posts");
+
+        // Your own post from @BeforeEach should show the 3-dot menu
+        assertThat(page.locator("details.post-menu")).isVisible();
+    }
+
+    @Test
+    public void testEditPostUpdatesText() {
+        browserHelper.visit("/posts");
+
+        // Open 3-dot menu and click Edit
+        page.locator("summary.post-menu-btn").first().click();
+        page.locator("a:has-text('Edit')").first().click();
+
+        // Change title and content, then submit inside the edit form
+        page.locator("form.new-post [name='title']").fill("Edited Title");
+        page.locator("form.new-post [name='content']").fill("Edited Content");
+        page.locator("form.new-post [type='submit']").click();
+
+
+        // Check updated text is on /posts
+        assertThat(page.locator("body")).containsText("Edited Title");
+        assertThat(page.locator("body")).containsText("Edited Content");
+    }
+
+
+    @Test
+    public void testDeletePostRemovesIt() {
+        browserHelper.visit("/posts");
+
+        // Click OK on the "Are you sure?" pop-up
+        page.onDialog(dialog -> dialog.accept());
+
+        // Open 3-dot menu and click Delete
+        page.locator("summary.post-menu-btn").click();
+        page.locator("button.delete-button").click();
+
+        // Check the old post title is gone from /posts
+        assertThat(page.locator("body")).not().containsText(testPost.getTitle());
+    }
+
 
 }
