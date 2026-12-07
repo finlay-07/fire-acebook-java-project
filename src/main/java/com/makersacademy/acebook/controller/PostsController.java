@@ -1,6 +1,6 @@
 package com.makersacademy.acebook.controller;
 import java.nio.file.*;
-import java.util.UUID;
+import java.util.*;
 import java.io.IOException;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
@@ -25,9 +25,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
 import javax.imageio.ImageIO;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
 
 
 @Controller
@@ -43,6 +40,8 @@ public class PostsController {
     LikesRepository likesRepository;
     @Autowired
     SavesRepository savesRepository;
+    @Autowired
+    NotificationRepository notificationRepository;
 
     @GetMapping("/posts")
     public String index(Model model,
@@ -181,6 +180,17 @@ public class PostsController {
         if (content != null && !content.isBlank()) {
             Comment comment = new Comment(content.trim(), post, loggedInUser);
             commentRepository.save(comment);
+            //notification
+            Long creatorId = post.getUser().getId(); // this is getting the creator id
+            if (!Objects.equals(creatorId, loggedInUser.getId())) {
+                Notification notification = new Notification();
+                notification.setCauserId(loggedInUser.getId()); // the user who caused the notification
+                notification.setPostId(post.getId()); // making sure the id matches the id of the post
+                notification.setRecipientId(creatorId); //the person who owns the post
+                notification.setType("comment"); // this is a like method
+                notification.setRead(false); // setting is read to false because user wont have red yet
+                notificationRepository.save(notification);
+            }
         }
         // redirects back to GET /posts so the updated list renders smoothly
         return new RedirectView("/posts");
