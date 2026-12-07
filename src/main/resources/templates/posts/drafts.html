@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<head lang="en">
+    <meta charset="UTF-8"/>
+    <title>Acebook</title>
+    <link rel="stylesheet" th:href="@{/main.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<h1>Create your post</h1>
+
+<div id="flash-message" sec:authorize="isAuthenticated()" >
+    Hello, you are logged in as <span sec:authentication="principal.attributes['email']"></span>
+</div>
+
+
+
+
+
+<form enctype="multipart/form-data" class="new-post" action="#" th:action="@{/drafts/{id}/edit(id=${post.id})}" th:object="${post}" method="post">
+
+
+    <label for="new-post-content" class="new-post-label">New post</label>
+    <input type="text" th:field="*{title}" th:id="new-title-content" placeholder="Title" required/> <br>
+    <label for="new-photo" class="photo-upload">  📷 Want to upload a photo?</label> <br>
+    <input type="file" name="photoFile" id="new-photo" accept="image/*" />
+    <div class="flashing-message-photo" id="photo-message" hidden>Photo Uploaded successfully!</div>
+    <label for="new-video" class="video-upload"> 🎥 Want to upload a video?</label> <br>
+    <input type="file" name="videoFile" id="new-video" accept="video/*">
+    <div class="flashing-message-video" id="video-message" hidden>Video Uploaded successfully!</div>
+    <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
+    <div class="new-post-actions">
+        <input  id="reset-post" type="reset" value="Reset"/>
+        <input id="save-post-draft" type="submit" value="Save as Draft" name="action"/>
+        <input id="submit-new-post" type="submit" value="Submit" name="action" />
+    </div>
+</form>
+
+<script>
+    document.getElementById("new-photo").addEventListener("change", function() {
+        document.getElementById("photo-message").hidden = this.files.length === 0;
+    });
+</script>
+
+
+<script>
+    document.getElementById("new-video").addEventListener("change", function() {
+        document.getElementById("video-message").hidden = this.files.length === 0;
+    });
+</script>
+
+
+
+
+</body>
+</html>
