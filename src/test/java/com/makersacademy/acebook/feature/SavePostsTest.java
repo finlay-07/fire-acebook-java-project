@@ -37,7 +37,6 @@ public class SavePostsTest {
     @Autowired
     public LikesRepository likesRepository;
 
-
     @Autowired
     public SavesRepository savesRepository;
 
@@ -77,6 +76,7 @@ public class SavePostsTest {
 
     @AfterEach
     public void tearDown() {
+        savesRepository.deleteAll();
         likesRepository.deleteAll();
         commentRepository.deleteAll();
         postRepository.deleteAll();
@@ -88,7 +88,7 @@ public class SavePostsTest {
     @Test
     public void testPostSavedToDatabase() {
         browserHelper.visit("/posts");
-        page.locator(".like-form .save-button").first().click();
+        page.locator(".save-button").first().click();
         boolean hasData = savesRepository.count() > 0;
         assertTrue(hasData);
 
@@ -97,8 +97,8 @@ public class SavePostsTest {
     @Test
     public void testPostUnSavedNotInDatabase() {
         browserHelper.visit("/posts");
-        page.locator(".like-form .save-button").first().click();
-        page.locator(".like-form .unsave-button").first().click();
+        page.locator(".save-button").first().click();
+        page.locator(".unsave-button").first().click();
         boolean hasData = savesRepository.count() > 0;
         assertFalse(hasData);
 
@@ -108,8 +108,8 @@ public class SavePostsTest {
     @Test
     public void testMultiplePostsSavedToDatabase() {
         browserHelper.visit("/posts");
-        page.locator(".like-form .save-button").first().click();
-        page.locator(".like-form .save-button").last().click();
+        page.locator(".save-button").first().click();
+        page.locator(".save-button").last().click();
         boolean hasData = savesRepository.count() > 1;
         assertTrue(hasData);
 
@@ -122,10 +122,10 @@ public class SavePostsTest {
     @Test
     public void testMultiplePostUnSavedNotInDatabase() {
         browserHelper.visit("/posts");
-        page.locator(".like-form .save-button").first().click();
-        page.locator(".like-form .save-button").first().click();
-        page.locator(".like-form .unsave-button").first().click();
-        page.locator(".like-form .unsave-button").first().click();
+        page.locator(".save-button").first().click();
+        page.locator(".save-button").first().click();
+        page.locator(".unsave-button").first().click();
+        page.locator(".unsave-button").first().click();
         boolean hasData = savesRepository.count() > 0;
         assertFalse(hasData);
 
