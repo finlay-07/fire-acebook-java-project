@@ -1232,6 +1232,23 @@ button[id^="submit-comment-"]:hover {
 
     }
 
+    .notifications-page h1 {
+        color: var(--heading);
+    }
+
+    .notification-text {
+        color: #f2efe6;
+    }
+
+    .notification-box.unread:hover {
+        background: #2d5a43;
+        border-color: #81d49b70;
+    }
+
+    #bio-input{
+        color: white;
+    }
+
     .search-form {
         display: flex;
         gap: 8px;
