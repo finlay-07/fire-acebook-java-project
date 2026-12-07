@@ -42,7 +42,7 @@
                         <summary class="post-menu-btn" aria-label="Post options">⋮</summary>
                         <div class="post-menu-dropdown">
                             <a th:href="@{'/posts/' + ${post.id} + '/edit'}" class="post-menu-item">Edit</a>
-                            <form class="delete-form" th:action="@{/posts/delete}" method="post">
+                            <form class="delete-form" th:action="@{/posts/delete}" method="post" onsubmit="return confirm('Are you sure you want to delete this post?');">
                             <button type="submit" class="delete-button" th:formaction="@{/posts/delete}">
                                 <input type="hidden" name="postId" th:value="${post.id}" />
                                 Delete <svg viewBox="0 0 24 24">
