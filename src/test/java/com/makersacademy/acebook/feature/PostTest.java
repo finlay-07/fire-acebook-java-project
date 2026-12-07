@@ -1,6 +1,7 @@
 package com.makersacademy.acebook.feature;
 
 import com.makersacademy.acebook.config.TestSecurityConfiguration;
+import com.makersacademy.acebook.model.Comment;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.CommentRepository;
@@ -68,6 +69,7 @@ public class PostTest {
         //Creating a post linked to this test user
         testPost = new Post();
         testPost.setUser(testUser);
+        testPost.setTitle("Title");
         testPost.setContent("This is a test post");
         postRepository.save(testPost);
     }
@@ -231,7 +233,73 @@ public class PostTest {
     }
 
 
-    @Test //test to see if users can upload multiple posts with photos
+
+
+    @Test
+    public void testIfUserCanCreateAPostWithVideosAndImages() {
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("This is a test title");
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
+        page.locator("#new-post-content").fill("This is my test content");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts");
+
+
+        assertThat(page.locator("body")).containsText("This is a test title");
+        assertThat(page.locator(".video-display")).isVisible();
+        assertThat(page.locator(".post-photos")).isVisible();
+        assertThat(page.locator("body")).containsText("This is my test content");
+
+
+
+    }
+
+
+
+
+    @Test
+    public void testIfUserCanCreateMultiplePostWithVideosAndImages() {
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("This is a test title");
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
+        page.locator("#new-post-content").fill("This is my test content");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("body")).containsText("This is a test title");
+        assertThat(page.locator(".video-display")).isVisible();
+        assertThat(page.locator(".post-photos")).isVisible();
+        assertThat(page.locator("body")).containsText("This is my test content");
+
+
+        browserHelper.visit("/posts_page");
+        page.locator("#new-title-content").fill("This is a test title 2");
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
+        page.locator("#new-post-content").fill("This is my test content 2");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("body")).containsText("This is a test title 2");
+        assertThat(page.locator(".post-photos").nth(1)).isVisible();
+        assertThat(page.locator(".video-display").nth(1)).isVisible();
+        assertThat(page.locator("body")).containsText("This is my test content 2");
+
+
+
+
+
+    }
+
+
+        @Test //test to see if users can upload multiple posts with photos
     public void testUsersCanUploadMultiplePostsWithPictures() {
         browserHelper.visit("/posts_page");
 
@@ -292,7 +360,7 @@ public class PostTest {
     }
 
     @Test
-    public void signedInUserCanSeeLogoutButton() {
+    public void testSignedInUserCanSeeLogoutButton() {
         browserHelper.visit("/posts");
         // Verify post page has a log-out button //
         assertThat(page.locator("#logout-button")).hasText("Log out");
@@ -376,9 +444,8 @@ public class PostTest {
         page.locator("#submit-new-post").click();
 
         browserHelper.visit("/posts");
-        Locator secondPost = page.locator("li.post-item", new Page.LocatorOptions().setHasText("Second test post"));
-        secondPost.locator("form button").first().click();
-
+        Locator secondPost = page.locator("li.post-main.post-item", new Page.LocatorOptions().setHasText("Second test post"));
+        secondPost.locator("form:not(.delete-form) button").first().click();
         assertThat(secondPost).isInViewport();
     }
 
@@ -440,8 +507,71 @@ public class PostTest {
         assertThat(secondPost).containsText(commentText);
     }
 
+    // comments are sorted by date/time posted
+    @Test
+    public void testCommentsAreShownOldestFirst() {
+        Post post = new Post();
+        post.setUser(testUser);
+        post.setTitle("Sorting test");
+        post.setContent("Checking comment order");
+        postRepository.save(post);
+
+        commentRepository.save(new Comment("First comment", post, testUser));
+        commentRepository.save(new Comment("Second comment", post, testUser));
+        commentRepository.save(new Comment("Third comment", post, testUser));
+
+        browserHelper.visit("/posts");
+
+        Locator comments = page.locator("#comments-post-" + post.getId() + " .comment-text");
+        assertThat(comments).hasText(new String[] {
+                "First comment",
+                "Second comment",
+                "Third comment"
+        });
+    }
+
+    @Test
+    public void testThreeDotMenuShowsForOwner() {
+        browserHelper.visit("/posts");
+
+        // Your own post from @BeforeEach should show the 3-dot menu
+        assertThat(page.locator("details.post-menu")).isVisible();
+    }
+
+    @Test
+    public void testEditPostUpdatesText() {
+        browserHelper.visit("/posts");
+
+        // Open 3-dot menu and click Edit
+        page.locator("summary.post-menu-btn").first().click();
+        page.locator("a:has-text('Edit')").first().click();
+
+        // Change title and content, then submit inside the edit form
+        page.locator("form.new-post [name='title']").fill("Edited Title");
+        page.locator("form.new-post [name='content']").fill("Edited Content");
+        page.locator("form.new-post [type='submit']").click();
 
 
+        // Check updated text is on /posts
+        assertThat(page.locator("body")).containsText("Edited Title");
+        assertThat(page.locator("body")).containsText("Edited Content");
+    }
+
+
+    @Test
+    public void testDeletePostRemovesIt() {
+        browserHelper.visit("/posts");
+
+        // Click OK on the "Are you sure?" pop-up
+        page.onDialog(dialog -> dialog.accept());
+
+        // Open 3-dot menu and click Delete
+        page.locator("summary.post-menu-btn").click();
+        page.locator("button.delete-button").click();
+
+        // Check the old post title is gone from /posts
+        assertThat(page.locator("body")).not().containsText(testPost.getTitle());
+    }
 
 
 }

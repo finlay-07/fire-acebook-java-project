@@ -24,6 +24,7 @@ public class Post {
     private String content;
     private String title;
     private String photos;
+    private String videos;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
@@ -36,6 +37,7 @@ public class Post {
 
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC, Id ASC")
     @ToString.Exclude
     private List<Comment> comments = new ArrayList<>();
 
