@@ -89,12 +89,12 @@
           </div>
 
                 <!-- DELETE: separate form, only shown on your own posts -->
-                <form class="delete-form" th:action="@{/posts/delete}" method="post"
-                      th:if="${post.user != null and post.user.id == currentUser.Id}">
-                    <input type="hidden" name="postId" th:value="${post.id}" />
-                    <button type="submit" class="delete-button">🗑️</button>
-                </form>
-            </div>
+<!--                <form class="delete-form" th:action="@{/posts/delete}" method="post"-->
+<!--                      th:if="${post.user != null and post.user.id == currentUser.Id}">-->
+<!--                    <input type="hidden" name="postId" th:value="${post.id}" />-->
+<!--                    <button type="submit" class="delete-button">🗑️</button>-->
+<!--                </form>-->
+
             <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
                 <li class="comment" th:each="comment: ${post.comments}" th:id="'comment-' + ${comment.id}">

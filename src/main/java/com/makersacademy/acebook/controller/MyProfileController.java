@@ -105,7 +105,6 @@ public class MyProfileController {
     public RedirectView jumpToPost(@PathVariable Long postId) {
         int pageSize = 10;
         List<Post> allPosts = postRepository.findAllByOrderByIdDesc(); // match PostsController's sort order
-
         int index = 0;
         for (int i = 0; i < allPosts.size(); i++) {
             if (allPosts.get(i).getId().equals(postId)) {
@@ -113,7 +112,6 @@ public class MyProfileController {
                 break;
             }
         }
-
         int targetPage = index / pageSize;
         return new RedirectView("/posts?page=" + targetPage + "#post-" + postId);
     }
