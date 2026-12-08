@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head lang="en">
+    <meta charset="UTF-8"/>
+    <title>Acebook</title>
+    <link rel="stylesheet" href="/main.css" />
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<h1> <span id="other-user-name" th:text="${profileUser.username}">0</span>'s Profile </h1>
+
+<div style="display: flex; flex-direction: column; align-items: center; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+
+    <!--====================================================================================================================-->
+
+    <!-- Top Card: User Info & Current Avatar -->
+    <div style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 36px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);">
+        <img id="profile-avatar"; th:src="${profileUser.avatarUrl}" style="width: 190px; height: 190px; border-radius: 50%; object-fit: cover; border: 4px solid #f5c542; margin-bottom: 20px;" alt="Profile avatar" />
+
+        <h2 id= name; th:if="${profileUser.name != null}" th:text="${profileUser.name}" style="margin: 0 0 8px 0; font-size: 1.9rem;"></h2>
+        <p  id= username; style="margin: 0; font-size: 1.2rem; opacity: 0.9;">
+            <strong>Username:</strong> <span th:text="${profileUser.username}"></span>
+        </p>
+
+        <p th:if="${profileUser.bio != null and !profileUser.bio.isEmpty()}"
+           id="user-bio"
+           style="margin: 8px 0 14px 0; font-size: 1.15rem;">
+            <strong>Bio:</strong> <span th:text="${profileUser.bio}"></span>
+        </p>
+
+
+    </div>
+
+
+<!--====================================================================================================================-->
+<!----><!-- Bottom Card: Compact All My Posts Dropdown -->
+<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+
+    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
+        <summary id="my-posts-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
+            Total Posts (<span th:text="${userPosts.size()}">0</span>) ▾
+        </summary>
+
+        <div id="my-posts-list" style="margin-top: 14px; text-align: left;">
+            <p th:if="${userPosts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                You haven't posted any posts yet.
+            </p>
+            <ul th:unless="${userPosts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                <li th:each="post : ${userPosts}" class="profile-post-item">
+                    <a th:href="@{'/posts/jump/' + ${post.id}}"
+                       style="text-decoration: none; color: inherit; display: block;">
+                        <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
+                            Title: <span th:text="${post.title}"></span> ↗
+                        </small>
+                        <span th:text="${post.content}"></span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </details>
+</div>
+</div>
+</body>
+</html>

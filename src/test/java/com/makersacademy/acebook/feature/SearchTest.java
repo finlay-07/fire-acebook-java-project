@@ -3,10 +3,7 @@ package com.makersacademy.acebook.feature;
 import com.makersacademy.acebook.config.TestSecurityConfiguration;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
-import com.makersacademy.acebook.repository.CommentRepository;
-import com.makersacademy.acebook.repository.LikesRepository;
-import com.makersacademy.acebook.repository.PostRepository;
-import com.makersacademy.acebook.repository.UserRepository;
+import com.makersacademy.acebook.repository.*;
 import com.microsoft.playwright.Page;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,10 +33,19 @@ public class SearchTest {
     @Autowired
     public LikesRepository likesRepository;
 
+    @Autowired
+    public NotificationRepository notificationRepository;
+
+
     BrowserHelper browserHelper;
     Page page;
     User testUser;
     User testUser2;
+
+    Post firstPost;
+    Post secondPost;
+    Post thirdPost;
+
 
     @BeforeEach
     public void setup() {
@@ -48,22 +54,23 @@ public class SearchTest {
 
         testUser = new User(TestSecurityConfiguration.TEST_USER_EMAIL);
         userRepository.save(testUser);
+
         testUser2 = new User("seconduser@test.com");
         userRepository.save(testUser2);
 
-        Post firstPost = new Post();
+        firstPost = new Post();
         firstPost.setUser(testUser);
         firstPost.setTitle("Title 1");
         firstPost.setContent("Description 1");
         postRepository.save(firstPost);
 
-        Post secondPost = new Post();
+        secondPost = new Post();
         secondPost.setUser(testUser);
         secondPost.setTitle("Title 2");
         secondPost.setContent("Description 2");
         postRepository.save(secondPost);
 
-        Post thirdPost = new Post();
+        thirdPost = new Post();
         thirdPost.setUser(testUser2);
         thirdPost.setTitle("Title 3");
         thirdPost.setContent("Description 3");

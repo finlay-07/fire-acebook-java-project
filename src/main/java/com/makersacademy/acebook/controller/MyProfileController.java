@@ -39,10 +39,9 @@ public class MyProfileController {
 
     @Autowired
     SavesRepository savesRepository;
-  
+
     @Autowired
     FriendshipRepository friendshipRepository;
-
 
 
     @GetMapping("/myprofile")
@@ -50,11 +49,13 @@ public class MyProfileController {
         String username = (String) principal.getAttributes().get("email");
         User user = userRepository.findUserByUsername(username).orElseThrow();
 
-        List<Post> userPosts = postRepository.findByUserId(user.getId());
+        List<Post> userPosts = postRepository.findByUserIdAndDraftFalse(user.getId());
         long totalLikes = 0;
         for (Post post : userPosts) {
             totalLikes += likesRepository.countByPostId(post.getId());
         }
+
+        List<Post> userDrafts = postRepository.findByUserIdAndDraftTrue(user.getId());
         List<Comment> userComments = commentRepository.findByUserId(user.getId());
         List<Comment> userReceivedComments = commentRepository.findByPostUserId(user.getId());
         List<Long> likedPostIds = likesRepository.findByUserId(user.getId())
@@ -78,6 +79,7 @@ public class MyProfileController {
         model.addAttribute("userPosts", userPosts);
         model.addAttribute("userSavedPosts", userSavedPosts);
         model.addAttribute("friends", friends);
+        model.addAttribute("userDrafts", userDrafts);
 
         return "myprofile";
     }
@@ -87,6 +89,7 @@ public class MyProfileController {
                                       @AuthenticationPrincipal DefaultOidcUser principal) throws IOException {
         String username = (String) principal.getAttributes().get("email");
         User user = userRepository.findUserByUsername(username).orElseThrow();
+
 
         if (file != null && !file.isEmpty()) {
             Files.createDirectories(Paths.get("uploads"));
@@ -105,7 +108,6 @@ public class MyProfileController {
     public RedirectView jumpToPost(@PathVariable Long postId) {
         int pageSize = 10;
         List<Post> allPosts = postRepository.findAllByOrderByIdDesc(); // match PostsController's sort order
-
         int index = 0;
         for (int i = 0; i < allPosts.size(); i++) {
             if (allPosts.get(i).getId().equals(postId)) {
@@ -113,7 +115,6 @@ public class MyProfileController {
                 break;
             }
         }
-
         int targetPage = index / pageSize;
         return new RedirectView("/posts?page=" + targetPage + "#post-" + postId);
     }
@@ -128,6 +129,7 @@ public class MyProfileController {
 
         return new RedirectView("/myprofile");
     }
+
 
 }
 

@@ -34,5 +34,6 @@ public class Likes {
     public void setUser_id(Long user_id) {
         this.userId = user_id;
     }
+
 }
 

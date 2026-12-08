@@ -23,8 +23,8 @@ import org.springframework.web.servlet.view.RedirectView;
 import java.nio.file.Paths;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.Matchers.hasValue;
+import static org.junit.jupiter.api.Assertions.*;
 
 // RANDOM_PORT starts the app on a free port for these tests, so you don't need to run it yourself
 @ActiveProfiles("test")
@@ -574,4 +574,133 @@ public class PostTest {
     }
 
 
+    @Test
+
+    public void testDraftIsSavedInDataBaseAsTrue() {
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("test title");
+        page.locator("#new-post-content").fill("test content");
+        page.locator("#save-post-draft").click();
+
+            Post savedPost = postRepository.findByTitle("test title").orElseThrow();
+
+            assertTrue(savedPost.isDraft());
+
+
+    }
+
+
+    @Test
+
+    public void testIfPostIsSavedAsFalseWhenNotADraft() {
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#submit-new-post").click();
+
+
+        Post savedPost = postRepository.findByTitle("hello").orElseThrow();
+
+        assertFalse(savedPost.isDraft());
+
+
+    }
+
+
+    @Test
+    public void testIfDraftPostIsInMyProfile() {
+
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list")).isVisible();
+
+
+    }
+
+
+    @Test
+    public void testIfWhenUsersClickDraftPostItShowsTheirSavedText() {
+
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#save-post-draft").click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list")).isVisible();
+
+        page.locator("#my-drafts-list").getByText("hello").click();
+
+        assertThat(page.locator("#new-title-content")).hasValue("hello");
+        assertThat(page.locator("#new-post-content")).hasValue("bye"); //we use hasValue instead of containsText as we are checking values inside the form inputs rather than the text on the webpage
+
+
+    }
+
+    @Test
+    public void testIfUsersCanPostTheirDraftsAndAppearsOnMainPage() {
+
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#save-post-draft").click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list")).isVisible();
+
+        page.locator("#my-drafts-list").getByText("hello").click();
+
+        assertThat(page.locator("#new-title-content")).hasValue("hello");
+        assertThat(page.locator("#new-post-content")).hasValue("bye");//we use hasValue instead of containsText as we are checking values inside the form inputs rather than the text on the webpage
+        page.locator("#submit-new-post").click();
+
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("body")).containsText("hello");
+
+
+    }
+
+
+
+    @Test
+    public void testIfUsersCanSaveDraftPostAsADraftsAgainAndNoDuplicateIsCreated() {
+
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#save-post-draft").click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list")).isVisible();
+
+        page.locator("#my-drafts-list").getByText("hello").click();
+
+        assertThat(page.locator("#new-title-content")).hasValue("hello");
+        assertThat(page.locator("#new-post-content")).hasValue("bye");//we use hasValue instead of containsText as we are checking values inside the form inputs rather than the text on the webpage
+        page.locator("#save-post-draft").click();
+
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list li")).hasCount(1);
+
+
+
+    }
 }
