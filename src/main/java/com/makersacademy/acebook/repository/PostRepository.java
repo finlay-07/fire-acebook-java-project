@@ -20,6 +20,7 @@ Page<Post> findByUserAndDraftTrue(User user, Pageable pageable);
 Page<Post> findAllByDraftFalse(Pageable pageable);
 List<Post> findByUserIdAndDraftTrue(Long userId);
 Optional<Post> findByTitle(String title);
+List<Post> findByUserId(Long userId);
 
 
 // public List<Post> findByContentContainingIgnoreCaseOrderByIdDesc(String keyword);
