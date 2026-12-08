@@ -1699,7 +1699,7 @@ button[id^="submit-comment-"]:hover {
         align-items: center;
         gap: 6px;
     }
-}
+
     .post-menu-btn:hover {
         background: rgba(128, 128, 128, 0.2);
     }
