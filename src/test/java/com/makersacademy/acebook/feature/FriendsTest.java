@@ -1,7 +1,9 @@
 package com.makersacademy.acebook.feature;
 
 import com.makersacademy.acebook.config.TestSecurityConfiguration;
+import com.makersacademy.acebook.model.Friendship;
 import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.repository.FriendshipRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.microsoft.playwright.Page;
 import org.junit.jupiter.api.AfterEach;
@@ -23,14 +25,18 @@ public class FriendsTest {
     @Autowired
     UserRepository userRepository;
 
+    @Autowired
+    FriendshipRepository friendshipRepository;
+
     BrowserHelper browserHelper;
     Page page;
+    User currentUser;
 
     @BeforeEach
     public void setup() {
         browserHelper = new BrowserHelper(port);
         page = browserHelper.page();
-        userRepository.save(new User(TestSecurityConfiguration.TEST_USER_EMAIL));
+        currentUser = userRepository.save(new User(TestSecurityConfiguration.TEST_USER_EMAIL));
     }
 
     @AfterEach
@@ -40,7 +46,7 @@ public class FriendsTest {
     }
 
     @Test
-    public void userCanAddAFriend() {
+    public void userCanSendAFriendRequest() {
         User friend = userRepository.save(new User("friend@example.com"));
 
         browserHelper.visit("/friends");
@@ -48,24 +54,39 @@ public class FriendsTest {
 
         assertThat(page.locator("#add-friend-" + friend.getId())).hasCount(0);
     }
-    @Test
-    public void friendShowsOnMyProfile() {
-        User friend = userRepository.save(new User("friend@example.com"));
 
-        browserHelper.visit("/friends");
-        page.locator("#add-friend-" + friend.getId()).click();
+    @Test
+    public void userCanAcceptAFriendRequest() {
+        User friend = userRepository.save(new User("friend@example.com"));
+        // pretend the friend sent the current user a request
+        friendshipRepository.save(new Friendship(friend, currentUser, "pending"));
 
         browserHelper.visit("/myprofile");
-        page.locator("#my-friends-summary").click();
+        page.locator("#friend-requests-summary").click();
+        page.locator("#accept-friend-" + friend.getId()).click();
 
+        page.locator("#my-friends-summary").click();
         assertThat(page.locator("#my-friends-list")).containsText("friend@example.com");
     }
+
+    @Test
+    public void userCanDeclineAFriendRequest() {
+        User friend = userRepository.save(new User("friend@example.com"));
+        friendshipRepository.save(new Friendship(friend, currentUser, "pending"));
+
+        browserHelper.visit("/myprofile");
+        page.locator("#friend-requests-summary").click();
+        page.locator("#decline-friend-" + friend.getId()).click();
+
+        assertThat(page.locator("#decline-friend-" + friend.getId())).hasCount(0);
+    }
+
     @Test
     public void userCanRemoveAFriend() {
         User friend = userRepository.save(new User("friend@example.com"));
-
-        browserHelper.visit("/friends");
-        page.locator("#add-friend-" + friend.getId()).click();
+        // they're already friends both ways
+        friendshipRepository.save(new Friendship(currentUser, friend, "accepted"));
+        friendshipRepository.save(new Friendship(friend, currentUser, "accepted"));
 
         browserHelper.visit("/myprofile");
         page.locator("#my-friends-summary").click();
