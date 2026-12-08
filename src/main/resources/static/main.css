@@ -71,6 +71,49 @@ body > h1 {
     text-decoration: none;
 }
 
+.contrast-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .4rem .65rem;
+    color: var(--nav-text);
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font: inherit;
+    font-size: .8rem;
+    cursor: pointer;
+}
+
+.contrast-toggle img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+body.high-contrast {
+    color: #ffffff;
+    background-color: #000000;
+    background-image: none;
+}
+
+body.high-contrast * {
+    color: #ffffff !important;
+    background-color: #000000 !important;
+    border-color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+body.high-contrast a,
+body.high-contrast a * {
+    color: #ffff00 !important;
+}
+
+body.high-contrast :focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 2px;
+}
+
 .search-form {
     gap: 8px;
     width: 90%;
@@ -1656,7 +1699,7 @@ button[id^="submit-comment-"]:hover {
         align-items: center;
         gap: 6px;
     }
-}
+
     .post-menu-btn:hover {
         background: rgba(128, 128, 128, 0.2);
     }

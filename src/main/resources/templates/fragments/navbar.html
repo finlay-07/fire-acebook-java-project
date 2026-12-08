@@ -17,6 +17,28 @@
         </a>
     </div>
 
+    <button type="button" id="contrast-toggle" class="contrast-toggle" aria-pressed="false">
+        <img id="contrast-toggle-icon" src="/images/high-con-1.png" alt="" aria-hidden="true" />
+        <span id="contrast-toggle-label">High contrast: off</span>
+    </button>
+    <script>
+        const contrastToggle = document.getElementById("contrast-toggle");
+        const contrastEnabled = window.localStorage.getItem("highContrastMode") === "true";
+
+        document.body.classList.toggle("high-contrast", contrastEnabled);
+        contrastToggle.setAttribute("aria-pressed", String(contrastEnabled));
+        document.getElementById("contrast-toggle-label").textContent = contrastEnabled ? "High contrast: on" : "High contrast: off";
+        document.getElementById("contrast-toggle-icon").src = contrastEnabled ? "/images/high-con-2.png" : "/images/high-con-1.png";
+
+        contrastToggle.addEventListener("click", () => {
+            const enabled = document.body.classList.toggle("high-contrast");
+            contrastToggle.setAttribute("aria-pressed", String(enabled));
+            document.getElementById("contrast-toggle-label").textContent = enabled ? "High contrast: on" : "High contrast: off";
+            document.getElementById("contrast-toggle-icon").src = enabled ? "/images/high-con-2.png" : "/images/high-con-1.png";
+            window.localStorage.setItem("highContrastMode", String(enabled));
+        });
+    </script>
+
     <div class="nav-user" sec:authorize="isAuthenticated()">
         <div id="greeting" style="display: flex; align-items: center; gap: 8px;">
             <img th:if="${currentUser != null}" th:src="${currentUser.avatarUrl}"
