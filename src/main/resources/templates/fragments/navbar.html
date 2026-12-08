@@ -9,7 +9,7 @@
         <a th:href="@{/posts}">Posts</a>
         <a th:href="@{/posts_page}">Create a Post</a>
         <a th:href="@{/myprofile}">My Profile</a>
-        <a th:href="@{/friends}">Find friends</a>
+        <a th:href="@{/friends}">Find Friends</a>
         <a th:href="@{/notifications}" class="notification-nav-link" sec:authorize="isAuthenticated()">Notifications
             <span class="notification-badge"
                   th:if="${unreadCount > 0}"
