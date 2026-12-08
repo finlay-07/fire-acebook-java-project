@@ -1389,3 +1389,13 @@ button[id^="submit-comment-"]:hover {
     width: auto !important;
     margin: 0 !important;
 }
+
+.post-author a {
+    color: inherit !important;
+    text-decoration: none !important;
+}
+
+.post-author a:hover .post-username {
+    text-decoration: underline !important;
+}
+

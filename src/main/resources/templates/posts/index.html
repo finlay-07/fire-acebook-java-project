@@ -26,9 +26,13 @@
     <ul class="posts-main">
         <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
             <div class="post-author" th:if="${post.user != null}">
+                <a th:href="@{'/' + ${post.user.id} + '/profile'}">
                 <img class="post-avatar" th:src="${post.user.avatarUrl}" alt="User Avatar" />
+                </a>
                 <div class="post-author-text">
+                    <a th:href="@{'/' + ${post.user.id} + '/profile'}">
                     <span class="post-username" th:text="${post.user.username}"></span>
+                    </a>
                     <time class="post-time"
                           th:datetime="${post.createdAt}"
                           th:title="${#temporals.format(post.createdAt, 'd MMM yyyy, HH:mm')}"
