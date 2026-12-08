@@ -19,6 +19,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
+import com.makersacademy.acebook.service.CloudinaryService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean; // Use org.springframework.boot.test.mock.mockito.MockBean if needed
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -45,6 +50,10 @@ public class MyProfileTest {
     @Autowired
     public LikesRepository likesRepository;
 
+    @MockitoBean
+    public CloudinaryService cloudinaryService;
+
+
     BrowserHelper browserHelper;
     Page page;
     Faker faker;
@@ -53,6 +62,12 @@ public class MyProfileTest {
 
     @BeforeEach
     public void setup() {
+        try {
+            when(cloudinaryService.uploadMedia(any())).thenReturn("https://cloudinary.com");
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
         browserHelper = new BrowserHelper(port);
         page = browserHelper.page();
         faker = new Faker();
@@ -70,6 +85,7 @@ public class MyProfileTest {
         testPost.setContent("This is a test post");
         postRepository.save(testPost);
     }
+
 
     //This block will run after each test
     @AfterEach
