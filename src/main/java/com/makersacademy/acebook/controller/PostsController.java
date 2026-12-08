@@ -50,7 +50,7 @@ public class PostsController {
 
         // Retrieve all posts - this is for the page numbers
         int pageNumber = Math.max(0, page);
-        Page<Post> postsPage = postRepository.findAll(PageRequest.of(pageNumber, 10, Sort.by(Sort.Direction.DESC, "id")));
+        Page<Post> postsPage = postRepository.findAllByDraftFalse(PageRequest.of(pageNumber, 10, Sort.by(Sort.Direction.DESC, "id")));
         List<Post> posts = postsPage.getContent();
 
         // Retrieve the currently logged-in user
@@ -90,12 +90,28 @@ public class PostsController {
         return "posts/index";
     }
 
+    @GetMapping("/drafts")
+    public String draftsPage(Model model, @AuthenticationPrincipal OAuth2User principal, @RequestParam(defaultValue = "0") int page) {
+
+        String email = principal.getAttribute("email");
+        //find current user logged in
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+
+        int pageNumber = Math.max(0, page);
+        Page<Post> draftsPage = postRepository.findByUserAndDraftTrue(currentUser, PageRequest.of(pageNumber, 10, Sort.by(Sort.Direction.DESC, "id")));
+
+        model.addAttribute("drafts", draftsPage);
+
+        return "posts/drafts";
+    }
+
+
     @PostMapping("/posts_page")
     public RedirectView create(@ModelAttribute Post post,
-                               @RequestParam(value = "photoFile", required = false)  MultipartFile photoFile,
+                               @RequestParam(value = "photoFile", required = false) MultipartFile photoFile,
                                @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
+                               @RequestParam(value = "action", required = false) String draftPost,
                                RedirectAttributes redirectAttributes) throws IOException {
-
         // Not a clue what this does but looks important
         DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
                 .getContext()
@@ -113,7 +129,7 @@ public class PostsController {
         // To do with photos
         post.setPhotos(null);
         if (photoFile != null && !photoFile.isEmpty()) {
-                redirectAttributes.addFlashAttribute("photoUploaded", true);
+            redirectAttributes.addFlashAttribute("photoUploaded", true);
 
             Files.createDirectories(Paths.get("uploads"));
 
@@ -129,27 +145,36 @@ public class PostsController {
         }
 
 
-        if (videoFile !=null && !videoFile.isEmpty()) {
+        if (videoFile != null && !videoFile.isEmpty()) {
             redirectAttributes.addFlashAttribute("videoUploaded", true);
 
-                Files.createDirectories(Paths.get("uploads"));
+            Files.createDirectories(Paths.get("uploads"));
 
-                String filename = UUID.randomUUID() + "_" +
-                        Paths.get(videoFile.getOriginalFilename()).getFileName();
+            String filename = UUID.randomUUID() + "_" +
+                    Paths.get(videoFile.getOriginalFilename()).getFileName();
 
-                Path filePath = Paths.get("uploads", filename);
+            Path filePath = Paths.get("uploads", filename);
 
-                Files.copy(videoFile.getInputStream(), filePath,
-                        StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(videoFile.getInputStream(), filePath,
+                    StandardCopyOption.REPLACE_EXISTING);
 
-                post.setVideos("/uploads/" + filename);
+            post.setVideos("/uploads/" + filename);
+        }
+
+
+        if ("Save as Draft".equals(draftPost)) {
+
+            post.setDraft(true);
+
+        } else {
+            post.setDraft(false);
         }
 
         // saving post into the database
         postRepository.save(post);
-        return new RedirectView("/posts");
-        }
 
+        return new RedirectView("/posts");
+    }
 
 
     // Handles form submissions sent to /posts/{id}/comments for a specific post
@@ -157,8 +182,7 @@ public class PostsController {
     public RedirectView createComment(
             @PathVariable Long postId,  // reads {postId} from url path
             @RequestParam String content // reads the 'content' input field from the submitted html form
-    )
-        {
+    ) {
         // finds the target post or throws an exception if no post exists with that id
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid post id: " + postId));
@@ -205,29 +229,54 @@ public class PostsController {
     }
 
     @PostMapping("/posts/delete")
-    public String deletePost(@RequestParam Long postId, @AuthenticationPrincipal OAuth2User principal){
+    public String deletePost(@RequestParam Long postId, @AuthenticationPrincipal OAuth2User principal) {
         String email = principal.getAttribute("email");
         User currentUser = userRepository.findUserByUsername(email).orElseThrow();
         Post post = postRepository.findById(postId).orElseThrow();
-        if(currentUser.getId() != null && currentUser.getId().equals(post.getUser().getId())){
+        if (currentUser.getId() != null && currentUser.getId().equals(post.getUser().getId())) {
             postRepository.deleteById(postId);
         }
         return "redirect:/posts";
     }
 
+
+    @GetMapping("drafts/{id}/edit")
+    public String editDraft(@PathVariable Long id,
+                            Model model,
+                            @AuthenticationPrincipal OAuth2User principal) {
+        String email = principal.getAttribute("email");
+
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        Post draft = postRepository.findById(id).orElseThrow();
+
+
+        if (currentUser.getId().equals(draft.getUser().getId()) && draft.isDraft()) {
+
+            model.addAttribute("post", draft);
+
+            return "posts/drafts";
+
+
+        }
+
+        return "redirect:/myprofile";
+
+    }
+
+
     @GetMapping("/posts/{postId}/edit")
     public String showEditPost(@PathVariable Long postId,
-                             @AuthenticationPrincipal OAuth2User principal, Model model) {
-       String email = principal.getAttribute("email");
+                               @AuthenticationPrincipal OAuth2User principal, Model model) {
+        String email = principal.getAttribute("email");
 
-       User currentUser = userRepository.findUserByUsername(email).orElseThrow();
-       Post post = postRepository.findById(postId).orElseThrow();
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        Post post = postRepository.findById(postId).orElseThrow();
 
-       if (currentUser.getId() != null & currentUser.getId().equals(post.getUser().getId())) {
-           model.addAttribute("post",post);
-           return "posts/editPosts";
-       }
-       return "redirect:/posts";
+        if (currentUser.getId() != null & currentUser.getId().equals(post.getUser().getId())) {
+            model.addAttribute("post", post);
+            return "posts/editPosts";
+        }
+        return "redirect:/posts";
     }
 
     // Step 2: Save the edited title and content
@@ -236,11 +285,11 @@ public class PostsController {
                            @RequestParam String title,
                            @RequestParam String content,
                            @RequestParam(value = "photoFile", required = false)
-                               MultipartFile photoFile,
+                           MultipartFile photoFile,
                            @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
                            @AuthenticationPrincipal OAuth2User principal, RedirectAttributes redirectAttributes,
-                           @RequestParam(value="removeImage", required = false) boolean removeImage,
-                           @RequestParam(value="removeVideo", required = false) boolean removeVideo) throws IOException {
+                           @RequestParam(value = "removeImage", required = false) boolean removeImage,
+                           @RequestParam(value = "removeVideo", required = false) boolean removeVideo) throws IOException {
         String email = principal.getAttribute("email");
         User currentUser = userRepository.findUserByUsername(email).orElseThrow();
         Post post = postRepository.findById(postId).orElseThrow();
@@ -269,7 +318,7 @@ public class PostsController {
             }
             if (removeVideo) {
                 post.setVideos(null);
-            } else if (videoFile !=null && !videoFile.isEmpty()) {
+            } else if (videoFile != null && !videoFile.isEmpty()) {
                 redirectAttributes.addFlashAttribute("videoUploaded", true);
 
                 Files.createDirectories(Paths.get("uploads"));
@@ -290,4 +339,82 @@ public class PostsController {
 
         return "redirect:/posts";
     }
-}
+
+
+    @PostMapping("/drafts/{id}/edit")
+    public String postDraft(
+            @PathVariable Long id,
+            @RequestParam(value = "action", required = false) String draftPost,
+            @RequestParam(value = "photoFile", required = false) MultipartFile photoFile,
+            @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
+            @RequestParam(value = "removeImage", required = false) boolean removeImage,
+            @RequestParam(value = "removeVideo", required = false) boolean removeVideo,
+            RedirectAttributes redirectAttributes,
+            Post post,
+            @AuthenticationPrincipal OAuth2User principal) throws IOException {
+
+        String email = principal.getAttribute("email");
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        Post draft = postRepository.findById(id).orElseThrow();
+
+        if (currentUser.getId().equals(draft.getUser().getId()) && draft.isDraft()) {
+
+            draft.setTitle(post.getTitle());
+            draft.setContent(post.getContent());
+
+            // Remove or replace the existing image
+            if (removeImage) {
+                draft.setPhotos(null);
+            } else if (photoFile != null && !photoFile.isEmpty()) {
+                redirectAttributes.addFlashAttribute("photoUploaded", true);
+
+                Files.createDirectories(Paths.get("uploads"));
+
+                String filename = UUID.randomUUID() + "_" +
+                        Paths.get(photoFile.getOriginalFilename()).getFileName();
+
+                Path filePath = Paths.get("uploads", filename);
+
+                Files.copy(photoFile.getInputStream(), filePath,
+                        StandardCopyOption.REPLACE_EXISTING);
+
+                draft.setPhotos("/uploads/" + filename);
+            }
+
+            // Remove or replace the existing video
+            if (removeVideo) {
+                draft.setVideos(null);
+            } else if (videoFile != null && !videoFile.isEmpty()) {
+                redirectAttributes.addFlashAttribute("videoUploaded", true);
+
+                Files.createDirectories(Paths.get("uploads"));
+
+                String filename = UUID.randomUUID() + "_" +
+                        Paths.get(videoFile.getOriginalFilename()).getFileName();
+
+                Path filePath = Paths.get("uploads", filename);
+
+                Files.copy(videoFile.getInputStream(), filePath,
+                        StandardCopyOption.REPLACE_EXISTING);
+
+                draft.setVideos("/uploads/" + filename);
+            }
+
+            // Save as draft or publish
+            if ("Save as Draft".equals(draftPost)) {
+                draft.setDraft(true);
+            } else if ("Submit".equals(draftPost)) {
+                draft.setDraft(false);
+            }
+
+            postRepository.save(draft);
+
+            if (draft.isDraft()) {
+                return "redirect:/myprofile";
+            } else {
+                return "redirect:/posts";
+            }
+        }
+
+        return "redirect:/myprofile";
+    }}
