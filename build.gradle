@@ -54,9 +54,6 @@ dependencies {
     implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
     implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect'
 
-    implementation 'com.cloudinary:cloudinary-http44:1.39.0'
-
-
 }
 
 tasks.named('test') {

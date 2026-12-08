@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.view.RedirectView;
-import com.makersacademy.acebook.service.CloudinaryService;
-
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -45,8 +43,6 @@ public class MyProfileController {
     @Autowired
     FriendshipRepository friendshipRepository;
 
-    @Autowired
-    CloudinaryService cloudinaryService;
 
     @GetMapping("/myprofile")
     public String myProfilePage(Model model, @AuthenticationPrincipal DefaultOidcUser principal) {
@@ -96,15 +92,17 @@ public class MyProfileController {
 
 
         if (file != null && !file.isEmpty()) {
-            String avatarUrl = cloudinaryService.uploadMedia(file);
-            user.setAvatarUrl(avatarUrl);
+            Files.createDirectories(Paths.get("uploads"));
+            String filename = user.getId() + "_" + file.getOriginalFilename();
+            Path filePath = Paths.get("uploads", filename);
+            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+            user.setAvatarUrl("/uploads/" + filename);
             userRepository.save(user);
         }
 
         return new RedirectView("/myprofile");
     }
-
-
 
     @GetMapping("/posts/jump/{postId}")
     public RedirectView jumpToPost(@PathVariable Long postId) {
@@ -131,9 +129,7 @@ public class MyProfileController {
 
         return new RedirectView("/myprofile");
     }
+
+
 }
-
-
-
-
 
