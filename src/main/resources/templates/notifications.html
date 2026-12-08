@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head lang="en">
+    <link rel="stylesheet" href="/main.css" />
+
+</head>
+<body class="notification-page">
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<h1>Notifications</h1>
+    <p class="notification-count">
+        <span th:text="${#lists.size(notifications)}"></span> notifications
+
+        <span th:text="${unreadCount}"></span> unread
+    </p>
+
+<form class="notification-read" th:action="@{/notifications/read-all}" method="post">
+
+    <button class="mark-all-read" type="submit" th:disabled="${unreadCount == 0}">
+        Mark all as read
+    </button>
+
+</form>
+
+<ul class="notification-list">
+    <li class="notification-box"
+        th:each="notification : ${notifications}"
+        th:classappend="${!notification.read} ? 'unread' : ''">
+
+        <form class="notification-form"
+              th:action="@{/notifications/read/{id}(id=${notification.id})}"
+              method="post">
+
+            <button class="notification-link" type="submit">
+
+                <span class="notification-icon"
+                      th:classappend="${notification.type}">
+                    <span th:if="${notification.type == 'like'}">❤️</span>
+                    <span th:if="${notification.type == 'comment'}">💬</span>
+                    <span th:if="${notification.type == 'save'}">🔖</span>
+                </span>
+
+                <span class="notification-text">
+                    <strong th:text="${usernames[notification.causerId]}"></strong>
+
+                    <span th:if="${notification.type == 'like'}">liked your post</span>
+                    <span th:if="${notification.type == 'comment'}">commented on your post</span>
+                    <span th:if="${notification.type == 'save'}">saved your post</span>
+
+                    <small th:text="${#temporals.format(notification.createdAt, 'dd MMM HH:mm')}"></small>
+                </span>
+
+            </button>
+        </form>
+    </li>
+
+
+</ul>
+
+</body>
+</html>

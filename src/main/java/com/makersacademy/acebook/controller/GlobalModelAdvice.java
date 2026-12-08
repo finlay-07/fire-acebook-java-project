@@ -1,0 +1,44 @@
+package com.makersacademy.acebook.controller;
+
+import com.makersacademy.acebook.model.Notification;
+import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.repository.NotificationRepository;
+import com.makersacademy.acebook.repository.UserRepository;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+import java.util.List;
+
+@ControllerAdvice
+public class GlobalModelAdvice {
+
+    private final UserRepository userRepository;
+    private final NotificationRepository notificationRepository;
+
+    public GlobalModelAdvice(UserRepository userRepository,
+                             NotificationRepository notificationRepository) {
+        this.userRepository = userRepository;
+        this.notificationRepository = notificationRepository;
+    }
+
+
+    @ModelAttribute
+    public void addUnreadCount(Model model, @AuthenticationPrincipal OAuth2User principal) {
+        long unreadCount = 0;
+        if (principal != null) {
+            String email = principal.getAttribute("email");
+            if (email != null) {
+                User currentUser = userRepository.findUserByUsername(email).orElse(null);
+                if (currentUser != null) {
+                    unreadCount = notificationRepository
+                            .countByRecipientIdAndReadFalse(currentUser.getId());
+                }
+            }
+        }
+        model.addAttribute("unreadCount", unreadCount);
+    }
+}
+
