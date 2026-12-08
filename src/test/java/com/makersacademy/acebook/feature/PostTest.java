@@ -19,12 +19,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.servlet.view.RedirectView;
-import com.makersacademy.acebook.service.CloudinaryService;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import java.io.IOException;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-
 
 import java.nio.file.Paths;
 
@@ -51,10 +45,6 @@ public class PostTest {
     @Autowired
     public LikesRepository likesRepository;
 
-    @MockitoBean
-    public CloudinaryService cloudinaryService;
-
-
     BrowserHelper browserHelper;
     Page page;
     Faker faker;
@@ -67,12 +57,6 @@ public class PostTest {
         - you can also investigate BeforeAll and AfterAll blocks as well for other types of operations and testing set-ups */
     @BeforeEach
     public void setup() {
-        try {
-            when(cloudinaryService.uploadMedia(any())).thenReturn("https://cloudinary.com");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
         browserHelper = new BrowserHelper(port);
         page = browserHelper.page();
         faker = new Faker();
@@ -89,7 +73,6 @@ public class PostTest {
         testPost.setContent("This is a test post");
         postRepository.save(testPost);
     }
-
 
     //This block will run after each test
     @AfterEach
