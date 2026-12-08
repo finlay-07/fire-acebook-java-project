@@ -25,6 +25,8 @@ public class Post {
     private String title;
     private String photos;
     private String videos;
+    @Column(name = "is_draft")
+    private boolean draft;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

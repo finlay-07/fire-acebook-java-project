@@ -48,17 +48,18 @@ public class MyProfileController {
     @Autowired
     CloudinaryService cloudinaryService;
 
-
     @GetMapping("/myprofile")
     public String myProfilePage(Model model, @AuthenticationPrincipal DefaultOidcUser principal) {
         String username = (String) principal.getAttributes().get("email");
         User user = userRepository.findUserByUsername(username).orElseThrow();
 
-        List<Post> userPosts = postRepository.findByUserId(user.getId());
+        List<Post> userPosts = postRepository.findByUserIdAndDraftFalse(user.getId());
         long totalLikes = 0;
         for (Post post : userPosts) {
             totalLikes += likesRepository.countByPostId(post.getId());
         }
+
+        List<Post> userDrafts = postRepository.findByUserIdAndDraftTrue(user.getId());
         List<Comment> userComments = commentRepository.findByUserId(user.getId());
         List<Comment> userReceivedComments = commentRepository.findByPostUserId(user.getId());
         List<Long> likedPostIds = likesRepository.findByUserId(user.getId())
@@ -82,6 +83,7 @@ public class MyProfileController {
         model.addAttribute("userPosts", userPosts);
         model.addAttribute("userSavedPosts", userSavedPosts);
         model.addAttribute("friends", friends);
+        model.addAttribute("userDrafts", userDrafts);
 
         return "myprofile";
     }
@@ -91,6 +93,7 @@ public class MyProfileController {
                                       @AuthenticationPrincipal DefaultOidcUser principal) throws IOException {
         String username = (String) principal.getAttributes().get("email");
         User user = userRepository.findUserByUsername(username).orElseThrow();
+
 
         if (file != null && !file.isEmpty()) {
             String avatarUrl = cloudinaryService.uploadMedia(file);
@@ -129,6 +132,8 @@ public class MyProfileController {
         return new RedirectView("/myprofile");
     }
 }
+
+
 
 
 
