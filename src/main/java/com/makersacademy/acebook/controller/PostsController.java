@@ -231,7 +231,6 @@ public class PostsController {
 
 
     @GetMapping("drafts/{id}/edit")
-
     public String editDraft(@PathVariable Long id,
                             Model model,
                             @AuthenticationPrincipal OAuth2User principal) {
@@ -250,19 +249,24 @@ public class PostsController {
 
         }
 
+        return "redirect:/myprofile";
+
+    }
+
+
     @GetMapping("/posts/{postId}/edit")
     public String showEditPost(@PathVariable Long postId,
-                             @AuthenticationPrincipal OAuth2User principal, Model model) {
-       String email = principal.getAttribute("email");
+                               @AuthenticationPrincipal OAuth2User principal, Model model) {
+        String email = principal.getAttribute("email");
 
-       User currentUser = userRepository.findUserByUsername(email).orElseThrow();
-       Post post = postRepository.findById(postId).orElseThrow();
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        Post post = postRepository.findById(postId).orElseThrow();
 
-       if (currentUser.getId() != null & currentUser.getId().equals(post.getUser().getId())) {
-           model.addAttribute("post",post);
-           return "posts/editPosts";
-       }
-       return "redirect:/posts";
+        if (currentUser.getId() != null & currentUser.getId().equals(post.getUser().getId())) {
+            model.addAttribute("post", post);
+            return "posts/editPosts";
+        }
+        return "redirect:/posts";
     }
 
     // Step 2: Save the edited title and content
@@ -271,11 +275,11 @@ public class PostsController {
                            @RequestParam String title,
                            @RequestParam String content,
                            @RequestParam(value = "photoFile", required = false)
-                               MultipartFile photoFile,
+                           MultipartFile photoFile,
                            @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
                            @AuthenticationPrincipal OAuth2User principal, RedirectAttributes redirectAttributes,
-                           @RequestParam(value="removeImage", required = false) boolean removeImage,
-                           @RequestParam(value="removeVideo", required = false) boolean removeVideo) throws IOException {
+                           @RequestParam(value = "removeImage", required = false) boolean removeImage,
+                           @RequestParam(value = "removeVideo", required = false) boolean removeVideo) throws IOException {
         String email = principal.getAttribute("email");
         User currentUser = userRepository.findUserByUsername(email).orElseThrow();
         Post post = postRepository.findById(postId).orElseThrow();
@@ -304,7 +308,7 @@ public class PostsController {
             }
             if (removeVideo) {
                 post.setVideos(null);
-            } else if (videoFile !=null && !videoFile.isEmpty()) {
+            } else if (videoFile != null && !videoFile.isEmpty()) {
                 redirectAttributes.addFlashAttribute("videoUploaded", true);
 
                 Files.createDirectories(Paths.get("uploads"));
@@ -325,19 +329,20 @@ public class PostsController {
 
         return "redirect:/posts";
     }
-}
-
-        return "redirect:/myprofile";
-
-    }
 
 
     @PostMapping("/drafts/{id}/edit")
-     public String postDraft(@PathVariable Long id,
-                             @RequestParam(value = "action", required = false) String draftPost,
-                             Model model,
-                             Post post,
-                             @AuthenticationPrincipal OAuth2User principal) {
+    public String postDraft(
+            @PathVariable Long id,
+            @RequestParam(value = "action", required = false) String draftPost,
+            @RequestParam(value = "photoFile", required = false) MultipartFile photoFile,
+            @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
+            @RequestParam(value = "removeImage", required = false) boolean removeImage,
+            @RequestParam(value = "removeVideo", required = false) boolean removeVideo,
+            RedirectAttributes redirectAttributes,
+            Post post,
+            @AuthenticationPrincipal OAuth2User principal) throws IOException {
+
         String email = principal.getAttribute("email");
         User currentUser = userRepository.findUserByUsername(email).orElseThrow();
         Post draft = postRepository.findById(id).orElseThrow();
@@ -347,6 +352,45 @@ public class PostsController {
             draft.setTitle(post.getTitle());
             draft.setContent(post.getContent());
 
+            // Remove or replace the existing image
+            if (removeImage) {
+                draft.setPhotos(null);
+            } else if (photoFile != null && !photoFile.isEmpty()) {
+                redirectAttributes.addFlashAttribute("photoUploaded", true);
+
+                Files.createDirectories(Paths.get("uploads"));
+
+                String filename = UUID.randomUUID() + "_" +
+                        Paths.get(photoFile.getOriginalFilename()).getFileName();
+
+                Path filePath = Paths.get("uploads", filename);
+
+                Files.copy(photoFile.getInputStream(), filePath,
+                        StandardCopyOption.REPLACE_EXISTING);
+
+                draft.setPhotos("/uploads/" + filename);
+            }
+
+            // Remove or replace the existing video
+            if (removeVideo) {
+                draft.setVideos(null);
+            } else if (videoFile != null && !videoFile.isEmpty()) {
+                redirectAttributes.addFlashAttribute("videoUploaded", true);
+
+                Files.createDirectories(Paths.get("uploads"));
+
+                String filename = UUID.randomUUID() + "_" +
+                        Paths.get(videoFile.getOriginalFilename()).getFileName();
+
+                Path filePath = Paths.get("uploads", filename);
+
+                Files.copy(videoFile.getInputStream(), filePath,
+                        StandardCopyOption.REPLACE_EXISTING);
+
+                draft.setVideos("/uploads/" + filename);
+            }
+
+            // Save as draft or publish
             if ("Save as Draft".equals(draftPost)) {
                 draft.setDraft(true);
             } else if ("Submit".equals(draftPost)) {
@@ -361,7 +405,6 @@ public class PostsController {
                 return "redirect:/posts";
             }
         }
-            return "redirect:/myprofile";
 
-        }
-    }
+        return "redirect:/myprofile";
+    }}

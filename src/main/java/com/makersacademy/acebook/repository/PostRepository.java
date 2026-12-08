@@ -8,6 +8,8 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -17,6 +19,7 @@ List<Post> findByUserIdAndDraftFalse(Long userId);
 Page<Post> findByUserAndDraftTrue(User user, Pageable pageable);
 Page<Post> findAllByDraftFalse(Pageable pageable);
 List<Post> findByUserIdAndDraftTrue(Long userId);
+Optional<Post> findByTitle(String title);
 
 
 // public List<Post> findByContentContainingIgnoreCaseOrderByIdDesc(String keyword);
