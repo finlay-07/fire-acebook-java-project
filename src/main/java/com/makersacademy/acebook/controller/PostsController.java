@@ -7,6 +7,7 @@ import javax.imageio.ImageIO;
 
 import com.makersacademy.acebook.model.*;
 import com.makersacademy.acebook.repository.*;
+import com.makersacademy.acebook.service.CloudinaryService;
 import net.minidev.json.JSONUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -42,6 +43,9 @@ public class PostsController {
     SavesRepository savesRepository;
     @Autowired
     NotificationRepository notificationRepository;
+
+    @Autowired
+    private CloudinaryService cloudinaryService;
 
     @GetMapping("/posts")
     public String index(Model model,
@@ -92,17 +96,15 @@ public class PostsController {
 
     @PostMapping("/posts_page")
     public RedirectView create(@ModelAttribute Post post,
-                               @RequestParam(value = "photoFile", required = false)  MultipartFile photoFile,
+                               @RequestParam(value = "photoFile", required = false) MultipartFile photoFile,
                                @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
                                RedirectAttributes redirectAttributes) throws IOException {
 
-        // Not a clue what this does but looks important
         DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
                 .getContext()
                 .getAuthentication()
                 .getPrincipal();
 
-        // Getting the current user
         String userEmail = (String) principal.getAttributes().get("email");
         User loggedInUser = userRepository.findUserByUsername(userEmail)
                 .orElseThrow(() -> new IllegalStateException(
@@ -110,45 +112,23 @@ public class PostsController {
                 ));
         post.setUser(loggedInUser);
 
-        // To do with photos
         post.setPhotos(null);
         if (photoFile != null && !photoFile.isEmpty()) {
-                redirectAttributes.addFlashAttribute("photoUploaded", true);
-
-            Files.createDirectories(Paths.get("uploads"));
-
-            String filename = UUID.randomUUID() + "_" +
-                    Paths.get(photoFile.getOriginalFilename()).getFileName();
-
-            Path filePath = Paths.get("uploads", filename);
-
-            Files.copy(photoFile.getInputStream(), filePath,
-                    StandardCopyOption.REPLACE_EXISTING);
-
-            post.setPhotos("/uploads/" + filename);
+            redirectAttributes.addFlashAttribute("photoUploaded", true);
+            String photoUrl = cloudinaryService.uploadMedia(photoFile);
+            post.setPhotos(photoUrl);
         }
 
-
-        if (videoFile !=null && !videoFile.isEmpty()) {
+        if (videoFile != null && !videoFile.isEmpty()) {
             redirectAttributes.addFlashAttribute("videoUploaded", true);
-
-                Files.createDirectories(Paths.get("uploads"));
-
-                String filename = UUID.randomUUID() + "_" +
-                        Paths.get(videoFile.getOriginalFilename()).getFileName();
-
-                Path filePath = Paths.get("uploads", filename);
-
-                Files.copy(videoFile.getInputStream(), filePath,
-                        StandardCopyOption.REPLACE_EXISTING);
-
-                post.setVideos("/uploads/" + filename);
+            String videoUrl = cloudinaryService.uploadMedia(videoFile);
+            post.setVideos(videoUrl);
         }
 
-        // saving post into the database
         postRepository.save(post);
         return new RedirectView("/posts");
-        }
+    }
+
 
 
 
@@ -235,12 +215,11 @@ public class PostsController {
     public String editPost(@PathVariable Long postId,
                            @RequestParam String title,
                            @RequestParam String content,
-                           @RequestParam(value = "photoFile", required = false)
-                               MultipartFile photoFile,
+                           @RequestParam(value = "photoFile", required = false) MultipartFile photoFile,
                            @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
                            @AuthenticationPrincipal OAuth2User principal, RedirectAttributes redirectAttributes,
-                           @RequestParam(value="removeImage", required = false) boolean removeImage,
-                           @RequestParam(value="removeVideo", required = false) boolean removeVideo) throws IOException {
+                           @RequestParam(value = "removeImage", required = false) boolean removeImage,
+                           @RequestParam(value = "removeVideo", required = false) boolean removeVideo) throws IOException {
         String email = principal.getAttribute("email");
         User currentUser = userRepository.findUserByUsername(email).orElseThrow();
         Post post = postRepository.findById(postId).orElseThrow();
@@ -252,37 +231,15 @@ public class PostsController {
                 post.setPhotos(null);
             } else if (photoFile != null && !photoFile.isEmpty()) {
                 redirectAttributes.addFlashAttribute("photoUploaded", true);
-
-                Files.createDirectories(Paths.get("uploads"));
-
-                String filename = UUID.randomUUID() + "_" +
-                        Paths.get(photoFile.getOriginalFilename()).getFileName();
-
-                Path filePath = Paths.get("uploads", filename);
-
-                Files.copy(photoFile.getInputStream(), filePath,
-                        StandardCopyOption.REPLACE_EXISTING);
-
-                post.setPhotos("/uploads/" + filename);
-
-
+                String photoUrl = cloudinaryService.uploadMedia(photoFile);
+                post.setPhotos(photoUrl);
             }
             if (removeVideo) {
                 post.setVideos(null);
-            } else if (videoFile !=null && !videoFile.isEmpty()) {
+            } else if (videoFile != null && !videoFile.isEmpty()) {
                 redirectAttributes.addFlashAttribute("videoUploaded", true);
-
-                Files.createDirectories(Paths.get("uploads"));
-
-                String filename = UUID.randomUUID() + "_" +
-                        Paths.get(videoFile.getOriginalFilename()).getFileName();
-
-                Path filePath = Paths.get("uploads", filename);
-
-                Files.copy(videoFile.getInputStream(), filePath,
-                        StandardCopyOption.REPLACE_EXISTING);
-
-                post.setVideos("/uploads/" + filename);
+                String videoUrl = cloudinaryService.uploadMedia(videoFile);
+                post.setVideos(videoUrl);
             }
 
             postRepository.save(post);
@@ -290,4 +247,5 @@ public class PostsController {
 
         return "redirect:/posts";
     }
+
 }
