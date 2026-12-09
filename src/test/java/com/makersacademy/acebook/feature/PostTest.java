@@ -557,6 +557,16 @@ public class PostTest {
         assertThat(page.locator("body")).containsText("Edited Content");
     }
 
+    // Testing the ability to share a post
+    @Test
+    public void testAbleToSharePost() {
+        browserHelper.visit("/posts");
+        Locator shareButton = page.locator(".share-button").first();
+        assertThat(shareButton).isVisible();
+        assertThat(shareButton).isEnabled();
+        shareButton.click();
+    }
+
 
     @Test
     public void testDeletePostRemovesIt() {

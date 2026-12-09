@@ -176,6 +176,22 @@ public class PostsController {
         return new RedirectView("/posts");
     }
 
+    @GetMapping("/posts/{postID}")
+    public ModelAndView sharePost(Model model, @PathVariable("postID") Long postID, @AuthenticationPrincipal OAuth2User principal){
+        String email = principal.getAttribute("email");
+        //find current user logged in
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        Post post = postRepository.findById(postID).orElseThrow();
+
+        ModelAndView mav = new ModelAndView("posts/sharePosts");
+        mav.addObject("post", post);
+        mav.addObject("currentUser", currentUser);
+        mav.addObject("likeCounts", Map.of(post.getId(), likesRepository.countByPostId(post.getId())));
+        mav.addObject("userLikes", likesRepository.findByUserId(currentUser.getId()));
+        mav.addObject("userSaves", savesRepository.findByUserId(currentUser.getId()));
+        return mav;
+    }
+
 
     // Handles form submissions sent to /posts/{id}/comments for a specific post
     @PostMapping("/posts/{postId}/comments")
