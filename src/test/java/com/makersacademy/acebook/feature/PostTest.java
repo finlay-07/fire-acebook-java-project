@@ -616,7 +616,7 @@ public class PostTest {
 
         page.locator("#new-title-content").fill("hello");
         page.locator("#new-post-content").fill("bye");
-        page.locator("#submit-new-post").click();
+        page.locator("[value='Save as Draft']").click();
 
         browserHelper.visit("/myprofile");
         page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();

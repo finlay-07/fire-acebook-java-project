@@ -65,12 +65,31 @@
 
             <div class="post-body">
                 <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
-                <img class="post-photos" th:src="${post.photos}" th:id="'post-photos-' + ${post.id}" th:if="${post.photos != null}" alt="Post photos"/>
-                <video width="400" controls th:if="${post.videos !=null}" class="video-display">
-                    <source th:src="${post.videos}" type="video/mp4" >
+
+                <div class="carousel"> <!--Div is a divison and it groups element together -->
+                    <span class="slide-counter"></span>
+
+
+                    <button class="prev-button" type="button"> < </button>
+                    <button class="next-button" type="button"> > </button>
+                <img class="post-photos carousel-slide"
+                     th:each="photo, stat : ${post.photos}"
+                     th:src="${photo}"
+                     th:id="'post-photos-' + ${post.id} + '-' + ${stat.index}"
+                     alt="Post photo"/>
+
+                <video width="400"
+                       controls
+                       th:each="video : ${post.videos}"
+                       class="video-display carousel-slide">
+
+                    <source th:src="${video}" type="video/mp4">
+
                 </video>
                 <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
             </div>
+            </div>
+
 
             <!-- LIKES, SAVE, DELETE: one row of actions -->
             <div class="post-actions">
@@ -184,6 +203,89 @@
                 sessionStorage.removeItem("postsScrollY");
             }
         });
+    </script>
+
+
+    <script>
+        const carousels= document.querySelectorAll(".carousel"); //document represents entire webpage, querySelectorAll() searches for all matching elements, and the carousel tells which javaScript to search for.
+//const = delcars a variable that won't be reassigned.
+
+        carousels.forEach(carousel => {
+
+            let currentIndex = 0;
+            const slides =  carousel.querySelectorAll(".carousel-slide");
+
+           const nextButton = carousel.querySelector(".next-button");
+            const prevButton = carousel.querySelector(".prev-button");
+            const counter = carousel.querySelector(".slide-counter");
+            if (slides.length > 0) {
+                slides[0].classList.add("active");
+            }
+
+
+            function updateButtons () {
+
+                if (currentIndex >= slides.length - 1) {
+                    nextButton.style.display = "none";
+                }
+                else {
+                    nextButton.style.display = "";
+                }
+
+                if (currentIndex  === 0) {
+                    prevButton.style.display = "none";
+                }
+                else {
+                    prevButton.style.display = "";
+                }
+
+                counter.textContent = (currentIndex + 1) + "/" + slides.length;
+                if (slides.length <= 1) {
+                    counter.style.display = "none";
+                } else {
+                    counter.style.display = "";
+                }
+            }
+
+            nextButton.addEventListener("click", () => {
+
+                if (currentIndex < slides.length - 1) {
+                    if (slides[currentIndex].tagName === "VIDEO") {
+                        slides[currentIndex].pause();
+                    }
+
+
+                    slides[currentIndex].classList.remove("active");
+                    currentIndex++;
+
+                    slides[currentIndex].classList.add("active");
+                    updateButtons();
+
+                }
+
+            });
+                    prevButton.addEventListener("click", () => {
+
+                    if (currentIndex > 0) {
+                        if (slides[currentIndex].tagName === "VIDEO") {
+                            slides[currentIndex].pause();
+                        }
+
+                        slides[currentIndex].classList.remove("active");
+                        currentIndex--;
+
+                        slides[currentIndex].classList.add("active");
+                        updateButtons();
+                    }
+
+                });
+
+                    updateButtons();
+
+
+        });
+
+
     </script>
 
 

@@ -108,10 +108,11 @@ public class PostsController {
 
     @PostMapping("/posts_page")
     public RedirectView create(@ModelAttribute Post post,
-                               @RequestParam(value = "photoFile", required = false) MultipartFile photoFile,
-                               @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
+                               @RequestParam(value = "photoFile", required = false) MultipartFile[] photoFiles,
+                               @RequestParam(value = "videoFile", required = false) MultipartFile[] videoFiles,
                                @RequestParam(value = "action", required = false) String draftPost,
                                RedirectAttributes redirectAttributes) throws IOException {
+
         // Not a clue what this does but looks important
         DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
                 .getContext()
@@ -127,39 +128,56 @@ public class PostsController {
         post.setUser(loggedInUser);
 
         // To do with photos
+
+        List<String> photoPaths = new ArrayList<>();
         post.setPhotos(null);
-        if (photoFile != null && !photoFile.isEmpty()) {
-            redirectAttributes.addFlashAttribute("photoUploaded", true);
+        if (photoFiles != null) {
 
-            Files.createDirectories(Paths.get("uploads"));
+            for (MultipartFile photoFile : photoFiles) {
+                if (!photoFile.isEmpty()) {
+                    redirectAttributes.addFlashAttribute("photoUploaded", true);
 
-            String filename = UUID.randomUUID() + "_" +
-                    Paths.get(photoFile.getOriginalFilename()).getFileName();
+                    Files.createDirectories(Paths.get("uploads"));
 
-            Path filePath = Paths.get("uploads", filename);
+                    String filename = UUID.randomUUID() + "_" +
+                            Paths.get(photoFile.getOriginalFilename()).getFileName();
 
-            Files.copy(photoFile.getInputStream(), filePath,
-                    StandardCopyOption.REPLACE_EXISTING);
+                    Path filePath = Paths.get("uploads", filename);
 
-            post.setPhotos("/uploads/" + filename);
+                    Files.copy(photoFile.getInputStream(), filePath,
+                            StandardCopyOption.REPLACE_EXISTING);
+
+                    photoPaths.add("/uploads/" + filename);
+                }
+            }
+
         }
+        post.setPhotos(photoPaths.toArray(new String[0]));
 
+        List<String> videoPaths = new ArrayList<>();
+        post.setVideos(null);
+        if (videoFiles != null) {
 
-        if (videoFile != null && !videoFile.isEmpty()) {
-            redirectAttributes.addFlashAttribute("videoUploaded", true);
+            for (MultipartFile videoFile : videoFiles) {
 
-            Files.createDirectories(Paths.get("uploads"));
+                if (!videoFile.isEmpty()) {
+                    redirectAttributes.addFlashAttribute("videoUploaded", true);
 
-            String filename = UUID.randomUUID() + "_" +
-                    Paths.get(videoFile.getOriginalFilename()).getFileName();
+                    Files.createDirectories(Paths.get("uploads"));
 
-            Path filePath = Paths.get("uploads", filename);
+                    String filename = UUID.randomUUID() + "_" +
+                            Paths.get(videoFile.getOriginalFilename()).getFileName();
 
-            Files.copy(videoFile.getInputStream(), filePath,
-                    StandardCopyOption.REPLACE_EXISTING);
+                    Path filePath = Paths.get("uploads", filename);
 
-            post.setVideos("/uploads/" + filename);
+                    Files.copy(videoFile.getInputStream(), filePath,
+                            StandardCopyOption.REPLACE_EXISTING);
+
+                    videoPaths.add("/uploads/" + filename);
+                }
+            }
         }
+        post.setVideos(videoPaths.toArray(new String[0]));
 
 
         if ("Save as Draft".equals(draftPost)) {
@@ -285,11 +303,11 @@ public class PostsController {
                            @RequestParam String title,
                            @RequestParam String content,
                            @RequestParam(value = "photoFile", required = false)
-                           MultipartFile photoFile,
-                           @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
+                           MultipartFile[] photoFiles,
+                           @RequestParam(value = "videoFile", required = false) MultipartFile[] videoFiles,
                            @AuthenticationPrincipal OAuth2User principal, RedirectAttributes redirectAttributes,
-                           @RequestParam(value = "removeImage", required = false) boolean removeImage,
-                           @RequestParam(value = "removeVideo", required = false) boolean removeVideo) throws IOException {
+                           @RequestParam(value = "removeImage", required = false) String[] removeImage,
+                           @RequestParam(value = "removeVideo", required = false) String[] removeVideo) throws IOException {
         String email = principal.getAttribute("email");
         User currentUser = userRepository.findUserByUsername(email).orElseThrow();
         Post post = postRepository.findById(postId).orElseThrow();
@@ -297,43 +315,73 @@ public class PostsController {
         if (currentUser.getId() != null && currentUser.getId().equals(post.getUser().getId())) {
             post.setTitle(title);
             post.setContent(content);
-            if (removeImage) {
-                post.setPhotos(null);
-            } else if (photoFile != null && !photoFile.isEmpty()) {
-                redirectAttributes.addFlashAttribute("photoUploaded", true);
+            // Retrieve existing photos and videos
+            List<String> photoPaths = new ArrayList<>();
+            List<String> videoPaths = new ArrayList<>();
 
-                Files.createDirectories(Paths.get("uploads"));
-
-                String filename = UUID.randomUUID() + "_" +
-                        Paths.get(photoFile.getOriginalFilename()).getFileName();
-
-                Path filePath = Paths.get("uploads", filename);
-
-                Files.copy(photoFile.getInputStream(), filePath,
-                        StandardCopyOption.REPLACE_EXISTING);
-
-                post.setPhotos("/uploads/" + filename);
-
-
-            }
-            if (removeVideo) {
-                post.setVideos(null);
-            } else if (videoFile != null && !videoFile.isEmpty()) {
-                redirectAttributes.addFlashAttribute("videoUploaded", true);
-
-                Files.createDirectories(Paths.get("uploads"));
-
-                String filename = UUID.randomUUID() + "_" +
-                        Paths.get(videoFile.getOriginalFilename()).getFileName();
-
-                Path filePath = Paths.get("uploads", filename);
-
-                Files.copy(videoFile.getInputStream(), filePath,
-                        StandardCopyOption.REPLACE_EXISTING);
-
-                post.setVideos("/uploads/" + filename);
+            if (post.getPhotos() != null) {
+                photoPaths.addAll(Arrays.asList(post.getPhotos()));
             }
 
+            if (post.getVideos() != null) {
+                videoPaths.addAll(Arrays.asList(post.getVideos()));
+            }
+
+            // Remove selected photos
+            if (removeImage != null) {
+                photoPaths.removeAll(Arrays.asList(removeImage));
+            }
+// Add new photos
+            if (photoFiles != null) {
+                for (MultipartFile photoFile : photoFiles) {
+                    if (!photoFile.isEmpty()) {
+
+                        redirectAttributes.addFlashAttribute("photoUploaded", true);
+
+                        Files.createDirectories(Paths.get("uploads"));
+
+                        String filename = UUID.randomUUID() + "_" +
+                                Paths.get(photoFile.getOriginalFilename()).getFileName();
+
+                        Path filePath = Paths.get("uploads", filename);
+
+                        Files.copy(photoFile.getInputStream(), filePath,
+                                StandardCopyOption.REPLACE_EXISTING);
+
+                        photoPaths.add("/uploads/" + filename);
+                    }
+                }
+            }
+
+// Remove existing videos
+            if (removeVideo != null) {
+                videoPaths.removeAll(Arrays.asList(removeVideo));
+            }
+
+// Add new videos
+            if (videoFiles != null) {
+                for (MultipartFile videoFile : videoFiles) {
+                    if (!videoFile.isEmpty()) {
+
+                        redirectAttributes.addFlashAttribute("videoUploaded", true);
+
+                        Files.createDirectories(Paths.get("uploads"));
+
+                        String filename = UUID.randomUUID() + "_" +
+                                Paths.get(videoFile.getOriginalFilename()).getFileName();
+
+                        Path filePath = Paths.get("uploads", filename);
+
+                        Files.copy(videoFile.getInputStream(), filePath,
+                                StandardCopyOption.REPLACE_EXISTING);
+
+                        videoPaths.add("/uploads/" + filename);
+                    }
+                }
+            }
+
+            post.setPhotos(photoPaths.toArray(new String[0]));
+            post.setVideos(videoPaths.toArray(new String[0]));
             postRepository.save(post);
         }
 
@@ -345,10 +393,10 @@ public class PostsController {
     public String postDraft(
             @PathVariable Long id,
             @RequestParam(value = "action", required = false) String draftPost,
-            @RequestParam(value = "photoFile", required = false) MultipartFile photoFile,
-            @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
-            @RequestParam(value = "removeImage", required = false) boolean removeImage,
-            @RequestParam(value = "removeVideo", required = false) boolean removeVideo,
+            @RequestParam(value = "photoFile", required = false) MultipartFile[] photoFiles,
+            @RequestParam(value = "videoFile", required = false) MultipartFile[] videoFiles,
+            @RequestParam(value = "removeImage", required = false) String[] removeImage,
+            @RequestParam(value = "removeVideo", required = false) String[] removeVideo,
             RedirectAttributes redirectAttributes,
             Post post,
             @AuthenticationPrincipal OAuth2User principal) throws IOException {
@@ -362,43 +410,81 @@ public class PostsController {
             draft.setTitle(post.getTitle());
             draft.setContent(post.getContent());
 
-            // Remove or replace the existing image
-            if (removeImage) {
-                draft.setPhotos(null);
-            } else if (photoFile != null && !photoFile.isEmpty()) {
-                redirectAttributes.addFlashAttribute("photoUploaded", true);
+            // Create lists to store photos and videos
+            List<String> photoPaths = new ArrayList<>();
+            List<String> videoPaths = new ArrayList<>();
 
-                Files.createDirectories(Paths.get("uploads"));
-
-                String filename = UUID.randomUUID() + "_" +
-                        Paths.get(photoFile.getOriginalFilename()).getFileName();
-
-                Path filePath = Paths.get("uploads", filename);
-
-                Files.copy(photoFile.getInputStream(), filePath,
-                        StandardCopyOption.REPLACE_EXISTING);
-
-                draft.setPhotos("/uploads/" + filename);
+            // Keep existing photos
+            if (draft.getPhotos() != null) {
+                photoPaths.addAll(Arrays.asList(draft.getPhotos()));
             }
 
-            // Remove or replace the existing video
-            if (removeVideo) {
-                draft.setVideos(null);
-            } else if (videoFile != null && !videoFile.isEmpty()) {
-                redirectAttributes.addFlashAttribute("videoUploaded", true);
-
-                Files.createDirectories(Paths.get("uploads"));
-
-                String filename = UUID.randomUUID() + "_" +
-                        Paths.get(videoFile.getOriginalFilename()).getFileName();
-
-                Path filePath = Paths.get("uploads", filename);
-
-                Files.copy(videoFile.getInputStream(), filePath,
-                        StandardCopyOption.REPLACE_EXISTING);
-
-                draft.setVideos("/uploads/" + filename);
+            // Keep existing videos
+            if (draft.getVideos() != null) {
+                videoPaths.addAll(Arrays.asList(draft.getVideos()));
             }
+
+            // Remove existing photos if requested
+            if (removeImage != null) {
+                photoPaths.removeAll(Arrays.asList(removeImage));
+            }
+
+            // Upload additional photos
+            if (photoFiles != null) {
+
+                for (MultipartFile photoFile : photoFiles) {
+
+                    if (!photoFile.isEmpty()) {
+
+                        redirectAttributes.addFlashAttribute("photoUploaded", true);
+
+                        Files.createDirectories(Paths.get("uploads"));
+
+                        String filename = UUID.randomUUID() + "_" +
+                                Paths.get(photoFile.getOriginalFilename()).getFileName();
+
+                        Path filePath = Paths.get("uploads", filename);
+
+                        Files.copy(photoFile.getInputStream(), filePath,
+                                StandardCopyOption.REPLACE_EXISTING);
+
+                        photoPaths.add("/uploads/" + filename);
+                    }
+                }
+            }
+
+            // Remove existing videos if requested
+            if (removeVideo !=null) {
+                videoPaths.removeAll(Arrays.asList(removeVideo));
+            }
+
+            // Upload additional videos
+            if (videoFiles != null) {
+
+                for (MultipartFile videoFile : videoFiles) {
+
+                    if (!videoFile.isEmpty()) {
+
+                        redirectAttributes.addFlashAttribute("videoUploaded", true);
+
+                        Files.createDirectories(Paths.get("uploads"));
+
+                        String filename = UUID.randomUUID() + "_" +
+                                Paths.get(videoFile.getOriginalFilename()).getFileName();
+
+                        Path filePath = Paths.get("uploads", filename);
+
+                        Files.copy(videoFile.getInputStream(), filePath,
+                                StandardCopyOption.REPLACE_EXISTING);
+
+                        videoPaths.add("/uploads/" + filename);
+                    }
+                }
+            }
+
+            // Convert lists into arrays and update the draft
+            draft.setPhotos(photoPaths.toArray(new String[0]));
+            draft.setVideos(videoPaths.toArray(new String[0]));
 
             // Save as draft or publish
             if ("Save as Draft".equals(draftPost)) {
@@ -417,4 +503,5 @@ public class PostsController {
         }
 
         return "redirect:/myprofile";
-    }}
+    }
+}
