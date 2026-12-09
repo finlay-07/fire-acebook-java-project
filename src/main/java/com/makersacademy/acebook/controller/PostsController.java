@@ -41,8 +41,6 @@ public class PostsController {
     @Autowired
     SavesRepository savesRepository;
     @Autowired
-    CommentLikesRepository commentLikesRepository;
-    @Autowired  
     NotificationRepository notificationRepository;
 
     @GetMapping("/posts")
@@ -75,20 +73,6 @@ public class PostsController {
             likeCounts.put(post.getId(), count);
         }
 
-        // find which comments have the current user liked
-        Set<Long> likedCommentIds = new HashSet<>();
-        for (CommentLike commentLike : commentLikesRepository.findByUserId(currentUser.getId())) {
-            likedCommentIds.add(commentLike.getCommentId());
-        }
-
-        // how many likes does each comment on this page have
-        HashMap<Long, Long> commentLikeCounts = new HashMap<>();
-        for (Post post: posts) {
-            for (Comment comment: post.getComments()) {
-                commentLikeCounts.put(comment.getId(), commentLikesRepository.countByCommentId(comment.getId()));
-            }
-        }
-
         // Send all the information to the HTML template
         model.addAttribute("posts", posts);
         model.addAttribute("post", new Post());
@@ -102,8 +86,6 @@ public class PostsController {
         model.addAttribute("users", userRepository.findAll());
         model.addAttribute("userSaves", userSaves);
         model.addAttribute("currentUser", currentUser);
-        model.addAttribute("likedCommentIds", likedCommentIds);
-        model.addAttribute("commentLikeCounts", commentLikeCounts);
 
         return "posts/index";
     }
