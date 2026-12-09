@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5" xmlns:sec="http://www.w3.org/1999/xhtml"
+      xmlns:sec="http://www.w3.org/1999/xhtml" xmlns:sec="http://www.w3.org/1999/xhtml"
+      xmlns:sec="http://www.w3.org/1999/xhtml" xmlns:sec="http://www.w3.org/1999/xhtml">
 
 <nav th:fragment="navbar" id="navbar" class="navbar">
     <a th:href="@{/posts}" class="logo"><span class="logo-suit">&#9824;</span>acebook</a>
@@ -40,12 +42,12 @@
     </script>
 
     <div class="nav-user" sec:authorize="isAuthenticated()">
-        <div id="greetings" style="display: flex; align-items: center; gap: 8px;">
-            <img th:if="${currentUser != null}" th:src="${currentUser.avatarUrl}"
-                 style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;"
+        <a id="greetings" th:href="@{/myprofile}">
+            <img th:if="${currentUser != null}"
+                 th:src="${currentUser.avatarUrl}"
                  alt="Navbar avatar" />
             <span sec:authentication="principal.attributes['email']"></span>
-        </div>
+        </a>
 
         <form th:action="@{/logout}" method="post">
             <button type="submit" id="logout-button">Log out</button>

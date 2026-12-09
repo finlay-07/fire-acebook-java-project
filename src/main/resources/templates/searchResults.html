@@ -18,15 +18,19 @@
 </div>
 
 <div th:if="${searchResults != null}">
-    <p th:if="${#lists.isEmpty(searchResults)}">No results found</p>
-    <ul class="posts-main">
+    <p class="search-empty"
+       th:if="${#lists.isEmpty(searchResults)}">
+        No results found.
+    </p>    <ul class="posts-main">
         <li class="post-main post-item" th:each="post: ${searchResults}">
 
             <!-- AUTHOR + TIME -->
             <div class="post-author" th:if="${post.user != null}">
                 <img class="post-avatar" th:src="${post.user.avatarUrl}" alt="User Avatar" />
                 <div class="post-author-text">
-                    <span class="post-username" th:text="${post.user.username}"></span>
+                    <a th:href="@{'/' + ${post.user.id} + '/profile'}">
+                <span class="post-username"
+                        th:text="${post.user.username}"></span></a>
                     <time class="post-time"
                           th:datetime="${post.createdAt}"
                           th:title="${#temporals.format(post.createdAt, 'd MMM yyyy, HH:mm')}"
@@ -35,7 +39,7 @@
             </div>
             <br class="space">
 
-            <!-- TITLE, PHOTO, CONTENT -->
+            <!-- TITLE, PHOTO, VIDEO, CONTENT -->
             <div class="post-body">
                 <p class="post-title" th:text="${post.title}" th:id="'post-title-' + ${post.id}"></p>
                 <img class="post-photos"
@@ -43,7 +47,13 @@
                      th:id="'post-photos-' + ${post.id}"
                      th:if="${post.photos != null}"
                      alt="Post photo">
+                <video class="video-display"
+                       controls
+                       th:if="${post.videos != null}">
+                    <source th:src="${post.videos}" type="video/mp4">
+                </video>
                 <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
+
             </div>
 
             <!-- LIKES -->

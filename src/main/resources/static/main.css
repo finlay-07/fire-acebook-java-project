@@ -47,6 +47,7 @@ body > form {
 body > h1 {
     color: var(--heading);
     font-family: Georgia, "Times New Roman", serif;
+    text-align: center;
 }
 
 /* ===global navigation & flash banner=== */
@@ -186,10 +187,40 @@ body.high-contrast :focus-visible {
     background: #157347;
 }
 
-.search-details{
+.search-heading {
     text-align: center;
-    color: #444444;
-    margin: 8px auto;
+    margin-bottom: 8px;
+}
+
+.search-details {
+    text-align: center;
+    color: var(--ink);
+    margin: 8px auto 20px;
+}
+
+.search-details p {
+    margin: 4px 0;
+}
+
+.search-empty {
+    text-align: center;
+    color: var(--muted);
+    margin: 2rem auto;
+}
+
+.empty-state {
+    max-width: 400px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    text-align: center;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.empty-state p {
+    color: var(--muted);
+    margin-bottom: 0;
 }
 
 
@@ -209,6 +240,8 @@ body.high-contrast :focus-visible {
     color: #4a5a50;
     text-align: center;
     margin-bottom: 30px;
+    border-radius: 999px;
+    font-family: inherit;
 }
 
 .notification-read, .notification-list{
@@ -442,6 +475,23 @@ body.high-contrast :focus-visible {
     margin: 0;
 }
 
+#greeting {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#greeting img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+#greeting:hover span {
+    text-decoration: underline;
+}
+
 #logout-button {
     background: transparent;
     color: var(--nav-text);
@@ -476,6 +526,7 @@ body.high-contrast :focus-visible {
     transition: transform .2s ease;
     border: 1px solid rgba(0,0,0,.12);
 }
+
 
 .logo:hover {
     transform: rotate(0deg) translateY(-1px);
@@ -650,6 +701,56 @@ body.high-contrast :focus-visible {
     border-color: var(--heart);
 }
 
+/* --a stack of cards face down under the joker-- */
+.card-stack {
+    position: relative;
+    isolation: isolate; /* keeps the back cards behind the joker but above the page */
+    width: calc(100% - 2rem);
+    max-width: calc(var(--card-width) - 2rem);
+    margin: 1.5rem auto;
+}
+
+/* the joker now gets its size from the stack */
+.card-stack .new-post {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+/* the two face-down cards underneath */
+.card-stack:before,
+.card-stack:after {
+    content: "";
+    position: absolute;
+    inset: 0; /* same size and position as the joker */
+    z-index: -1; /* behind the joker */
+    border: 8px solid var(--card); /* white border, like a real card back */
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,.15) 0 2px, transparent 2px 10px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,.15) 0 2px, transparent 2px 10px),
+        var(--heart);
+    transition: transform .25s ease;
+}
+
+.card-stack:before {
+    transform: rotate(5deg) translate(10px, 6px); /* bottom card, tilted right */
+}
+
+.card-stack:after {
+    transform: rotate(-3deg) translate(-8px, 10px); /* middle card, tilted left */
+}
+
+/* fan the cards out a little when you hover over the stack */
+.card-stack:hover::before {
+    transform: rotate(9deg) translate(18px, 6px);
+}
+
+.card-stack:hover::after {
+    transform: rotate(-6deg) translate(-16px, 12px);
+}
+
 /* buttons */
 .new-post-actions {
     display: flex;
@@ -769,8 +870,6 @@ body.high-contrast :focus-visible {
     max-height: 280px;
     object-fit: cover; /* fills the space without squashing the photo */
     border-radius: 10px;
-
-
 
 
 }
@@ -1020,7 +1119,7 @@ body.high-contrast :focus-visible {
 }
 
 .unlike-button {
-    color: #65676b;
+    color: var(--muted);
 }
 
 /* ===comments & pages=== */
@@ -1085,6 +1184,7 @@ body.high-contrast :focus-visible {
 }
 
 .post-main input[type="text"] {
+    min-width: 0;
     flex: 1;    /* fills the space the button doesn't use */
     padding: .5rem .9rem;
     font: inherit;
@@ -1263,6 +1363,42 @@ button[id^="submit-comment-"]:hover {
     margin: .2rem 0 0 .85rem;
 }
 
+/* --comment likes: time, like or unlike, number of likes under each bubble */
+.comment-meta {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin: .2rem 0 0 .85rem;
+    font-size: .75rem;
+    color: var(--muted);
+}
+
+.comment-meta .comment-time {
+    margin: 0;
+}
+
+.comment-like-form {
+    margin: 0;
+    display: inline;
+}
+
+.comment-like-button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.comment-like-button:hover {
+    text-decoration: none;
+}
+
+.comment-like-button.liked {
+    color: var(--heart);
+}
 /* --dark mode-- */
 @media (prefers-color-scheme: dark) {
     :root {
@@ -1408,19 +1544,7 @@ button[id^="submit-comment-"]:hover {
         background: #157347;
     }
 
-    .search-heading {
-        text-align: center;
-        margin-bottom: 8px;
-    }
 
-    .search-details {
-        text-align: center;
-        margin-bottom: 20px;
-    }
-
-    .search-details p {
-        margin: 4px 0;
-    }
 
 
     /* Posts: Structured rectangular card, centered text, works in both light & dark mode */
@@ -1514,184 +1638,149 @@ button[id^="submit-comment-"]:hover {
 
     }}
 
-
-
-
-    /* Three-dot Post Menu */
-    .post-menu-wrapper {
-        position: relative;
-        margin-left: auto;
-    }
-
-    .post-menu {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-    }
-
-    .post-menu-btn {
-        list-style: none;
-        cursor: pointer;
-        font-size: 1.4rem;
-        font-weight: bold;
-        padding: 4px 10px;
-        border-radius: 6px;
-        user-select: none;
-    }
-
-    .post-menu-btn::-webkit-details-marker {
-        display: none;
-    }
-
-    /*styling for the navigation bar in dark mode*/
+/*styling for the navigation bar in dark mode*/
+@media (prefers-color-scheme: dark) {
 
     .notifications-page h1 {
-        font-size: 30px;
-        text-align: center;
-        margin-bottom: 8px;
-    }
 
-    /*for the count text underneat the heading*/
-    .notification-count {
-        font-size: 14px;
-        color: #b5c5bc;
-        text-align: center;
-        margin-bottom: 30px;
-    }
+    font-size: 30px;
+    text-align: center;
+    margin-bottom: 8px;
+}
 
-    .notification-read, .notification-list{
-        width: 90%;
-        max-width: 750px;
-        margin: 0 auto;
-        padding: 0;
-    }
+/*for the count text underneat the heading*/
+.notification-count {
+    font-size: 14px;
+    color: #b5c5bc;
+    text-align: center;
+    margin-bottom: 30px;
+}
 
-    .notification-read {
-        text-align: right;
-        margin-bottom: 16px;
-    }
+.notification-read, .notification-list{
+    width: 90%;
+    max-width: 750px;
+    margin: 0 auto;
+    padding: 0;
+}
 
-    .mark-all-read {
-        background: #244b39;
-        color: white;
-        border: 1px solid #426650;
-        font-size: 14px;
-        cursor: pointer;
-        padding: 9px 16px;
-    }
+.notification-read {
+    text-align: right;
+    margin-bottom: 16px;
+}
 
-    .mark-all-read:hover:not(:disabled) {
-        background: #34654b;
-    }
+.mark-all-read {
+    background: #244b39;
+    color: white;
+    border: 1px solid #426650;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 9px 16px;
+}
 
-    .mark-all-read:disabled {
-        opacity: 0.4;
-        cursor: default;
-    }
+.mark-all-read:hover:not(:disabled) {
+    background: #34654b;
+}
 
+/*the container where the messages are dispalyed*/
+.notification-box {
+    list-style: none;
+    margin-bottom: 10px;
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+    background: #ffffff04;
+    transition: background 0.2s, border-color 0.2s;
+}
 
+.notification-box.unread {
+    background: #81d49b0d;
+    border-color: #81d49b40;
+}
 
-    /*the container where the messages are dispalyed*/
-    .notification-box {
-        list-style: none;
-        margin-bottom: 10px;
-        border: 1px solid #ffffff20;
-        border-radius: 12px;
-        background: #ffffff04;
-        transition: background 0.2s, border-color 0.2s;
-    }
+.notification-box:hover {
+    background: #244b39;
+    border-color: #81d49b70;
+}
 
-    .notification-box.unread {
-        background: #81d49b0d;
-        border-color: #81d49b40;
-    }
+.notification-form {
+    margin: 0;
+    width: 100%;
+}
 
-    .notification-box:hover {
-        background: #244b39;
-        border-color: #81d49b70;
-    }
+.notification-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 18px 20px;
+    background: transparent;
+    border: none;
+    color: white;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
 
-    .notification-form {
-        margin: 0;
-        width: 100%;
-    }
+.notification-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    font-size: 21px;
+}
 
-    .notification-link {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        width: 100%;
-        padding: 18px 20px;
-        background: transparent;
-        border: none;
-        color: white;
-        font: inherit;
-        text-align: left;
-        cursor: pointer;
-        border-radius: 12px;
-        box-sizing: border-box;
-    }
+.notification-icon.like {
+    background: #48252b;
+}
 
-    .notification-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 46px;
-        height: 46px;
-        flex-shrink: 0;
-        border-radius: 50%;
-        font-size: 21px;
-    }
+.notification-icon.comment {
+    background: #233b59;
+}
 
-    .notification-icon.like {
-        background: #48252b;
-    }
+.notification-icon.save {
+    background: #234535;
+}
 
-    .notification-icon.comment {
-        background: #233b59;
-    }
+.notification-text {
+    font-size: 15px;
+    line-height: 1.5;
+    flex: 1;
+}
 
-    .notification-icon.save {
-        background: #234535;
-    }
+.notification-text small {
+    display: block;
+    color: #a0b5a8;
+    font-size: 12px;
+    margin-top: 4px;
+}
 
-    .notification-text {
-        font-size: 15px;
-        line-height: 1.5;
-        flex: 1;
-    }
+.notification-box.unread .notification-link::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #81d49b;
+    flex-shrink: 0;
+}
 
-    .notification-text small {
-        display: block;
-        color: #a0b5a8;
-        font-size: 12px;
-        margin-top: 4px;
-    }
-
-    .notification-box.unread .notification-link::after {
-        content: "";
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #81d49b;
-        flex-shrink: 0;
-    }
-
-    .notification-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #dc3545;
-        color: white;
-        font-size: 11px;
-        font-weight: bold;
-        min-width: 19px;
-        height: 19px;
-        padding: 0 5px;
-        box-sizing: border-box;
-        border-radius: 20px;
-    }
+.notification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #dc3545;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 20px;
+}
 
 
     .notification-nav-link {
@@ -1699,25 +1788,68 @@ button[id^="submit-comment-"]:hover {
         align-items: center;
         gap: 6px;
     }
+}
 
-    .post-menu-btn:hover {
-        background: rgba(128, 128, 128, 0.2);
-    }
+/* Three-dot Post Menu: pinned to the top-right of the card, level with the author */
+.post-main .post-menu-wrapper {
+    position: absolute; /* out of the flow, so it doesn't take up its own row */
+    top: 3.1rem; /* level with the avatar and name */
+    right: 2.6rem; /* just inside the card's frame line */
+    margin: 0;
+    z-index: 2; /* stays clickable above the post */
+}
 
-    .post-menu-dropdown {
-        position: absolute;
-        right: 0;
-        top: 100%;
-        min-width: 130px;
-        background: #1f2b22;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 8px;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-        z-index: 20;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
+/* leaves room so a long name never runs underneath the ⋮ */
+.post-main .post-author {
+    padding-right: 2.5rem;
+}
+
+.post-menu {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+
+
+.post-menu-btn {
+    list-style: none;
+    cursor: pointer;
+    font-size: 1.4rem;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 6px;
+    user-select: none;
+}
+
+    .notification-nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
+.post-menu-btn::-webkit-details-marker {
+    display: none;
+}
+
+.post-menu-btn:hover {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.post-menu-dropdown {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    min-width: 130px;
+    background: #1f2b22;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    z-index: 20;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
 
 /* Make Edit and Delete share the exact same full-width row layout */
 .post-menu-dropdown a,
@@ -1789,7 +1921,7 @@ button[id^="submit-comment-"]:hover {
     margin: 0 !important;
 }
 
-.post-author a {
+.post-author a:not(.post-menu-dropdown a) {
     color: inherit !important;
     text-decoration: none !important;
 }
@@ -1798,3 +1930,106 @@ button[id^="submit-comment-"]:hover {
     text-decoration: underline !important;
 }
 
+/* Search bar improvements */
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 20px auto;
+}
+
+.search-form input:not([type="hidden"]),
+.search-form select {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: .9rem;
+}
+
+.search-form input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.search-form button {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 999px;
+    padding: 0 18px;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.search-form button:hover {
+    background: #0f5132;
+}
+
+@media (prefers-color-scheme: dark) {
+    .search-form input:not([type="hidden"]),
+    .search-form select {
+        border-color: #73877a;
+    }
+}
+
+/* Share button fix */
+.share-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    padding: 6px 0;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.share-button svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.share-button:hover {
+    color: var(--felt);
+}
+
+@media (prefers-color-scheme: dark) {
+    .share-button {
+        color: #a4cf8b;
+    }
+
+    .share-button:hover {
+        color: #d5edc5;
+    }
+}
+
+.back-to-posts {
+    display: table;
+    margin: 0 auto 2rem;
+    padding: .5rem 1.2rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: var(--nav-text);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.back-to-posts:hover {
+    background: var(--nav-text);
+    color: var(--nav-bg);
+}
