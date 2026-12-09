@@ -41,6 +41,8 @@ public class PostsController {
     @Autowired
     SavesRepository savesRepository;
     @Autowired
+    CommentLikesRepository commentLikesRepository;
+    @Autowired  
     NotificationRepository notificationRepository;
 
     @GetMapping("/posts")
@@ -73,6 +75,20 @@ public class PostsController {
             likeCounts.put(post.getId(), count);
         }
 
+        // find which comments have the current user liked
+        Set<Long> likedCommentIds = new HashSet<>();
+        for (CommentLike commentLike : commentLikesRepository.findByUserId(currentUser.getId())) {
+            likedCommentIds.add(commentLike.getCommentId());
+        }
+
+        // how many likes does each comment on this page have
+        HashMap<Long, Long> commentLikeCounts = new HashMap<>();
+        for (Post post: posts) {
+            for (Comment comment: post.getComments()) {
+                commentLikeCounts.put(comment.getId(), commentLikesRepository.countByCommentId(comment.getId()));
+            }
+        }
+
         // Send all the information to the HTML template
         model.addAttribute("posts", posts);
         model.addAttribute("post", new Post());
@@ -86,6 +102,8 @@ public class PostsController {
         model.addAttribute("users", userRepository.findAll());
         model.addAttribute("userSaves", userSaves);
         model.addAttribute("currentUser", currentUser);
+        model.addAttribute("likedCommentIds", likedCommentIds);
+        model.addAttribute("commentLikeCounts", commentLikeCounts);
 
         return "posts/index";
     }
@@ -192,6 +210,22 @@ public class PostsController {
         postRepository.save(post);
 
         return new RedirectView("/posts");
+    }
+
+    @GetMapping("/posts/{postID}")
+    public ModelAndView sharePost(Model model, @PathVariable("postID") Long postID, @AuthenticationPrincipal OAuth2User principal){
+        String email = principal.getAttribute("email");
+        //find current user logged in
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        Post post = postRepository.findById(postID).orElseThrow();
+
+        ModelAndView mav = new ModelAndView("posts/sharePosts");
+        mav.addObject("post", post);
+        mav.addObject("currentUser", currentUser);
+        mav.addObject("likeCounts", Map.of(post.getId(), likesRepository.countByPostId(post.getId())));
+        mav.addObject("userLikes", likesRepository.findByUserId(currentUser.getId()));
+        mav.addObject("userSaves", savesRepository.findByUserId(currentUser.getId()));
+        return mav;
     }
 
 

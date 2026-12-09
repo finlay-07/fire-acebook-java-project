@@ -40,9 +40,14 @@ public class FriendsController {
             if (user.getId().equals(currentUser.getId())) {
                 continue;
             }
-
-            // skip anyone that are already friends with user
+            // skip anyone the user is already friends with or has sent a request to
             if (friendshipRepository.existsByUserAndFriend(currentUser, user)) {
+                continue;
+
+            }
+
+            // skip anyone who has sent the current user a request
+            if (friendshipRepository.existsByUserAndFriend(user, currentUser)) {
                 continue;
             }
 
@@ -60,9 +65,9 @@ public class FriendsController {
         User currentUser = userRepository.findUserByUsername(email).orElseThrow();
         User friend = userRepository.findById(friendId).orElseThrow();
 
-        // friendship is saved both ways so that user's show up as friends for each other
-        friendshipRepository.save(new Friendship(currentUser, friend));
-        friendshipRepository.save(new Friendship(friend, currentUser));
+        // send a friend request
+        friendshipRepository.save(new Friendship(currentUser, friend, "pending"));
+
         return new RedirectView("/friends");
     }
 
@@ -78,7 +83,37 @@ public class FriendsController {
 
         return new RedirectView("/myprofile");
     }
+    @PostMapping("/friends/{friendId}/accept")
+    public RedirectView acceptFriend(@PathVariable Long friendId, @AuthenticationPrincipal OAuth2User principal) {
+        String email = principal.getAttribute("email");
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        User friend = userRepository.findById(friendId).orElseThrow();
 
+        // mark their request as accepted
+        for (Friendship request : friendshipRepository.findByUserAndFriend(friend, currentUser)) {
+            request.setStatus("accepted");
+            friendshipRepository.save(request);
+        }
+
+        // save it the other way too so it works both ways
+        friendshipRepository.save(new Friendship(currentUser, friend, "accepted"));
+
+        return new RedirectView("/myprofile");
+    }
+
+    @PostMapping("/friends/{friendId}/decline")
+    public RedirectView declineFriend(@PathVariable Long friendId, @AuthenticationPrincipal OAuth2User principal) {
+        String email = principal.getAttribute("email");
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        User friend = userRepository.findById(friendId).orElseThrow();
+
+        // delete their request
+        friendshipRepository.deleteAll(friendshipRepository.findByUserAndFriend(friend, currentUser));
+
+        return new RedirectView("/myprofile");
+    }
 }
+
+
 
 

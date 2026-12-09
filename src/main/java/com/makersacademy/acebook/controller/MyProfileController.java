@@ -65,10 +65,16 @@ public class MyProfileController {
         Iterable<Post> userLikedPosts = postRepository.findAllById(likedPostIds);
         List<Post> userSavedPosts = savesRepository.findSavedPostsByUserId(user.getId());
 
-        // an empty list is created for the user's friends
+        // the user's accepted friends
         List<User> friends = new ArrayList<>();
-        for (Friendship friendship : friendshipRepository.findByUser(user)) {
+        for (Friendship friendship : friendshipRepository.findByUserAndStatus(user, "accepted")) {
             friends.add(friendship.getFriend());
+        }
+
+        // people who have sent the user a friend request
+        List<User> friendRequests = new ArrayList<>();
+        for (Friendship request : friendshipRepository.findByFriendAndStatus(user, "pending")) {
+            friendRequests.add(request.getUser());
         }
 
         model.addAttribute("user", user);
@@ -80,6 +86,7 @@ public class MyProfileController {
         model.addAttribute("userSavedPosts", userSavedPosts);
         model.addAttribute("friends", friends);
         model.addAttribute("userDrafts", userDrafts);
+        model.addAttribute("friendRequests", friendRequests);
 
         return "myprofile";
     }

@@ -304,7 +304,7 @@ public class PostTest {
         browserHelper.visit("/posts_page");
 
         page.locator("#new-title-content").fill("This is test title one");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+            page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-post-content").fill("This is my test content one");
         page.locator("#submit-new-post").click();
 
@@ -320,7 +320,7 @@ public class PostTest {
         browserHelper.visit("/posts_page");
 
         page.locator("#new-title-content").fill("This is test title two");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+            page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-post-content").fill("This is my test content two");
         page.locator("#submit-new-post").click();
 
@@ -555,6 +555,16 @@ public class PostTest {
         // Check updated text is on /posts
         assertThat(page.locator("body")).containsText("Edited Title");
         assertThat(page.locator("body")).containsText("Edited Content");
+    }
+
+    // Testing the ability to share a post
+    @Test
+    public void testAbleToSharePost() {
+        browserHelper.visit("/posts");
+        Locator shareButton = page.locator(".share-button").first();
+        assertThat(shareButton).isVisible();
+        assertThat(shareButton).isEnabled();
+        shareButton.click();
     }
 
 
