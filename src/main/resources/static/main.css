@@ -1609,8 +1609,10 @@ button[id^="submit-comment-"]:hover {
     }}
 
 /*styling for the navigation bar in dark mode*/
+@media (prefers-color-scheme: dark) {
 
-.notifications-page h1 {
+    .notifications-page h1 {
+
     font-size: 30px;
     text-align: center;
     margin-bottom: 8px;
@@ -1648,17 +1650,6 @@ button[id^="submit-comment-"]:hover {
 .mark-all-read:hover:not(:disabled) {
     background: #34654b;
 }
-
-    /*styling for the navigation bar in dark mode*/
-@media (prefers-color-scheme: dark) {
-    .notifications-page h1 {
-        font-size: 30px;
-        text-align: center;
-        margin-bottom: 8px;
-    }
-
-
-
 
 /*the container where the messages are dispalyed*/
 .notification-box {
@@ -1762,10 +1753,11 @@ button[id^="submit-comment-"]:hover {
 }
 
 
-.notification-nav-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    .notification-nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
 }
 
 /* Three-dot Post Menu: pinned to the top-right of the card, level with the author */
