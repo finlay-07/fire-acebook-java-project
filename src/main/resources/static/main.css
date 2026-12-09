@@ -187,10 +187,25 @@ body.high-contrast :focus-visible {
     background: #157347;
 }
 
-.search-details{
+.search-heading {
     text-align: center;
-    color: #444444;
-    margin: 8px auto;
+    margin-bottom: 8px;
+}
+
+.search-details {
+    text-align: center;
+    color: var(--ink);
+    margin: 8px auto 20px;
+}
+
+.search-details p {
+    margin: 4px 0;
+}
+
+.search-empty {
+    text-align: center;
+    color: var(--muted);
+    margin: 2rem auto;
 }
 
 
@@ -210,6 +225,8 @@ body.high-contrast :focus-visible {
     color: #4a5a50;
     text-align: center;
     margin-bottom: 30px;
+    border-radius: 999px;
+    font-family: inherit;
 }
 
 .notification-read, .notification-list{
@@ -476,21 +493,6 @@ body.high-contrast :focus-visible {
     transform: rotate(-3deg); /* slightly tilted, like a freshly dealt card */
     transition: transform .2s ease;
     border: 1px solid rgba(0,0,0,.12);
-}
-
-.share-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: none;
-    border: none;
-    padding: 6px 0;
-    color: black;
-    font-family: inherit;
-    font-size: 16px;
-    cursor: pointer;
-    transition: color 0.2s ease;
 }
 
 
@@ -1087,7 +1089,7 @@ body.high-contrast :focus-visible {
 }
 
 .unlike-button {
-    color: #65676b;
+    color: var(--muted);
 }
 
 /* ===comments & pages=== */
@@ -1152,6 +1154,7 @@ body.high-contrast :focus-visible {
 }
 
 .post-main input[type="text"] {
+    min-width: 0;
     flex: 1;    /* fills the space the button doesn't use */
     padding: .5rem .9rem;
     font: inherit;
@@ -1511,19 +1514,7 @@ button[id^="submit-comment-"]:hover {
         background: #157347;
     }
 
-    .search-heading {
-        text-align: center;
-        margin-bottom: 8px;
-    }
 
-    .search-details {
-        text-align: center;
-        margin-bottom: 20px;
-    }
-
-    .search-details p {
-        margin: 4px 0;
-    }
 
 
     /* Posts: Structured rectangular card, centered text, works in both light & dark mode */
@@ -1658,10 +1649,14 @@ button[id^="submit-comment-"]:hover {
     background: #34654b;
 }
 
-.mark-all-read:disabled {
-    opacity: 0.4;
-    cursor: default;
-}
+    /*styling for the navigation bar in dark mode*/
+@media (prefers-color-scheme: dark) {
+    .notifications-page h1 {
+        font-size: 30px;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+
 
 
 
@@ -1806,6 +1801,11 @@ button[id^="submit-comment-"]:hover {
     user-select: none;
 }
 
+    .notification-nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
 .post-menu-btn::-webkit-details-marker {
     display: none;
 }
@@ -1899,7 +1899,7 @@ button[id^="submit-comment-"]:hover {
     margin: 0 !important;
 }
 
-.post-author a {
+.post-author a:not(.post-menu-dropdown a) {
     color: inherit !important;
     text-decoration: none !important;
 }
@@ -1908,24 +1908,73 @@ button[id^="submit-comment-"]:hover {
     text-decoration: underline !important;
 }
 
+/* Search bar improvements */
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 20px auto;
+}
+
+.search-form input:not([type="hidden"]),
+.search-form select {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: .9rem;
+}
+
+.search-form input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.search-form button {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 999px;
+    padding: 0 18px;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.search-form button:hover {
+    background: #0f5132;
+}
+
+@media (prefers-color-scheme: dark) {
+    .search-form input:not([type="hidden"]),
+    .search-form select {
+        border-color: #73877a;
+    }
+}
+
+/* Share button fix */
 .share-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: none;
+    background: transparent;
     border: none;
     padding: 6px 0;
-    color: #a4cf8b;
-    font-family: inherit;
-    font-size: 16px;
+    color: var(--ink);
+    font: inherit;
     cursor: pointer;
     transition: color 0.2s ease;
 }
 
 .share-button svg {
+    display: block;
     width: 22px;
     height: 22px;
+    flex-shrink: 0;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -1934,16 +1983,31 @@ button[id^="submit-comment-"]:hover {
 }
 
 .share-button:hover {
-    color: #d5edc5;
+    color: var(--felt);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
     .share-button {
-        color: #000000;
+        color: #a4cf8b;
     }
 
     .share-button:hover {
-        color: #555555;
+        color: #d5edc5;
     }
 }
 
+.back-to-posts {
+    display: table;
+    margin: 0 auto 2rem;
+    padding: .5rem 1.2rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: var(--nav-text);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.back-to-posts:hover {
+    background: var(--nav-text);
+    color: var(--nav-bg);
+}
