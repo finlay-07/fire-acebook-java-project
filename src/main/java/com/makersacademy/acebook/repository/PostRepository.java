@@ -14,7 +14,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface PostRepository extends CrudRepository<Post, Long>, PagingAndSortingRepository<Post, Long> {
-public List<Post> findAllByOrderByIdDesc();
+    List<Post> findAllByOrderByIdDesc();
 List<Post> findByUserIdAndDraftFalse(Long userId);
 Page<Post> findByUserAndDraftTrue(User user, Pageable pageable);
 Page<Post> findAllByDraftFalse(Pageable pageable);
