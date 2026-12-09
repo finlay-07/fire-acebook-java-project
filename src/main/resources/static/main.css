@@ -208,6 +208,21 @@ body.high-contrast :focus-visible {
     margin: 2rem auto;
 }
 
+.empty-state {
+    max-width: 400px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    text-align: center;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.empty-state p {
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
 
 /*styling for the navigation bar in light mode*/
 
@@ -458,6 +473,23 @@ body.high-contrast :focus-visible {
 
 .nav-user form {
     margin: 0;
+}
+
+#greeting {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#greeting img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+#greeting:hover span {
+    text-decoration: underline;
 }
 
 #logout-button {
@@ -838,8 +870,6 @@ body.high-contrast :focus-visible {
     max-height: 280px;
     object-fit: cover; /* fills the space without squashing the photo */
     border-radius: 10px;
-
-
 
 
 }

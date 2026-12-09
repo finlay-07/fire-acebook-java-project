@@ -7,6 +7,10 @@
 <body class="notifications-page">
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <h1>Notifications</h1>
+<div class="empty-state" th:if="${unreadCount == 0}">
+    <strong>You're all caught up!</strong>
+    <p>You have no unread notifications.</p>
+</div>
 <p class="notification-count">
     <span th:text="${#lists.size(notifications)}"></span>
     notifications ·
