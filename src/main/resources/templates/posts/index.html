@@ -6,45 +6,92 @@
     <title>Acebook</title>
     <link rel="stylesheet" th:href="@{/main.css}">
 </head>
-    <body>
-    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
-    <h1>Posts</h1>
-    <form class="search-form" th:action="@{/search}" method="get">
-        <input type="search" name="keyword" placeholder="Search posts...">
-        <select name ="username">
-            <option value ="">All users</option>
-            <option th:each="user:${users}" th:value="${user.username}" th:text="${user.username}"></option>
-        </select>
-        <button type="submit">Search</button>
-    </form>
-    <div id="flash-message" th:if="${justLoggedIn}" sec:authorize="isAuthenticated()" >
-        Hello, you are logged in as <span sec:authentication="principal.attributes['email']"></span>
-    </div>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<h1>Posts</h1>
+<form class="search-form" th:action="@{/search}" method="get">
+    <input type="search" name="keyword" placeholder="Search posts...">
+    <select name ="username">
+        <option value ="">All users</option>
+        <option th:each="user:${users}" th:value="${user.username}" th:text="${user.username}"></option>
+    </select>
+    <button type="submit">Search</button>
+</form>
+<div id="flash-message" th:if="${justLoggedIn}" sec:authorize="isAuthenticated()" >
+    Hello, you are logged in as <span sec:authentication="principal.attributes['email']"></span>
+</div>
 
 
-    <!-- POSTS & LIKES-->
-    <ul class="posts-main">
-        <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
-            <div class="post-author" th:if="${post.user != null}">
+<!-- POSTS & LIKES-->
+<ul class="posts-main">
+    <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
+        <div class="post-author" th:if="${post.user != null}">
+            <a th:href="@{'/' + ${post.user.id} + '/profile'}">
                 <img class="post-avatar" th:src="${post.user.avatarUrl}" alt="User Avatar" />
-                <div class="post-author-text">
+            </a>
+            <div class="post-author-text">
+                <a th:href="@{'/' + ${post.user.id} + '/profile'}">
                     <span class="post-username" th:text="${post.user.username}"></span>
-                    <time class="post-time"
-                          th:datetime="${post.createdAt}"
-                          th:title="${#temporals.format(post.createdAt, 'd MMM yyyy, HH:mm')}"
-                          th:text="${@timeAgo.format(post.createdAt)}"></time>
-                </div>
+                </a>
+                <time class="post-time"
+                      th:datetime="${post.createdAt}"
+                      th:title="${#temporals.format(post.createdAt, 'd MMM yyyy, HH:mm')}"
+                      th:text="${@timeAgo.format(post.createdAt)}"></time>
             </div>
-            <br class="space">
+        </div>
 
-            <div class="post-body">
-                <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
-                <img class="post-photos" th:src="${post.photos}" th:id="'post-photos-' + ${post.id}" th:if="${post.photos != null}" alt="Post photos"/>
-                <video width="400" controls th:if="${post.videos !=null}" class="video-display">
-                    <source th:src="${post.videos}" type="video/mp4" >
-                </video>
-                <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
-            </div>
+
+        <br class="space">
+
+        <div class="post-body">
+            <p class="post-title" th:text="${post.title}" th:id="'post-title' + ${post.id}"></p>
+            <img class="post-photos" th:src="${post.photos}" th:id="'post-photos-' + ${post.id}" th:if="${post.photos != null}" alt="Post photos"/>
+            <video width="400" controls th:if="${post.videos !=null}" class="video-display">
+                <source th:src="${post.videos}" type="video/mp4" >
+            </video>
+            <p th:text="${post.content}" th:id="'post-content-' + ${post.id}"></p>
+        </div>
+
+        <!-- LIKES, SAVE, SHARE: one row of actions -->
+        <div class="post-actions">
+
+            <!-- LIKE / UNLIKE -->
+            <form class="like-form" th:action="@{/posts/posts}" method="post">
+                <input type="hidden" name="postId" th:value="${post.id}" />
+                <button type="submit" class="like-button" aria-label="Unlike"
+                        th:if="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 21C10 19 2 13.5 2 7.5C2 2 9 0.5 12 6C15 0.5 22 2 22 7.5C22 13.5 14 19 12 21Z"/>
+                    </svg>
+                </button>
+                <button type="submit" class="unlike-button" aria-label="Like"
+                        th:unless="${!userLikes.?[postId == #vars.post.id].isEmpty()}">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 21C10 19 2 13.5 2 7.5C2 2 9 0.5 12 6C15 0.5 22 2 22 7.5C22 13.5 14 19 12 21Z"/>
+                    </svg>
+                </button>
+            </form>
+            <p class="likes-count">
+                <span th:text="${likeCounts.get(post.id)}"></span>
+                likes</p>
+
+
+            <!-- SAVE / UNSAVE -->
+            <form class="save-form" th:action="@{/posts/saves}" method="post">
+                <input type="hidden" name="postId" th:value="${post.id}" />
+                <button type="submit" class="unsave-button" aria-label="Unsave"
+                        th:if="${!userSaves.?[postId == #vars.post.id].isEmpty()}">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M6 3H18V21L12 16L6 21Z"/>
+                    </svg>
+                </button>
+                <button type="submit" class="save-button" aria-label="Save"
+                        th:unless="${!userSaves.?[postId == #vars.post.id].isEmpty()}">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M6 3H18V21L12 16L6 21Z"/>
+                    </svg>
+                </button>
+            </form>
 
             <!-- LIKES, SAVE, DELETE: one row of actions -->
             <div class="post-actions">
@@ -96,6 +143,20 @@
                         </svg>
                     </button>
                 </form>
+
+                <!-- SHARE -->
+                <button type="button" class="share-button" aria-label="Share post"
+                        th:data-path="@{/posts/{id}(id=${post.id})}"
+                        onclick="navigator.share({url: location.origin + this.dataset.path})">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="18" cy="5" r="3"/>
+                        <circle cx="6" cy="12" r="3"/>
+                        <circle cx="18" cy="19" r="3"/>
+                        <path d="M8.6 10.5L15.4 6.5M8.6 13.5L15.4 17.5"/>
+                    </svg>
+                    <span>Share</span>
+                </button>
+
             </div>
             <!-- COMMENTS -->
             <ul th:id="'comments-post-' + ${post.id}">
@@ -129,61 +190,67 @@
                                   th:text="'❤️ ' + ${commentLikeCounts.get(comment.id)}"></span>
                         </div>
                     </div>
-                </li>
-            </ul>
+                    <time class="comment-time"
+                          th:datetime="${comment.createdAt}"
+                          th:title="${#temporals.format(comment.createdAt, 'd MMM yyyy, HH:mm')}"
+                          th:text="${@timeAgo.format(comment.createdAt)}"></time>
+                </div>
+            </li>
+        </ul>
 
-            <!-- ADD COMMENT -->
-            <form th:action="@{/posts/{postId}/comments(postId=${post.id})}" method="post" th:id="'comment-form-' + ${post.id}">
-                <input type="text" name="content" th:id="'comment-input-' + ${post.id}" placeholder="Add a comment..." required />
-                <button type="submit" th:id="'submit-comment-' + ${post.id}">Comment</button>
-            </form>
-        </li>
-    </ul>
+        <!-- ADD COMMENT -->
+        <form th:action="@{/posts/{postId}/comments(postId=${post.id})}" method="post" th:id="'comment-form-' + ${post.id}">
+            <input type="text" name="content" th:id="'comment-input-' + ${post.id}" placeholder="Add a comment..." required />
+            <button type="submit" th:id="'submit-comment-' + ${post.id}">Comment</button>
+        </form>
+    </li>
+</ul>
 
-    <!-- PAGES -->
-    <div class="pages">
-        <a th:if="${hasPrevious}" class="page-button" th:href="@{/posts(page=${currentPage - 1})}">
-            Previous
-        </a>
-        <a th:if="${hasNext}" class="page-button" th:href="@{/posts(page=${currentPage + 1})}">
-            Next
-        </a>
-    </div>
-
-
+<!-- PAGES -->
+<div class="pages">
+    <a th:if="${hasPrevious}" class="page-button" th:href="@{/posts(page=${currentPage - 1})}">
+        Previous
+    </a>
+    <a th:if="${hasNext}" class="page-button" th:href="@{/posts(page=${currentPage + 1})}">
+        Next
+    </a>
+</div>
 
 
-    <script>
-        window.addEventListener("load", () => {
-            if (window.location.hash) {
-                const target = document.querySelector(window.location.hash);
-                if (target) {
-                    target.scrollIntoView({ behavior: "smooth", block: "center" });
-                    target.style.outline = "3px solid #f5c542";
-                    setTimeout(() => target.style.outline = "", 2500);
-                }
+
+
+<script>
+    window.addEventListener("load", () => {
+        if (window.location.hash) {
+            const target = document.querySelector(window.location.hash);
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+                target.style.outline = "3px solid #f5c542";
+                setTimeout(() => target.style.outline = "", 2500);
             }
+        }
+    });
+</script>
+
+<script>
+    // Save scroll position before any like/comment form submits
+    document.querySelectorAll("form").forEach(form => {
+        form.addEventListener("submit", () => {
+            sessionStorage.setItem("postsScrollY", window.scrollY);
         });
-    </script>
+    });
 
-    <script>
-        // Save scroll position before any like/comment form submits
-        document.querySelectorAll("form").forEach(form => {
-            form.addEventListener("submit", () => {
-                sessionStorage.setItem("postsScrollY", window.scrollY);
-            });
-        });
-
-        // Restore scroll position after reload (unless jumping to a specific #post-id)
-        window.addEventListener("load", () => {
-            const savedScrollY = sessionStorage.getItem("postsScrollY");
-            if (savedScrollY && !window.location.hash) {
-                window.scrollTo(0, parseInt(savedScrollY, 10));
-                sessionStorage.removeItem("postsScrollY");
-            }
-        });
-    </script>
+    // Restore scroll position after reload (unless jumping to a specific #post-id)
+    window.addEventListener("load", () => {
+        const savedScrollY = sessionStorage.getItem("postsScrollY");
+        if (savedScrollY && !window.location.hash) {
+            window.scrollTo(0, parseInt(savedScrollY, 10));
+            sessionStorage.removeItem("postsScrollY");
+        }
+    });
+</script>
 
 
-    </body>
+</body>
 </html>
+

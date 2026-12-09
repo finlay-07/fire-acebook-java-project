@@ -23,8 +23,8 @@ import org.springframework.web.servlet.view.RedirectView;
 import java.nio.file.Paths;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.Matchers.hasValue;
+import static org.junit.jupiter.api.Assertions.*;
 
 // RANDOM_PORT starts the app on a free port for these tests, so you don't need to run it yourself
 @ActiveProfiles("test")
@@ -69,6 +69,7 @@ public class PostTest {
         //Creating a post linked to this test user
         testPost = new Post();
         testPost.setUser(testUser);
+        testPost.setTitle("Title");
         testPost.setContent("This is a test post");
         postRepository.save(testPost);
     }
@@ -217,7 +218,7 @@ public class PostTest {
         browserHelper.visit("/posts_page"); //visit the post page
 
         page.locator("#new-title-content").fill("This is a test title");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
         page.locator("#new-post-content").fill("This is my test content");
         page.locator("#submit-new-post").click();
 
@@ -239,7 +240,7 @@ public class PostTest {
 
         browserHelper.visit("/posts_page");
         page.locator("#new-title-content").fill("This is a test title");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
         page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
         page.locator("#new-post-content").fill("This is my test content");
         page.locator("#submit-new-post").click();
@@ -264,7 +265,7 @@ public class PostTest {
 
         browserHelper.visit("/posts_page");
         page.locator("#new-title-content").fill("This is a test title");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
         page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
         page.locator("#new-post-content").fill("This is my test content");
         page.locator("#submit-new-post").click();
@@ -279,7 +280,7 @@ public class PostTest {
 
         browserHelper.visit("/posts_page");
         page.locator("#new-title-content").fill("This is a test title 2");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
         page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
         page.locator("#new-post-content").fill("This is my test content 2");
         page.locator("#submit-new-post").click();
@@ -303,7 +304,7 @@ public class PostTest {
         browserHelper.visit("/posts_page");
 
         page.locator("#new-title-content").fill("This is test title one");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
         page.locator("#new-post-content").fill("This is my test content one");
         page.locator("#submit-new-post").click();
 
@@ -319,7 +320,7 @@ public class PostTest {
         browserHelper.visit("/posts_page");
 
         page.locator("#new-title-content").fill("This is test title two");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
         page.locator("#new-post-content").fill("This is my test content two");
         page.locator("#submit-new-post").click();
 
@@ -359,7 +360,7 @@ public class PostTest {
     }
 
     @Test
-    public void signedInUserCanSeeLogoutButton() {
+    public void testSignedInUserCanSeeLogoutButton() {
         browserHelper.visit("/posts");
         // Verify post page has a log-out button //
         assertThat(page.locator("#logout-button")).hasText("Log out");
@@ -443,9 +444,8 @@ public class PostTest {
         page.locator("#submit-new-post").click();
 
         browserHelper.visit("/posts");
-        Locator secondPost = page.locator("li.post-item", new Page.LocatorOptions().setHasText("Second test post"));
-        secondPost.locator("form button").first().click();
-
+        Locator secondPost = page.locator("li.post-main.post-item", new Page.LocatorOptions().setHasText("Second test post"));
+        secondPost.locator("form:not(.delete-form) button").first().click();
         assertThat(secondPost).isInViewport();
     }
 
@@ -530,4 +530,187 @@ public class PostTest {
         });
     }
 
+    @Test
+    public void testThreeDotMenuShowsForOwner() {
+        browserHelper.visit("/posts");
+
+        // Your own post from @BeforeEach should show the 3-dot menu
+        assertThat(page.locator("details.post-menu")).isVisible();
+    }
+
+    @Test
+    public void testEditPostUpdatesText() {
+        browserHelper.visit("/posts");
+
+        // Open 3-dot menu and click Edit
+        page.locator("summary.post-menu-btn").first().click();
+        page.locator("a:has-text('Edit')").first().click();
+
+        // Change title and content, then submit inside the edit form
+        page.locator("form.new-post [name='title']").fill("Edited Title");
+        page.locator("form.new-post [name='content']").fill("Edited Content");
+        page.locator("form.new-post [type='submit']").click();
+
+
+        // Check updated text is on /posts
+        assertThat(page.locator("body")).containsText("Edited Title");
+        assertThat(page.locator("body")).containsText("Edited Content");
+    }
+
+    // Testing the ability to share a post
+    @Test
+    public void testAbleToSharePost() {
+        browserHelper.visit("/posts");
+        Locator shareButton = page.locator(".share-button").first();
+        assertThat(shareButton).isVisible();
+        assertThat(shareButton).isEnabled();
+        shareButton.click();
+    }
+
+
+    @Test
+    public void testDeletePostRemovesIt() {
+        browserHelper.visit("/posts");
+
+        // Click OK on the "Are you sure?" pop-up
+        page.onDialog(dialog -> dialog.accept());
+
+        // Open 3-dot menu and click Delete
+        page.locator("summary.post-menu-btn").click();
+        page.locator("button.delete-button").click();
+
+        // Check the old post title is gone from /posts
+        assertThat(page.locator("body")).not().containsText(testPost.getTitle());
+    }
+
+
+    @Test
+
+    public void testDraftIsSavedInDataBaseAsTrue() {
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("test title");
+        page.locator("#new-post-content").fill("test content");
+        page.locator("#save-post-draft").click();
+
+            Post savedPost = postRepository.findByTitle("test title").orElseThrow();
+
+            assertTrue(savedPost.isDraft());
+
+
+    }
+
+
+    @Test
+
+    public void testIfPostIsSavedAsFalseWhenNotADraft() {
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#submit-new-post").click();
+
+
+        Post savedPost = postRepository.findByTitle("hello").orElseThrow();
+
+        assertFalse(savedPost.isDraft());
+
+
+    }
+
+
+    @Test
+    public void testIfDraftPostIsInMyProfile() {
+
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#submit-new-post").click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list")).isVisible();
+
+
+    }
+
+
+    @Test
+    public void testIfWhenUsersClickDraftPostItShowsTheirSavedText() {
+
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#save-post-draft").click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list")).isVisible();
+
+        page.locator("#my-drafts-list").getByText("hello").click();
+
+        assertThat(page.locator("#new-title-content")).hasValue("hello");
+        assertThat(page.locator("#new-post-content")).hasValue("bye"); //we use hasValue instead of containsText as we are checking values inside the form inputs rather than the text on the webpage
+
+
+    }
+
+    @Test
+    public void testIfUsersCanPostTheirDraftsAndAppearsOnMainPage() {
+
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#save-post-draft").click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list")).isVisible();
+
+        page.locator("#my-drafts-list").getByText("hello").click();
+
+        assertThat(page.locator("#new-title-content")).hasValue("hello");
+        assertThat(page.locator("#new-post-content")).hasValue("bye");//we use hasValue instead of containsText as we are checking values inside the form inputs rather than the text on the webpage
+        page.locator("#submit-new-post").click();
+
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("body")).containsText("hello");
+
+
+    }
+
+
+
+    @Test
+    public void testIfUsersCanSaveDraftPostAsADraftsAgainAndNoDuplicateIsCreated() {
+
+        browserHelper.visit("/posts_page");
+
+        page.locator("#new-title-content").fill("hello");
+        page.locator("#new-post-content").fill("bye");
+        page.locator("#save-post-draft").click();
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list")).isVisible();
+
+        page.locator("#my-drafts-list").getByText("hello").click();
+
+        assertThat(page.locator("#new-title-content")).hasValue("hello");
+        assertThat(page.locator("#new-post-content")).hasValue("bye");//we use hasValue instead of containsText as we are checking values inside the form inputs rather than the text on the webpage
+        page.locator("#save-post-draft").click();
+
+
+        browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        assertThat(page.locator("#my-drafts-list li")).hasCount(1);
+
+
+
+    }
 }

@@ -45,4 +45,30 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
             page.locator("#navbar a", new Page.LocatorOptions().setHasText("My Profile")).click();
             assertThat(page).hasURL(browserHelper.url("/myprofile"));
         }
+
+        @Test
+        public void HighContrastModeCanBeToggledAndPersistsAfterReload() {
+            browserHelper.visit("/posts");
+
+            assertThat(page.locator("#contrast-toggle img")).hasAttribute("src", "/images/high-con-1.png");
+            assertThat(page.locator("#contrast-toggle-label")).hasText("High contrast: off");
+            assertThat(page.locator("#contrast-toggle")).hasCSS("font-size", "12.8px");
+
+            page.locator("#contrast-toggle").click();
+            assertThat(page.locator("#contrast-toggle-label")).hasText("High contrast: on");
+            assertThat(page.locator("#contrast-toggle img")).hasAttribute("src", "/images/high-con-2.png");
+            assertThat(page.locator("#contrast-toggle")).hasAttribute("aria-pressed", "true");
+            assertThat(page.locator("body")).hasClass("high-contrast");
+            assertThat(page.locator("body")).hasCSS("background-color", "rgb(0, 0, 0)");
+            assertThat(page.locator("#navbar a").first()).hasCSS("color", "rgb(255, 255, 0)");
+
+            page.reload();
+            assertThat(page.locator("#contrast-toggle")).hasAttribute("aria-pressed", "true");
+            assertThat(page.locator("#contrast-toggle img")).hasAttribute("src", "/images/high-con-2.png");
+            assertThat(page.locator("body")).hasClass("high-contrast");
+
+            page.locator("#contrast-toggle").click();
+            assertThat(page.locator("#contrast-toggle")).hasAttribute("aria-pressed", "false");
+            assertThat(page.locator("#contrast-toggle img")).hasAttribute("src", "/images/high-con-1.png");
+        }
     }

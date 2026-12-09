@@ -33,10 +33,11 @@
 
         <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
 
-        <div class="new-post-actions">
-            <input type="reset" value="Reset" />
-            <input id="submit-new-post" type="submit" value="Submit" />
-        </div>
+<div class="new-post-actions">
+    <input type="reset" id="reset-post" value="Reset" />
+    <input id="save-post-draft" type="submit" value="Save as Draft" name="action"/>
+    <input id="submit-new-post" type="submit" value="Submit" name="action" />
+</div>
     </form>
 </div>
 

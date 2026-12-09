@@ -39,10 +39,9 @@ public class MyProfileController {
 
     @Autowired
     SavesRepository savesRepository;
-  
+
     @Autowired
     FriendshipRepository friendshipRepository;
-
 
 
     @GetMapping("/myprofile")
@@ -50,11 +49,13 @@ public class MyProfileController {
         String username = (String) principal.getAttributes().get("email");
         User user = userRepository.findUserByUsername(username).orElseThrow();
 
-        List<Post> userPosts = postRepository.findByUserId(user.getId());
+        List<Post> userPosts = postRepository.findByUserIdAndDraftFalse(user.getId());
         long totalLikes = 0;
         for (Post post : userPosts) {
             totalLikes += likesRepository.countByPostId(post.getId());
         }
+
+        List<Post> userDrafts = postRepository.findByUserIdAndDraftTrue(user.getId());
         List<Comment> userComments = commentRepository.findByUserId(user.getId());
         List<Comment> userReceivedComments = commentRepository.findByPostUserId(user.getId());
         List<Long> likedPostIds = likesRepository.findByUserId(user.getId())
@@ -64,10 +65,16 @@ public class MyProfileController {
         Iterable<Post> userLikedPosts = postRepository.findAllById(likedPostIds);
         List<Post> userSavedPosts = savesRepository.findSavedPostsByUserId(user.getId());
 
-        // an empty list is created for the user's friends
+        // the user's accepted friends
         List<User> friends = new ArrayList<>();
-        for (Friendship friendship : friendshipRepository.findByUser(user)) {
+        for (Friendship friendship : friendshipRepository.findByUserAndStatus(user, "accepted")) {
             friends.add(friendship.getFriend());
+        }
+
+        // people who have sent the user a friend request
+        List<User> friendRequests = new ArrayList<>();
+        for (Friendship request : friendshipRepository.findByFriendAndStatus(user, "pending")) {
+            friendRequests.add(request.getUser());
         }
 
         model.addAttribute("user", user);
@@ -78,6 +85,8 @@ public class MyProfileController {
         model.addAttribute("userPosts", userPosts);
         model.addAttribute("userSavedPosts", userSavedPosts);
         model.addAttribute("friends", friends);
+        model.addAttribute("userDrafts", userDrafts);
+        model.addAttribute("friendRequests", friendRequests);
 
         return "myprofile";
     }
@@ -87,6 +96,7 @@ public class MyProfileController {
                                       @AuthenticationPrincipal DefaultOidcUser principal) throws IOException {
         String username = (String) principal.getAttributes().get("email");
         User user = userRepository.findUserByUsername(username).orElseThrow();
+
 
         if (file != null && !file.isEmpty()) {
             Files.createDirectories(Paths.get("uploads"));
@@ -105,7 +115,6 @@ public class MyProfileController {
     public RedirectView jumpToPost(@PathVariable Long postId) {
         int pageSize = 10;
         List<Post> allPosts = postRepository.findAllByOrderByIdDesc(); // match PostsController's sort order
-
         int index = 0;
         for (int i = 0; i < allPosts.size(); i++) {
             if (allPosts.get(i).getId().equals(postId)) {
@@ -113,7 +122,6 @@ public class MyProfileController {
                 break;
             }
         }
-
         int targetPage = index / pageSize;
         return new RedirectView("/posts?page=" + targetPage + "#post-" + postId);
     }
@@ -128,6 +136,7 @@ public class MyProfileController {
 
         return new RedirectView("/myprofile");
     }
+
 
 }
 

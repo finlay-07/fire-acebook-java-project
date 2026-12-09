@@ -60,6 +60,36 @@
 
     <!--====================================================================================================================-->
 
+    <!----><!-- Bottom Card: Friend Requests Dropdown -->
+    <div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+
+        <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
+            <summary id="friend-requests-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
+                Friend Requests (<span th:text="${friendRequests.size()}">0</span>) ▾
+            </summary>
+
+            <div id="friend-requests-list" style="margin-top: 14px; text-align: left;">
+                <p th:if="${friendRequests.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                    You don't have any friend requests.
+                </p>
+                <ul th:unless="${friendRequests.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <li th:each="request : ${friendRequests}" class="profile-post-item">
+                        <span th:text="${request.username}"></span>
+                        <form th:action="@{/friends/{id}/accept(id=${request.id})}" method="post" style="display: inline;">
+                            <button type="submit" th:id="'accept-friend-' + ${request.id}">Accept</button>
+                        </form>
+                        <form th:action="@{/friends/{id}/decline(id=${request.id})}" method="post" style="display: inline;">
+                            <button type="submit" th:id="'decline-friend-' + ${request.id}">Decline</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </details>
+    </div>
+
+
+    <!--====================================================================================================================-->
+
     <!-- Bottom Card: Stand-Out Upload Zone -->
     <div style="width: 100%; background: rgba(0, 0, 0, 0.25); border: 2px dashed #f5c542; border-radius: 16px; padding: 32px; text-align: center;">
 
@@ -263,5 +293,36 @@
 </div>
 
 
+<!--====================================================================================================================-->
+<!----><!-- Bottom Card: Compact Drafts Dropdown -->
+
+<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+
+    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
+        <summary id="my-drafts-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
+            My Drafts (<span th:text="${userDrafts.size()}">0</span>) ▾
+        </summary>
+
+        <div id="my-drafts-list" style="margin-top: 14px; text-align: left;">
+            <p th:if="${userDrafts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                You haven't got any drafts yet.
+            </p>
+            <ul th:unless="${userDrafts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                <li th:each="post : ${userDrafts}" class="profile-post-item">
+                    <a th:href="@{'/drafts/' + ${post.id} + '/edit'}"
+                       style="text-decoration: none; color: inherit; display: block;">
+
+                        <small style="display: block; color: #416b56; margin-bottom: 4px;">
+                            Title: <span th:text="${post.title}"></span> ↗
+                        </small>
+
+                        <span th:text="${post.content}"></span>
+
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </details>
+</div>
 </body>
 </html>
