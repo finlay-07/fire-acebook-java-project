@@ -40,7 +40,7 @@
     </script>
 
     <div class="nav-user" sec:authorize="isAuthenticated()">
-        <div id="greeting" style="display: flex; align-items: center; gap: 8px;">
+        <div id="greetings" style="display: flex; align-items: center; gap: 8px;">
             <img th:if="${currentUser != null}" th:src="${currentUser.avatarUrl}"
                  style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;"
                  alt="Navbar avatar" />
