@@ -667,6 +667,56 @@ body.high-contrast :focus-visible {
     border-color: var(--heart);
 }
 
+/* --a stack of cards face down under the joker-- */
+.card-stack {
+    position: relative;
+    isolation: isolate; /* keeps the back cards behind the joker but above the page */
+    width: calc(100% - 2rem);
+    max-width: calc(var(--card-width) - 2rem);
+    margin: 1.5rem auto;
+}
+
+/* the joker now gets its size from the stack */
+.card-stack .new-post {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+/* the two face-down cards underneath */
+.card-stack:before,
+.card-stack:after {
+    content: "";
+    position: absolute;
+    inset: 0; /* same size and position as the joker */
+    z-index: -1; /* behind the joker */
+    border: 8px solid var(--card); /* white border, like a real card back */
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,.15) 0 2px, transparent 2px 10px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,.15) 0 2px, transparent 2px 10px),
+        var(--heart);
+    transition: transform .25s ease;
+}
+
+.card-stack:before {
+    transform: rotate(5deg) translate(10px, 6px); /* bottom card, tilted right */
+}
+
+.card-stack:after {
+    transform: rotate(-3deg) translate(-8px, 10px); /* middle card, tilted left */
+}
+
+/* fan the cards out a little when you hover over the stack */
+.card-stack:hover::before {
+    transform: rotate(9deg) translate(18px, 6px);
+}
+
+.card-stack:hover::after {
+    transform: rotate(-6deg) translate(-16px, 12px);
+}
+
 /* buttons */
 .new-post-actions {
     display: flex;
@@ -1280,6 +1330,42 @@ button[id^="submit-comment-"]:hover {
     margin: .2rem 0 0 .85rem;
 }
 
+/* --comment likes: time, like or unlike, number of likes under each bubble */
+.comment-meta {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin: .2rem 0 0 .85rem;
+    font-size: .75rem;
+    color: var(--muted);
+}
+
+.comment-meta .comment-time {
+    margin: 0;
+}
+
+.comment-like-form {
+    margin: 0;
+    display: inline;
+}
+
+.comment-like-button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.comment-like-button:hover {
+    text-decoration: none;
+}
+
+.comment-like-button.liked {
+    color: var(--heart);
+}
 /* --dark mode-- */
 @media (prefers-color-scheme: dark) {
     :root {
