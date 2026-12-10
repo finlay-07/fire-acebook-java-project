@@ -1,8 +1,10 @@
 package com.makersacademy.acebook.feature;
 
 import com.makersacademy.acebook.config.TestSecurityConfiguration;
+import com.makersacademy.acebook.model.Block;
 import com.makersacademy.acebook.model.Friendship;
 import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.repository.BlockRepository;
 import com.makersacademy.acebook.repository.FriendshipRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.microsoft.playwright.Page;
@@ -27,6 +29,9 @@ public class FriendsTest {
 
     @Autowired
     FriendshipRepository friendshipRepository;
+
+    @Autowired
+    BlockRepository blockRepository;
 
     BrowserHelper browserHelper;
     Page page;
@@ -94,5 +99,47 @@ public class FriendsTest {
 
         browserHelper.visit("/friends");
         assertThat(page.locator("#add-friend-" + friend.getId())).isVisible();
+    }
+    @Test
+    public void userCanBlockSomeoneFromFindFriends() {
+        User stranger = userRepository.save(new User("stranger@example.com"));
+
+        browserHelper.visit("/friends");
+        page.locator("#block-user-" + stranger.getId()).click();
+
+        // they should be in blocked users on the profile
+        page.locator("#blocked-users-summary").click();
+        assertThat(page.locator("#blocked-users-list")).containsText("stranger@example.com");
+
+        // and gone from find friends
+        browserHelper.visit("/friends");
+        assertThat(page.locator("#add-friend-" + stranger.getId())).hasCount(0);
+    }
+
+    @Test
+    public void blockingAFriendRemovesTheFriendship() {
+        User friend = userRepository.save(new User("friend@example.com"));
+        friendshipRepository.save(new Friendship(currentUser, friend, "accepted"));
+        friendshipRepository.save(new Friendship(friend, currentUser, "accepted"));
+
+        browserHelper.visit("/myprofile");
+        page.locator("#my-friends-summary").click();
+        page.locator("#block-user-" + friend.getId()).click();
+
+        page.locator("#my-friends-summary").click();
+        assertThat(page.locator("#my-friends-list")).not().containsText("friend@example.com");
+    }
+
+    @Test
+    public void userCanUnblockSomeone() {
+        User blocked = userRepository.save(new User("blocked@example.com"));
+        blockRepository.save(new Block(currentUser, blocked));
+
+        browserHelper.visit("/myprofile");
+        page.locator("#blocked-users-summary").click();
+        page.locator("#unblock-user-" + blocked.getId()).click();
+
+        browserHelper.visit("/friends");
+        assertThat(page.locator("#add-friend-" + blocked.getId())).isVisible();
     }
 }
