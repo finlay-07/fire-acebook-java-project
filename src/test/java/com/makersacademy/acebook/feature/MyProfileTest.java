@@ -97,6 +97,7 @@ public class MyProfileTest {
         Files.write(tempImage, new byte[]{1, 2, 3});
 
         browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("Edit Profile & Photo")).click();
         page.setInputFiles("input[name='avatarFile']", tempImage);
         page.locator("form[action='/myprofile'] button[type='submit']").click();
 
@@ -104,20 +105,25 @@ public class MyProfileTest {
         Files.deleteIfExists(tempImage);
     }
 
+
     @Test
     public void testUserCanSeeTotalLikesReceived() {
         browserHelper.visit("/myprofile");
+        page.locator("button.profile-tab-btn", new Page.LocatorOptions().setHasText("Activity & Comments")).click();
         page.locator("summary", new Page.LocatorOptions().setHasText("Likes Received")).click();
         assertThat(page.getByText("Total Likes Received:")).isVisible();
         assertThat(page.locator("#total-likes")).hasText("0");
     }
 
+
     @Test
     public void testUserCanSeeTheCommentsTheyMade() {
         browserHelper.visit("/myprofile");
+        page.locator("button.profile-tab-btn", new Page.LocatorOptions().setHasText("Activity & Comments")).click();
         page.locator("summary", new Page.LocatorOptions().setHasText("My Comments")).click();
         assertThat(page.locator("#my-comments-list")).isVisible();
     }
+
 
     @Test
     public void testClickingMyCommentsFirstCommentRedirectsToPost() {
@@ -132,49 +138,60 @@ public class MyProfileTest {
         commentRepository.save(comment);
 
         browserHelper.visit("/myprofile");
+        page.locator("button.profile-tab-btn", new Page.LocatorOptions().setHasText("Activity & Comments")).click();
         page.locator("summary", new Page.LocatorOptions().setHasText("My Comments")).click();
         page.locator("#my-comments-list a").first().click();
 
         assertThat(page).hasURL(Pattern.compile(".*/posts(\\?.*)?#post-" + post.getId() + "$"));
-
     }
+
 
     @Test
     public void testUserCanSeeTheCommentsTheyReceived() {
         browserHelper.visit("/myprofile");
+        page.locator("button.profile-tab-btn", new Page.LocatorOptions().setHasText("Activity & Comments")).click();
         page.locator("summary", new Page.LocatorOptions().setHasText("Comments Received")).click();
         assertThat(page.locator("#comments-received-list")).isVisible();
     }
 
+
     @Test
     public void testUserCanSeeTheirLikedPosts() {
         browserHelper.visit("/myprofile");
+        page.locator("button.profile-tab-btn", new Page.LocatorOptions().setHasText("Saved & Liked")).click();
         page.locator("summary", new Page.LocatorOptions().setHasText("Liked Posts")).click();
         assertThat(page.locator("#liked-posts-list")).isVisible();
     }
 
+
     @Test
     public void testUserCanSeeTheirPosts() {
         browserHelper.visit("/myprofile");
+        page.locator("button.profile-tab-btn", new Page.LocatorOptions().setHasText("Posts & Drafts")).click();
         page.locator("summary", new Page.LocatorOptions().setHasText("My Posts")).click();
         assertThat(page.locator("#my-posts-list")).isVisible();
     }
 
+
     @Test
     public void testUserCanSeeTheirSavedPosts() {
         browserHelper.visit("/myprofile");
+        page.locator("button.profile-tab-btn", new Page.LocatorOptions().setHasText("Saved & Liked")).click();
         page.locator("summary", new Page.LocatorOptions().setHasText("Saved Posts")).click();
         assertThat(page.locator("#saved-posts-list")).isVisible();
     }
 
+
     @Test
     public void testUserCanUpdateBio() {
         browserHelper.visit("/myprofile");
+        page.locator("summary", new Page.LocatorOptions().setHasText("Edit Profile & Photo")).click();
         page.fill("#bio-input", "Hello, this is my new bio!");
         page.click("#save-bio-button");
 
         assertThat(page.locator("body")).containsText("Hello, this is my new bio!");
     }
+
 
 
 
