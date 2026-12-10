@@ -33,15 +33,6 @@
 
         <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
 
-    <label for="new-post-content" class="new-post-label">New post</label>
-    <input type="text" th:field="*{title}" th:id="new-title-content" placeholder="Title" required/> <br>
-    <label for="new-photo" class="photo-upload">  📷 Want to upload a photo?</label> <br>
-    <input type="file" name="photoFile" id="new-photo" accept="image/*" multiple />
-    <div class="flashing-message-photo" id="photo-message" hidden>Photo Uploaded successfully!</div>
-    <label for="new-video" class="video-upload"> 🎥 Want to upload a video?</label> <br>
-    <input type="file" name="videoFile" id="new-video" accept="video/*" multiple>
-    <div class="flashing-message-video" id="video-message" hidden>Video Uploaded successfully!</div>
-    <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
     <div class="new-post-actions">
         <input type="reset" id="reset-post" value="Reset" />
         <input id="save-post-draft" type="submit" value="Save as Draft" name="action"/>
@@ -87,12 +78,8 @@
     keepSelectedFiles("new-video", "video-message");
 </script>
 
-<div class="new-post-actions">
-    <input type="reset" id="reset-post" value="Reset" />
-    <input id="save-post-draft" type="submit" value="Save as Draft" name="action"/>
-    <input id="submit-new-post" type="submit" value="Submit" name="action" />
-</div>
-    </form>
+
+
 </div>
 
 <script>
