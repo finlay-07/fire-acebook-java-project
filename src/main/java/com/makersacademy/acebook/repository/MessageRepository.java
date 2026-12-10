@@ -8,6 +8,8 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface MessageRepository extends CrudRepository<Message, Long> {
+    long countByRecipientIdAndSeenFalse(Long recipientId);
+    List<Message> findBySenderIdAndRecipientIdAndSeenFalse(Long senderId, Long recipientId);
 
     // selecting messages between two users
     @Query("""
@@ -33,4 +35,6 @@ public interface MessageRepository extends CrudRepository<Message, Long> {
     List<Message> findAllUserMessages(
             @Param("userId") Long userId
     );
+
+
     }
