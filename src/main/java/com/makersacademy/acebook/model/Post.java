@@ -23,8 +23,8 @@ public class Post {
     private Long id;
     private String content;
     private String title;
-    private String photos;
-    private String videos;
+    private String[] photos;
+    private String[] videos;
     @Column(name = "is_draft")
     private boolean draft;
 

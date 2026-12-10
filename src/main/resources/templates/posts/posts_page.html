@@ -33,12 +33,53 @@
 
         <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
 
-<div class="new-post-actions">
-    <input type="reset" id="reset-post" value="Reset" />
-    <input id="save-post-draft" type="submit" value="Save as Draft" name="action"/>
-    <input id="submit-new-post" type="submit" value="Submit" name="action" />
-</div>
-    </form>
+    <div class="new-post-actions">
+        <input type="reset" id="reset-post" value="Reset" />
+        <input id="save-post-draft" type="submit" value="Save as Draft" name="action"/>
+        <input id="submit-new-post" type="submit" value="Submit" name="action" />
+    </div>
+</form>
+
+<script>
+    function keepSelectedFiles(inputId, messageId) {
+
+        const input = document.getElementById(inputId);
+        const message = document.getElementById(messageId);
+
+        let selectedFiles = [];
+
+        input.addEventListener("change", function() {
+
+            selectedFiles.push(...input.files);
+
+            const dataTransfer = new DataTransfer();
+
+            selectedFiles.forEach(file => {
+                dataTransfer.items.add(file);
+            });
+
+            input.files = dataTransfer.files;
+
+            message.hidden = selectedFiles.length === 0;
+            message.textContent = selectedFiles.length + " file(s) selected";
+
+            message.style.animation = "none";
+            void message.offsetWidth;
+            message.style.animation = "";
+        });
+
+        input.form.addEventListener("reset", function() {
+            selectedFiles = [];
+            message.hidden = true;
+        });
+    }
+
+    keepSelectedFiles("new-photo", "photo-message");
+    keepSelectedFiles("new-video", "video-message");
+</script>
+
+
+
 </div>
 
 <script>
