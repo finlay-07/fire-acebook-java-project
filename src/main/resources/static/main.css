@@ -1860,4 +1860,32 @@ button[id^="submit-comment-"]:hover {
         color: #555555;
     }
 }
+/*  Find Friends  */
+.find-friend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    list-style: none;
+    margin-bottom: 14px;
+}
+
+.find-friend-item form {
+    margin: 0;
+}
+
+/* red outline button for blocking, fills in on hover */
+.block-button {
+    padding: 8px 18px;
+    font-weight: 500;
+    color: #c0392b;
+    border: 2px solid #c0392b;
+    background: transparent;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.block-button:hover {
+    background: #c0392b;
+    color: #fff;
+}
 
