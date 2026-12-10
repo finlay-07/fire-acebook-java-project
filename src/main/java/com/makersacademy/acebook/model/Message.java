@@ -31,6 +31,9 @@ public class Message {
     @Column(name = "sent_at", updatable = false)
     private LocalDateTime sentAt;
 
+    @Column(name = "is_read")
+    private boolean seen = false;
+
 //    public Message(User senderId, User recipient, String content) {
 //        this.sender = sender;
 //        this.recipient = recipient;

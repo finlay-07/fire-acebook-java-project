@@ -2390,6 +2390,7 @@ button[id^="submit-comment-"]:hover {
     font-size: 13px;
 }
 
+
 .ace-chevron {
     color: var(--chat-green);
     font-size: 28px;
@@ -2424,4 +2425,20 @@ button[id^="submit-comment-"]:hover {
     color: white;
     text-decoration: none;
 }
+
+.messages-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.unread-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: #105337;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
 

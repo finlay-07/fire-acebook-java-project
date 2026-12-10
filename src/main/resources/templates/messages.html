@@ -39,7 +39,9 @@
                 <strong th:text="${person.username}"></strong>
                 <span>Open conversation</span>
             </div>
-
+            <span class="unread-dot"
+                  th:if="${unreadUsers.contains(person.id)}">
+</span>
             <span class="ace-chevron">›</span>
 
         </a>
