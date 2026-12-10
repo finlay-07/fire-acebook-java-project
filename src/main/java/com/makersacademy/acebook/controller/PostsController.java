@@ -1,5 +1,6 @@
 package com.makersacademy.acebook.controller;
 import java.nio.file.*;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.io.IOException;
 import java.awt.image.BufferedImage;
@@ -42,8 +43,12 @@ public class PostsController {
     SavesRepository savesRepository;
     @Autowired
     CommentLikesRepository commentLikesRepository;
-    @Autowired  
+    @Autowired
     NotificationRepository notificationRepository;
+    @Autowired
+     StoryRepository storyRepository;
+    @Autowired
+    FriendshipRepository friendshipRepository;
 
     @GetMapping("/posts")
     public String index(Model model,
@@ -89,6 +94,22 @@ public class PostsController {
             }
         }
 
+        //list of all friends who have accepted friendship request
+        List<User> allowedUsers = new ArrayList<>();
+        allowedUsers.add(currentUser);
+        allowedUsers.addAll(friendshipRepository.findAcceptedFriends(currentUser));
+        allowedUsers.addAll(friendshipRepository.findAcceptedFriendsFromRequests(currentUser));
+
+        List<Story> activeStories = storyRepository.findByUserInAndExpiresAtAfterOrderByCreatedAtAsc(allowedUsers, LocalDateTime.now());
+
+        // Group active stories by user so each person appears once in the top carousel
+        Map<User, List<Story>> storiesByUser = new LinkedHashMap<>();
+        for (Story story : activeStories) {
+            storiesByUser.computeIfAbsent(story.getUser(), k -> new ArrayList<>()).add(story);
+        }
+
+        model.addAttribute("storiesByUser", storiesByUser);
+
         // Send all the information to the HTML template
         model.addAttribute("posts", posts);
         model.addAttribute("post", new Post());
@@ -104,6 +125,7 @@ public class PostsController {
         model.addAttribute("currentUser", currentUser);
         model.addAttribute("likedCommentIds", likedCommentIds);
         model.addAttribute("commentLikeCounts", commentLikeCounts);
+
 
         return "posts/index";
     }

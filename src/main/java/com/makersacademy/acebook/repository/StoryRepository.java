@@ -16,4 +16,8 @@ public interface StoryRepository extends CrudRepository<Story, Long> {
     List<Story> findByUserAndExpiresAtAfterOrderByCreatedAtAsc(User user, LocalDateTime now);
 
     List<Story> findAllByUserIdOrderByCreatedAtDesc(Long user_id);
+
+    boolean existsByUserAndExpiresAtAfter(User user, LocalDateTime now);
+
+
 }

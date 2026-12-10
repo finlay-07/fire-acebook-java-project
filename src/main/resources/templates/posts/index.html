@@ -27,16 +27,26 @@
     <span sec:authentication="principal.attributes['email']"></span>
 </div>
 
-<!-- POSTS -->
-<ul class="posts-main">
-    <li class="post-main post-item"
-        th:each="post: ${posts}"
-        th:id="'post-' + ${post.id}">
+<!-- STORY -->
 
-        <!-- Menu: Three dots with delete and edit option -->
-        <div class="post-menu-wrapper"
-             th:if="${post.user != null and post.user.id == currentUser.Id}">
+    <div class="stories-carousel" th:if="${!storiesByUser.isEmpty()}">
+        <a th:each="entry : ${storiesByUser}"
+           th:href="@{'/' + ${entry.key.id} + '/story'}"
+           class="story-ring">
+            <img th:src="${entry.key.avatarUrl}" alt="Story avatar" />
+            <span th:text="${entry.key.username}">Username</span>
+        </a>
+    </div>
 
+
+    <!-- POSTS & LIKES-->
+    <ul class="posts-main">
+        <li class="post-main post-item" th:each="post: ${posts}" th:id="'post-' + ${post.id}">
+
+
+        <!-- Menu: Three dots with delete and edit option-->
+
+        <div class="post-menu-wrapper" th:if="${post.user != null and post.user.id == currentUser.Id}">
             <details class="post-menu">
                 <summary class="post-menu-btn" aria-label="Post options">⋮</summary>
 
@@ -65,10 +75,21 @@
 
         <!-- AUTHOR + TIME -->
         <div class="post-author" th:if="${post.user != null}">
-            <a th:href="@{'/' + ${post.user.id} + '/profile'}">
-                <img class="post-avatar"
-                     th:src="${post.user.avatarUrl}"
-                     alt="User Avatar"/>
+<!--            If user HAS an active story: show choice menu -->
+            <details class="avatar-story-menu" th:if="${storiesByUser.containsKey(post.user)}">
+                <summary class="avatar-story-summary">
+                    <img class="post-avatar has-story-ring" th:src="${post.user.avatarUrl}" alt="User Avatar" />
+                </summary>
+                <div class="post-menu-dropdown avatar-story-dropdown">
+                    <a th:href="@{'/' + ${post.user.id} + '/story'}">✨ View Story</a>
+                    <a th:href="@{'/' + ${post.user.id} + '/profile'}">👤 View Profile</a>
+                </div>
+            </details>
+
+            <!-- If user has NO active story: link straight to profile -->
+            <a th:unless="${storiesByUser.containsKey(post.user)}"
+               th:href="@{'/' + ${post.user.id} + '/profile'}">
+                <img class="post-avatar" th:src="${post.user.avatarUrl}" alt="User Avatar" />
             </a>
 
             <div class="post-author-text">
@@ -300,7 +321,7 @@
             </button>
 
         </form>
-
+            </div>
     </li>
 
 </ul>
@@ -349,7 +370,7 @@
             sessionStorage.setItem("postsScrollY", window.scrollY);
         });
     });
-</script>
+    </script>
 
 <script>
     // CAROUSEL
@@ -463,3 +484,5 @@
 
 </body>
 </html>
+
+

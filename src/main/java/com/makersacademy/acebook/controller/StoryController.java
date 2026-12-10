@@ -1,5 +1,6 @@
 package com.makersacademy.acebook.controller;
 import java.nio.file.*;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.io.IOException;
 import java.awt.image.BufferedImage;
@@ -44,17 +45,27 @@ public class StoryController {
 
     @PostMapping("/story/new")
     public RedirectView CreatingStory (@AuthenticationPrincipal OAuth2User principal, @ModelAttribute Story story,
-                                       @RequestParam(value = "mediaFile", required = false) MultipartFile mediaFile,
-                                       @RequestParam(value = "text", required = false) String text,
-                                       @RequestParam(value = "backgroundColour", required = false) String backgroundColour) throws IOException {
+                                       @RequestParam(value = "mediaFile", required = false) MultipartFile mediaFile) throws IOException {
         String email = principal.getAttribute("email");
         User currentUser = userRepository.findUserByUsername(email).orElseThrow();
         story.setUser(currentUser);
         if (mediaFile != null && !mediaFile.isEmpty() || story.getText() != null && !story.getText().trim().isEmpty() ) {
             if (mediaFile != null && !mediaFile.isEmpty()) {
-                mediaFile.getOriginalFilename().replaceAll("[^a-zA-Z0-9._-]", "_");
-                
+                String cleanName = mediaFile.getOriginalFilename().replaceAll("[^a-zA-Z0-9._-]", "_");
+                String fileName = UUID.randomUUID() + "_" + cleanName;
+                Path uploadPath = Paths.get("uploads");
+                Files.createDirectories(uploadPath);
+                Files.copy(mediaFile.getInputStream(), uploadPath.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+                story.setMediaUrl("/uploads/" + fileName);
             }
+            if (story.getText() != null && !story.getText().trim().isEmpty()) {
+                story.setText(story.getText().trim());
+                if (story.getBackgroundColour() == null || story.getBackgroundColour().isEmpty()) {
+                    story.setBackgroundColour("#1e3a2f");
+                }
+            }
+            storyRepository.save(story);
+
         } else {
             return new RedirectView("/story/new");
         }
@@ -62,9 +73,18 @@ public class StoryController {
         return new RedirectView("/posts");
     }
 
-//    @GetMapping("/{userId}/story")
-//    public String index() {
-//
-//    }
+    @GetMapping("/{userId}/story")
+public String viewStory(@PathVariable Long userId, Model model) {
+    User targetUser = userRepository.findById(userId).orElseThrow();
+    List<Story> stories = storyRepository.findByUserAndExpiresAtAfterOrderByCreatedAtAsc(targetUser, LocalDateTime.now());
+
+    if (stories.isEmpty()) {
+        return "redirect:/posts";
+    }
+
+    model.addAttribute("storyUser", targetUser);
+    model.addAttribute("stories", stories);
+    return "stories/viewStory";
+}
 
 }

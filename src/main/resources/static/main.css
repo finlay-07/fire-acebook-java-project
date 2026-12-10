@@ -2102,3 +2102,497 @@ button[id^="submit-comment-"]:hover {
     background: var(--nav-text);
     color: var(--nav-bg);
 }
+/* ===create story tabs=== */
+.story-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.story-tab-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: all 0.15s ease;
+}
+
+#mode-media:checked ~ .story-tabs label[for="mode-media"],
+#mode-text:checked ~ .story-tabs label[for="mode-text"] {
+    background: var(--felt);
+    color: #ffffff;
+    border-color: var(--felt);
+    opacity: 1;
+}
+
+.panel-media,
+.panel-text {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+}
+
+#mode-media:checked ~ .panel-media {
+    display: flex;
+    justify-content: center;
+}
+
+#mode-text:checked ~ .panel-text {
+    display: flex;
+}
+
+.story-media-box {
+    padding: 45px 20px;
+    margin-bottom: 0;
+}
+
+.story-media-box small {
+    opacity: 0.7;
+    font-weight: normal;
+}
+
+.story-colour-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: auto;
+    resize: none;
+}
+
+.story-colour-row label {
+    font-size: 0.95rem;
+}
+
+.story-colour-input {
+    width: 40px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.story-cancel-btn {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ===stories carousel=== */
+.stories-carousel {
+    display: flex;
+    gap: 1rem;
+    max-width: var(--card-width);
+    margin: 1.5rem auto 0;
+    padding: 0 1rem;
+    overflow-x: auto;
+}
+
+.story-ring {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    color: var(--heading);
+    font-size: 0.8rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.story-ring img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    padding: 2px;
+    background: var(--card);
+    border: 3px solid #f5c542;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease;
+}
+
+.story-ring:hover img {
+    transform: scale(1.06);
+}
+
+/* ===single story viewer (no-JS radio switcher)=== */
+.story-viewer-card {
+    display: none;
+}
+
+.story-radio:checked + .story-viewer-card {
+    display: flex;
+}
+
+.story-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    width: 100%;
+}
+
+.story-nav-btn {
+    background: transparent;
+    color: var(--felt);
+    border: 1.5px solid var(--felt);
+    border-radius: 999px;
+    padding: 0.45rem 1.1rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.story-nav-btn:hover {
+    background: var(--felt);
+    color: #ffffff;
+}
+
+.story-counter {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+
+
+@media (prefers-color-scheme: dark) {
+    .story-nav-btn {
+        color: #8fd1a8;
+        border-color: #8fd1a8;
+    }
+
+    .story-nav-btn:hover {
+        background: var(--felt);
+        color: #ffffff;
+        border-color: var(--felt);
+    }
+}
+
+/* ===avatar story/profile choice menu=== */
+.avatar-story-menu {
+    position: relative;
+    display: inline-block;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.avatar-story-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.avatar-story-summary::-webkit-details-marker {
+    display: none;
+}
+
+.post-avatar.has-story-ring {
+    box-shadow: 0 0 0 2px var(--card),
+    0 0 0 4px #f5c542;
+}
+
+.avatar-story-dropdown {
+    left: 0;
+    right: auto;
+    top: calc(100% + 6px);
+    min-width: 150px;
+}
+
+.nav-author {
+    display: flex;
+    align-items: center;
+}
+
+.nav-author a {
+    display: flex;
+    align-items: center;
+}
+
+.nav-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Optional: slightly tighter ring so it stays proportional at 26px */
+.nav-avatar.has-story-ring {
+    padding: 2px;
+    border: 2px solid #fff0a8;
+}
+
+/* ===my stories archive row=== */
+.stories-archive-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 4px 2px 10px;
+    width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+}
+
+.story-mini-card {
+    flex: 0 0 130px;
+    height: 185px;
+    position: relative;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 10px;
+    background-color: #1e3a2f;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+    box-sizing: border-box;
+}
+
+.story-mini-card:hover {
+    transform: translateY(-4px);
+    border-color: #f5c542;
+}
+
+.story-mini-card > * {
+    pointer-events: none;
+}
+
+.story-mini-thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.story-mini-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.1) 55%, transparent 100%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.story-video-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+}
+
+.story-mini-text,
+.story-mini-date {
+    position: relative;
+    z-index: 2;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.story-mini-text {
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.story-mini-date {
+    font-size: 0.72rem;
+    opacity: 0.85;
+    margin-top: 4px;
+}
+
+/* ===myprofile clean tabs=== */
+.profile-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.profile-tab-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--heading);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.profile-tab-btn:hover {
+    transform: translateY(-1px);
+    border-color: #f5c542;
+}
+
+.profile-tab-btn.active {
+    background: #f5c542 !important;
+    color: #1a241b !important;
+    border-color: #f5c542 !important;
+    box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);
+}
+
+@media (prefers-color-scheme: light) {
+    .profile-tab-btn {
+        background: #ffffff;
+        border-color: #d8e2dc;
+        color: #1b4d2e;
+    }
+
+    .profile-tab-btn.active {
+        background: #1b4d2e !important;
+        color: #ffffff !important;
+        border-color: #1b4d2e !important;
+    }
+}
+
+.profile-tab-panel {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Remove the outer rectangle ONLY around the Edit Profile button */
+details:has(> summary[style*="inline-block"]) {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+/* Light Mode Tab Buttons & Sub-Dropdowns */
+@media (prefers-color-scheme: light) {
+    .profile-tab-btn {
+        background: #ffffff !important;
+        border: 1px solid #d8e2dc !important;
+        color: #1b4d2e !important;
+    }
+
+    .profile-tab-btn[style*="#f5c542"],
+    .profile-tab-btn[style*="rgb(245, 197, 66)"] {
+        background: #1b4d2e !important;
+        color: #ffffff !important;
+        border-color: #1b4d2e !important;
+    }
+
+    a[href="/story/new"] {
+        background: #1b4d2e !important;
+        color: #ffffff !important;
+        padding: 5px 12px !important;
+        border-radius: 999px !important;
+    }
+}
+
+/* Dark Mode Tab Buttons & Sub-Dropdowns */
+@media (prefers-color-scheme: dark) {
+    .profile-tab-btn {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+    }
+
+    .profile-tab-btn[style*="#f5c542"],
+    .profile-tab-btn[style*="rgb(245, 197, 66)"] {
+        background: #f5c542 !important;
+        color: #1a241b !important;
+        border-color: #f5c542 !important;
+    }
+}
+
+/* =========================================================
+   HIGH CONTRAST MODE OVERRIDES FOR MY PROFILE
+   ========================================================= */
+body.high-contrast div[style*="rgba(255, 255, 255, 0.08)"],
+body.high-contrast div[style*="rgba(0, 0, 0, 0.25)"],
+body.high-contrast details,
+body.high-contrast .profile-tab-panel details {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: none !important;
+}
+
+/* Keep the Edit Profile wrapper borderless in High Contrast */
+body.high-contrast details:has(> summary[style*="inline-block"]) {
+    border: none !important;
+}
+
+/* Fix Edit Profile & Photo button in High Contrast */
+body.high-contrast details > summary[style*="inline-block"] {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+    border: 2px solid #ffffff !important;
+}
+
+/* Fix Inactive & Active Tab Buttons in High Contrast */
+body.high-contrast button.profile-tab-btn {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+}
+
+body.high-contrast button.profile-tab-btn[style*="#f5c542"],
+body.high-contrast button.profile-tab-btn[style*="rgb(245, 197, 66)"] {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+    border: 2px solid #ffff00 !important;
+}
+
+/* High Contrast "+ Create Story" Link */
+body.high-contrast a[href="/story/new"] {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+}
+
+/* High Contrast Headings & Sub-Dropdown Titles */
+body.high-contrast h3[style*="#f5c542"],
+body.high-contrast summary[style*="#f5c542"],
+body.high-contrast small[style*="#f5c542"],
+body.high-contrast p[style*="#f5c542"] {
+    color: #ffff00 !important;
+}
+
+/* Keep ALL active story rings bright yellow in High Contrast mode */
+body.high-contrast .nav-avatar.has-story-ring,
+body.high-contrast .post-avatar.has-story-ring,
+body.high-contrast .story-ring img {
+    border: 3px solid #ffff00 !important;
+    box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffff00 !important;
+}
+

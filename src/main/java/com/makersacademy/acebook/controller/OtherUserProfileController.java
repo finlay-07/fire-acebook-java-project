@@ -1,8 +1,10 @@
 package com.makersacademy.acebook.controller;
 
 import com.makersacademy.acebook.model.Post;
+import com.makersacademy.acebook.model.Story;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.PostRepository;
+import com.makersacademy.acebook.repository.StoryRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,6 +24,9 @@ public class OtherUserProfileController {
 
     @Autowired
     PostRepository postRepository;
+
+    @Autowired
+    StoryRepository storyRepository;
 
     @GetMapping("/{userId}/profile")
     public String myProfilePage(Model model, @AuthenticationPrincipal DefaultOidcUser principal, @PathVariable Long userId) {
