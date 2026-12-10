@@ -40,12 +40,12 @@
     </script>
 
     <div class="nav-user" sec:authorize="isAuthenticated()">
-        <div id="greeting" style="display: flex; align-items: center; gap: 8px;">
-            <img th:if="${currentUser != null}" th:src="${currentUser.avatarUrl}"
-                 style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;"
+        <a id="greeting" th:href="@{/myprofile}">
+            <img th:if="${currentUser != null}"
+                 th:src="${currentUser.avatarUrl}"
                  alt="Navbar avatar" />
             <span sec:authentication="principal.attributes['email']"></span>
-        </div>
+        </a>
 
         <form th:action="@{/logout}" method="post">
             <button type="submit" id="logout-button">Log out</button>

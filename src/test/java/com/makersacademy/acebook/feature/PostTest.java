@@ -218,7 +218,7 @@ public class PostTest {
         browserHelper.visit("/posts_page"); //visit the post page
 
         page.locator("#new-title-content").fill("This is a test title");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-post-content").fill("This is my test content");
         page.locator("#submit-new-post").click();
 
@@ -240,7 +240,7 @@ public class PostTest {
 
         browserHelper.visit("/posts_page");
         page.locator("#new-title-content").fill("This is a test title");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
         page.locator("#new-post-content").fill("This is my test content");
         page.locator("#submit-new-post").click();
@@ -265,7 +265,7 @@ public class PostTest {
 
         browserHelper.visit("/posts_page");
         page.locator("#new-title-content").fill("This is a test title");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
         page.locator("#new-post-content").fill("This is my test content");
         page.locator("#submit-new-post").click();
@@ -280,7 +280,7 @@ public class PostTest {
 
         browserHelper.visit("/posts_page");
         page.locator("#new-title-content").fill("This is a test title 2");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
+        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
         page.locator("#new-post-content").fill("This is my test content 2");
         page.locator("#submit-new-post").click();
@@ -304,7 +304,7 @@ public class PostTest {
         browserHelper.visit("/posts_page");
 
         page.locator("#new-title-content").fill("This is test title one");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
+            page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-post-content").fill("This is my test content one");
         page.locator("#submit-new-post").click();
 
@@ -320,7 +320,7 @@ public class PostTest {
         browserHelper.visit("/posts_page");
 
         page.locator("#new-title-content").fill("This is test title two");
-        page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-high-con-2.png.jpg"));
+            page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-post-content").fill("This is my test content two");
         page.locator("#submit-new-post").click();
 
@@ -626,7 +626,7 @@ public class PostTest {
 
         page.locator("#new-title-content").fill("hello");
         page.locator("#new-post-content").fill("bye");
-        page.locator("#submit-new-post").click();
+        page.locator("[value='Save as Draft']").click();
 
         browserHelper.visit("/myprofile");
         page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
