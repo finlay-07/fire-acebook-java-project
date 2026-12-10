@@ -1,7 +1,9 @@
 package com.makersacademy.acebook.controller;
 
+import com.makersacademy.acebook.model.Block;
 import com.makersacademy.acebook.model.Friendship;
 import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.repository.BlockRepository;
 import com.makersacademy.acebook.repository.FriendshipRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +29,10 @@ public class FriendsController {
     @Autowired
     FriendshipRepository friendshipRepository;
 
+
+    @Autowired
+    BlockRepository blockRepository;
+
     @GetMapping("/friends")
     public String index(Model model, @AuthenticationPrincipal OAuth2User principal) {
         // get the current user logged in
@@ -48,6 +54,16 @@ public class FriendsController {
 
             // skip anyone who has sent the current user a request
             if (friendshipRepository.existsByUserAndFriend(user, currentUser)) {
+                continue;
+            }
+
+            // skip anyone the current user has blocked
+            if (blockRepository.existsByBlockerAndBlocked(currentUser, user)) {
+                continue;
+            }
+
+            // skip anyone who has blocked the current user
+            if (blockRepository.existsByBlockerAndBlocked(user, currentUser)) {
                 continue;
             }
 
@@ -109,6 +125,33 @@ public class FriendsController {
 
         // delete their request
         friendshipRepository.deleteAll(friendshipRepository.findByUserAndFriend(friend, currentUser));
+
+        return new RedirectView("/myprofile");
+    }
+    @PostMapping("/block/{userId}")
+    public RedirectView blockUser(@PathVariable Long userId, @AuthenticationPrincipal OAuth2User principal) {
+        String email = principal.getAttribute("email");
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        User userToBlock = userRepository.findById(userId).orElseThrow();
+
+        // remove any friendship or friend request between them
+        friendshipRepository.deleteAll(friendshipRepository.findByUserAndFriend(currentUser, userToBlock));
+        friendshipRepository.deleteAll(friendshipRepository.findByUserAndFriend(userToBlock, currentUser));
+
+        // save the block
+        blockRepository.save(new Block(currentUser, userToBlock));
+
+        return new RedirectView("/myprofile");
+    }
+
+    @PostMapping("/block/{userId}/unblock")
+    public RedirectView unblockUser(@PathVariable Long userId, @AuthenticationPrincipal OAuth2User principal) {
+        String email = principal.getAttribute("email");
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+        User blockedUser = userRepository.findById(userId).orElseThrow();
+
+        // delete the block
+        blockRepository.deleteAll(blockRepository.findByBlockerAndBlocked(currentUser, blockedUser));
 
         return new RedirectView("/myprofile");
     }

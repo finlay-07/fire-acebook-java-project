@@ -46,6 +46,9 @@ public class MyProfileController {
     @Autowired
     StoryRepository storyRepository;
 
+    @Autowired
+    BlockRepository blockRepository;
+
 
     @GetMapping("/myprofile")
     public String myProfilePage(Model model, @AuthenticationPrincipal DefaultOidcUser principal) {
@@ -84,6 +87,13 @@ public class MyProfileController {
         List<Story> userStories = storyRepository.findAllByUserIdOrderByCreatedAtDesc(user.getId());
 
 
+        // people the user has blocked
+        List<User> blockedUsers = new ArrayList<>();
+        for (Block block : blockRepository.findByBlocker(user)) {
+            blockedUsers.add(block.getBlocked());
+        }
+
+
         model.addAttribute("user", user);
         model.addAttribute("totalLikes", totalLikes);
         model.addAttribute("userComments", userComments);
@@ -96,6 +106,7 @@ public class MyProfileController {
         model.addAttribute("friendRequests", friendRequests);
         model.addAttribute("userStories", userStories);
 
+        model.addAttribute("blockedUsers", blockedUsers);
         return "myprofile";
     }
 

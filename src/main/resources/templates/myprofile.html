@@ -88,7 +88,10 @@ html
                     <li th:each="friend : ${friends}" class="profile-post-item">
                         <span th:text="${friend.username}"></span>
                         <form th:action="@{/friends/{id}/remove(id=${friend.id})}" method="post" style="display: inline;">
-                            <button type="submit" th:id="'remove-friend-' + ${friend.id}">Remove</button>
+                            <button type="submit" class ="page-button" th:id="'remove-friend-' + ${friend.id}">Remove</button>
+                        </form>
+                        <form th:action="@{/block/{id}(id=${friend.id})}" method="post" style="display: inline;">
+                            <button type="submit" class="block-button" th:id="'block-user-' + ${friend.id}">Block</button>
                         </form>
                     </li>
                 </ul>
@@ -109,10 +112,13 @@ html
                     <li th:each="request : ${friendRequests}" class="profile-post-item">
                         <span th:text="${request.username}"></span>
                         <form th:action="@{/friends/{id}/accept(id=${request.id})}" method="post" style="display: inline;">
-                            <button type="submit" th:id="'accept-friend-' + ${request.id}">Accept</button>
+                            <button type="submit" class="page-button" th:id="'accept-friend-' + ${request.id}">Accept</button>
                         </form>
                         <form th:action="@{/friends/{id}/decline(id=${request.id})}" method="post" style="display: inline;">
-                            <button type="submit" th:id="'decline-friend-' + ${request.id}">Decline</button>
+                            <button type="submit" class="page-button" th:id="'decline-friend-' + ${request.id}">Decline</button>
+                        </form>
+                        <form th:action="@{/block/{id}(id=${request.id})}" method="post" style="display: inline;">
+                            <button type="submit" class="page-button" th:id="'block-user-' + ${request.id}">Block</button>
                         </form>
                     </li>
                 </ul>
@@ -245,6 +251,33 @@ html
             </div>
         </details>
     </div>
+
+    <!--====================================================================================================================-->
+
+    <!----><!-- Bottom Card: Blocked Users Dropdown -->
+    <div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+
+        <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
+            <summary id="blocked-users-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
+                Blocked Users (<span th:text="${blockedUsers.size()}">0</span>) ▾
+            </summary>
+
+            <div id="blocked-users-list" style="margin-top: 14px; text-align: left;">
+                <p th:if="${blockedUsers.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                    You haven't blocked anyone.
+                </p>
+                <ul th:unless="${blockedUsers.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <li th:each="blocked : ${blockedUsers}" class="profile-post-item">
+                        <span th:text="${blocked.username}"></span>
+                        <form th:action="@{/block/{id}/unblock(id=${blocked.id})}" method="post" style="display: inline;">
+                            <button type="submit" class="page-button" th:id="'unblock-user-' + ${blocked.id}">Unblock</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </details>
+    </div>
+
 
 
     <!-- =========================================================================

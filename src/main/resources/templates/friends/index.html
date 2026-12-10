@@ -8,14 +8,17 @@
 <body>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 
-<h1>Find friends</h1>
+<h1>Find Friends</h1>
 
 <ul>
-    <li th:each="user : ${otherUsers}">
+    <li th:each="user : ${otherUsers}" class="find-friend-item">
         <img class="post-avatar" th:src="${user.avatarUrl}" alt="" />
         <span class="post-username" th:text="${user.username}"></span>
         <form th:action="@{/friends/{id}(id=${user.id})}" method="post">
-            <button type="submit" th:id="'add-friend-' + ${user.id}">Add friend</button>
+            <button type="submit" class="page-button" th:id="'add-friend-' + ${user.id}">Add friend</button>
+        </form>
+        <form th:action="@{/block/{id}(id=${user.id})}" method="post">
+            <button type="submit" class="block-button" th:id="'block-user-' + ${user.id}">Block</button>
         </form>
     </li>
 </ul>
