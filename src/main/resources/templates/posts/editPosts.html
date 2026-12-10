@@ -18,64 +18,145 @@
 
 
     <label class="new-post-label">Edit post</label>
-    <input type="text" th:field="*{title}" th:id="new-title-content" placeholder="Title" required/> <br>
-    <div th:if="${post.photos !=null && !post.photos.isEmpty()}">
-        <img class="post-photos" th:src="${post.photos}" th:id="'post-photos-' + ${post.id}" th:if="${post.photos != null}" alt="Post photos"/> <br>
-        <label class="remove-media-label" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; border: 1px solid #ff6b6b; color: #ff6b6b; font-size: 0.9rem; font-weight: 600; cursor: pointer;">
-            <input type="checkbox" name="removeImage" value="true" />
-            Remove current image
+
+    <input type="text"
+           th:field="*{title}"
+           th:id="new-title-content"
+           placeholder="Title"
+           required/>
+    <br>
+
+    <!-- Display existing photos -->
+    <div th:if="${post.photos != null and post.photos.length > 0}">
+
+        <div th:each="photo : ${post.photos}">
+        <img
+             th:src="${photo}"
+             class="post-photos"
+             alt="Existing photo">
+        <br>
+
+        <label class="remove-media-label"
+               style="display: inline-flex; align-items: center; gap: 6px;
+                  padding: 6px 12px; border-radius: 6px;
+                  border: 1px solid #ff6b6b; color: #ff6b6b;
+                  font-size: 0.9rem; font-weight: 600; cursor: pointer;">
+
+            <input type="checkbox" name="removeImage" th:value="${photo}"/>
+            Remove image
+
         </label>
     </div>
-
-    <label for="new-photo" class="photo-upload">  📷 Want to upload a new photo?</label> <br>
-    <input type="file" name="photoFile" id="new-photo" accept="image/*" />
-    <div class="flashing-message-photo" id="photo-message" hidden>Photo Uploaded successfully!</div>
-
-    <div th:if="${post.videos != null && !post.videos.isEmpty()}">
-        <video class="post-videos" th:src="${post.videos}" th:id="'post-videos-' + ${post.id}" th:if="${post.videos != null}" alt="Post videos" controls style="max-width: 100%; border-radius: 8px;"></video> <br>
-        <label class="remove-media-label" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; border: 1px solid #ff6b6b; color: #ff6b6b; font-size: 0.9rem; font-weight: 600; cursor: pointer;">
-            <input type="checkbox" name="removeVideo" value="true" />
-            Remove current video
-        </label>
     </div>
 
-    <label for="new-video" class="video-upload"> 🎥 Want to upload a video?</label> <br>
-    <input type="file" name="videoFile" id="new-video" accept="video/*">
-    <div class="flashing-message-video" id="video-message" hidden>Video Uploaded successfully!</div>
+    <!-- Upload additional photos -->
+    <label for="new-photo" class="photo-upload">
+        📷 Want to upload new photos?
+    </label>
+    <br>
 
-        <input type="text" th:field="*{content}" th:id="new-post-content" placeholder="What's on your mind?" />
+    <input type="file"
+           name="photoFile"
+           id="new-photo"
+           accept="image/*"
+           multiple/>
+
+    <div class="flashing-message-photo" id="photo-message" hidden>
+        Photos selected successfully!
+    </div>
+
+
+    <!-- Display existing videos -->
+    <div th:if="${post.videos != null and post.videos.length > 0}">
+
+        <div th:each="video, stat : ${post.videos}">
+        <video
+               class="post-videos"
+               th:src="${video}"
+               th:id="'post-videos-' + ${post.id} + '-' + ${stat.index}"
+               controls
+               style="max-width: 100%; border-radius: 8px;">
+        </video>
+        <br>
+
+        <label class="remove-media-label"
+               style="display: inline-flex; align-items: center; gap: 6px;
+                  padding: 6px 12px; border-radius: 6px;
+                  border: 1px solid #ff6b6b; color: #ff6b6b;
+                  font-size: 0.9rem; font-weight: 600; cursor: pointer;">
+
+            <input type="checkbox" name="removeVideo" th:value="${video}"/>
+            Remove video
+
+        </label>
+    </div>
+    </div>
+
+    <!-- Upload additional videos -->
+    <label for="new-video" class="video-upload">
+        🎥 Want to upload new videos?
+    </label>
+    <br>
+
+    <input type="file"
+           name="videoFile"
+           id="new-video"
+           accept="video/*"
+           multiple/>
+
+    <div class="flashing-message-video" id="video-message" hidden>
+        Videos selected successfully!
+    </div>
+
+
+    <!-- Edit post content -->
+    <input type="text"
+           th:field="*{content}"
+           th:id="new-post-content"
+           placeholder="What's on your mind?"/>
+
     <div class="new-post-actions">
-        <input type="reset" value="Reset" />
-        <input id="submit-new-post" type="submit" value="Submit" />
+        <input type="reset" value="Reset"/>
+        <input id="submit-new-post" type="submit" value="Submit"/>
     </div>
+
 </form>
 
 
-<!--    <div th:if="${post.photos != null and !post.photos.isEmpty()}"-->
-<!--         style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 10px 0;">-->
-<!--        <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; border: 1px solid #ff6b6b; color: #ff6b6b; font-size: 0.9rem; font-weight: 600; cursor: pointer;">-->
-<!--            <input type="checkbox" name="removeImage" value="true" />-->
-<!--            Remove current image-->
-<!--        </label>-->
-<!--    </div>-->
-
-
-
-
-
-
-
-
+<!-- Photo selection message -->
 <script>
-    document.getElementById("new-photo").addEventListener("change", function() {
-        document.getElementById("photo-message").hidden = this.files.length === 0;
-    });
+    function keepSelectedFiles(inputId, messageId) {
+
+        const input = document.getElementById(inputId);
+        const message = document.getElementById(messageId);
+
+        let selectedFiles = [];
+
+        input.addEventListener("change", function() {
+
+            selectedFiles.push(...input.files);
+
+            const dataTransfer = new DataTransfer();
+
+            selectedFiles.forEach(file => {
+                dataTransfer.items.add(file);
+            });
+
+            input.files = dataTransfer.files;
+
+            message.hidden = selectedFiles.length === 0;
+            message.textContent = selectedFiles.length + " file(s) selected";
+        });
+
+        input.form.addEventListener("reset", function() {
+            selectedFiles = [];
+            message.hidden = true;
+        });
+    }
+
+    keepSelectedFiles("new-photo", "photo-message");
+    keepSelectedFiles("new-video", "video-message");
 </script>
 
-<script>
-    document.getElementById("new-video").addEventListener("change", function() {
-        document.getElementById("video-message").hidden = this.files.length === 0;
-    });
-</script>
 </body>
 </html>
