@@ -41,4 +41,3 @@ public class GlobalModelAdvice {
         model.addAttribute("unreadCount", unreadCount);
     }
 }
-
