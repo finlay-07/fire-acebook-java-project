@@ -2478,3 +2478,25 @@ button[id^="submit-comment-"]:hover {
     text-decoration: none;
 }
 
+/* --keep the navbar on one line now there are more links-- */
+.navbar {
+    flex-wrap: nowrap;   /* the user section stays on the same line */
+    gap: 1rem;
+}
+
+.nav-links {
+    gap: 1rem;
+    font-size: .95rem;
+    white-space: nowrap;   /* "Find Friends" etc. never split onto two lines */
+}
+
+.nav-user {
+    flex-shrink: 0;   /* email and Log out never get squashed */
+}
+
+/* on narrower screens, hide the email and just show the avatar */
+@media (max-width: 1100px) {
+    #greeting span {
+        display: none;
+    }
+}
