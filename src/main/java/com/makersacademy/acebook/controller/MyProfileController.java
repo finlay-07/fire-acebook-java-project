@@ -44,6 +44,9 @@ public class MyProfileController {
     FriendshipRepository friendshipRepository;
 
     @Autowired
+    StoryRepository storyRepository;
+
+    @Autowired
     BlockRepository blockRepository;
 
 
@@ -80,6 +83,10 @@ public class MyProfileController {
             friendRequests.add(request.getUser());
         }
 
+        // Retrieve all user's stories (old and new)
+        List<Story> userStories = storyRepository.findAllByUserIdOrderByCreatedAtDesc(user.getId());
+
+
         // people the user has blocked
         List<User> blockedUsers = new ArrayList<>();
         for (Block block : blockRepository.findByBlocker(user)) {
@@ -97,6 +104,8 @@ public class MyProfileController {
         model.addAttribute("friends", friends);
         model.addAttribute("userDrafts", userDrafts);
         model.addAttribute("friendRequests", friendRequests);
+        model.addAttribute("userStories", userStories);
+
         model.addAttribute("blockedUsers", blockedUsers);
         return "myprofile";
     }

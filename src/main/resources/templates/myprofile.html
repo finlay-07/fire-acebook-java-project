@@ -10,16 +10,24 @@
 
 <h1>My Profile</h1>
 
-<div style="display: flex; flex-direction: column; align-items: center; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+<div style="display: flex; flex-direction: column; align-items: center; max-width: 680px; margin: 32px auto; gap: 22px; padding: 0 20px; box-sizing: border-box;">
 
-    <!--====================================================================================================================-->
+    <!-- =========================================================================
+         1 & 2. TOP CARD: USER INFO, AVATAR & COLLAPSIBLE EDIT BIO / PHOTO
+         ========================================================================= -->
+    <div style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 36px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); box-sizing: border-box;">
+        <div style="display: flex; justify-content: center; align-items: center; width: 100%; margin-bottom: 20px;">
+            <div style="position: relative; display: inline-block;">
+                <img id="profile-avatar" th:src="${user.avatarUrl}" style="width: 190px; height: 190px; border-radius: 50%; object-fit: cover; border: 4px solid #f5c542; display: block;" alt="Profile avatar" />
+                <a th:href="@{'/story/new'}" style="position: absolute; bottom: 10px; left: 88%; white-space: nowrap; color: #ffffff; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <span style="font-size: 22px; font-weight: bold; line-height: 1; transform: translateY(-1px);">+</span>
+                    <span style="font-size: 13px; line-height: 1;">Create Story</span>
+                </a>
+            </div>
+        </div>
 
-    <!-- Top Card: User Info & Current Avatar -->
-    <div style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 36px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);">
-        <img id="profile-avatar"; th:src="${user.avatarUrl}" style="width: 190px; height: 190px; border-radius: 50%; object-fit: cover; border: 4px solid #f5c542; margin-bottom: 20px;" alt="Profile avatar" />
-
-        <h2 id= name; th:if="${user.name != null}" th:text="${user.name}" style="margin: 0 0 8px 0; font-size: 1.9rem;"></h2>
-        <p  id= username; style="margin: 0; font-size: 1.2rem; opacity: 0.9;">
+        <h2 id="name" th:if="${user.name != null}" th:text="${user.name}" style="margin: 0 0 8px 0; font-size: 1.9rem;"></h2>
+        <p id="username" style="margin: 0; font-size: 1.2rem; opacity: 0.9;">
             <strong>Username:</strong> <span th:text="${user.username}"></span>
         </p>
 
@@ -29,24 +37,53 @@
             <strong>Bio:</strong> <span th:text="${user.bio}"></span>
         </p>
 
+        <!-- Collapsible Edit Bio & Profile Picture -->
+        <details style="margin-top: 20px; width: 100%;">
+            <summary style="display: inline-block; background-color: #f5c542; color: #1a241b; font-size: 1.05rem; font-weight: bold; padding: 10px 26px; border-radius: 10px; cursor: pointer; list-style: none; box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);">
+                Edit Profile &amp; Photo ✎
+            </summary>
 
+            <div style="width: 100%; margin-top: 22px; background: rgba(0, 0, 0, 0.25); border: 2px dashed #f5c542; border-radius: 16px; padding: 32px; text-align: center; box-sizing: border-box;">
+                <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #f5c542;">Update Bio</h3>
+                <p style="margin: 0 0 20px 0; font-size: 1rem; opacity: 0.85;"> Write a short description about yourself </p>
+
+                <form th:action="@{/myprofile/bio}" method="post" style="display: flex; margin-top: 10px; flex-direction: column; align-items: center; gap: 18px;">
+                    <input type="text" id="bio-input" name="bio" placeholder="Write a short bio..." style="background: rgba(255, 255, 255, 0.12); padding: 12px 16px; border-radius: 8px; font-size: 1rem; color: #ffffff;" />
+                    <button type="submit" id="save-bio-button" style="background-color: #f5c542; color: #1a241b; font-size: 1.15rem; font-weight: bold; padding: 14px 36px; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);">Save Bio</button>
+                </form>
+
+                <br>
+                <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #f5c542;">Update Profile Picture</h3>
+                <p style="margin: 0 0 20px 0; font-size: 1rem; opacity: 0.85;">Choose a JPG or PNG from your laptop to replace your avatar</p>
+
+                <form th:action="@{/myprofile}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; align-items: center; gap: 18px;">
+                    <input type="file" id="avatarFile" name="avatarFile" accept="image/*" required
+                           style="background: rgba(255, 255, 255, 0.12); padding: 12px 16px; border-radius: 8px; font-size: 1rem; cursor: pointer;" />
+                    <button type="submit"
+                            style="background-color: #f5c542; color: #1a241b; font-size: 1.15rem; font-weight: bold; padding: 14px 36px; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);">
+                        Save New Photo
+                    </button>
+                </form>
+            </div>
+        </details>
     </div>
 
-    <!--====================================================================================================================-->
+    <!-- =========================================================================
+         3 & 4. SIDE-BY-SIDE FRIENDS & FRIEND REQUESTS PILLS
+         ========================================================================= -->
+    <div style="display: flex; flex-direction: row; align-items: flex-start; width: 100%; gap: 16px; flex-wrap: wrap;">
 
-    <!----><!-- Bottom Card: My Friends Dropdown -->
-    <div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
-
-        <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
-            <summary id="my-friends-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
+        <!-- My Friends -->
+        <details style="flex: 1; min-width: 260px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 20px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer; box-sizing: border-box;">
+            <summary id="my-friends-summary" style="font-size: 1.25rem; font-weight: bold; color: #f5c542; list-style: none;">
                 My Friends (<span th:text="${friends.size()}">0</span>) ▾
             </summary>
 
-            <div id="my-friends-list" style="margin-top: 14px; text-align: left;">
+            <div id="my-friends-list" style="margin-top: 14px; text-align: left; cursor: default;">
                 <p th:if="${friends.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
                     You haven't added any friends yet.
                 </p>
-                 <ul th:unless="${friends.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                <ul th:unless="${friends.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
                     <li th:each="friend : ${friends}" class="profile-post-item">
                         <span th:text="${friend.username}"></span>
                         <form th:action="@{/friends/{id}/remove(id=${friend.id})}" method="post" style="display: inline;">
@@ -56,22 +93,17 @@
                             <button type="submit" class="block-button" th:id="'block-user-' + ${friend.id}">Block</button>
                         </form>
                     </li>
-                 </ul>
+                </ul>
             </div>
         </details>
-    </div>
 
-    <!--====================================================================================================================-->
-
-    <!----><!-- Bottom Card: Friend Requests Dropdown -->
-    <div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
-
-        <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
-            <summary id="friend-requests-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
+        <!-- Friend Requests -->
+        <details style="flex: 1; min-width: 260px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 20px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer; box-sizing: border-box;">
+            <summary id="friend-requests-summary" style="font-size: 1.25rem; font-weight: bold; color: #f5c542; list-style: none;">
                 Friend Requests (<span th:text="${friendRequests.size()}">0</span>) ▾
             </summary>
 
-            <div id="friend-requests-list" style="margin-top: 14px; text-align: left;">
+            <div id="friend-requests-list" style="margin-top: 14px; text-align: left; cursor: default;">
                 <p th:if="${friendRequests.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
                     You don't have any friend requests.
                 </p>
@@ -91,7 +123,8 @@
                 </ul>
             </div>
         </details>
-    </div>
+
+
 
     <!--====================================================================================================================-->
 
@@ -118,244 +151,271 @@
             </div>
         </details>
     </div>
-
-
-
-    <!--====================================================================================================================-->
-
-    <!-- Bottom Card: Stand-Out Upload Zone -->
-    <div style="width: 100%; background: rgba(0, 0, 0, 0.25); border: 2px dashed #f5c542; border-radius: 16px; padding: 32px; text-align: center;">
-
-        <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #f5c542;">Update Bio</h3>
-        <p style="margin: 0 0 20px 0; font-size: 1rem; opacity: 0.85;"> Write a short description about yourself </p>
-
-        <form th:action="@{/myprofile/bio}" method="post" style="display: flex; margin-top: 10px; flex-direction: column; align-items: center; gap: 18px;">
-
-            <input type="text" id="bio-input" name="bio"  placeholder="Write a short bio..." style="background: rgba(255, 255, 255, 0.12); padding: 12px 16px; border-radius: 8px; font-size: 1rem; cursor: pointer;" />
-
-            <button type="submit" id="save-bio-button" style="background-color: #f5c542; color: #1a241b; font-size: 1.15rem; font-weight: bold; padding: 14px 36px; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);">Save Bio</button>
-        </form>
-
-        <br>
-        <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #f5c542;">Update Profile Picture</h3>
-        <p style="margin: 0 0 20px 0; font-size: 1rem; opacity: 0.85;">Choose a JPG or PNG from your laptop to replace your avatar</p>
-
-
-        <form th:action="@{/myprofile}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; align-items: center; gap: 18px;">
-            <input type="file" id="avatarFile" name="avatarFile" accept="image/*" required
-                   style="background: rgba(255, 255, 255, 0.12); padding: 12px 16px; border-radius: 8px; font-size: 1rem; cursor: pointer;" />
-
-            <button type="submit"
-                    style="background-color: #f5c542; color: #1a241b; font-size: 1.15rem; font-weight: bold; padding: 14px 36px; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);">
-                Save New Photo
-            </button>
-        </form>
     </div>
 
-</div>
+    <!-- =========================================================================
+         5. CLEAN 4-TAB NAVIGATION BAR (All 4 buttons in one row)
+         ========================================================================= -->
+    <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; width: 100%;">
+        <button type="button" class="profile-tab-btn" onclick="openProfileTab(event, 'tab-stories')"
+                style="background: #f5c542; color: #1a241b; border: 1px solid #f5c542; padding: 9px 14px; border-radius: 999px; font-weight: bold; font-size: 0.92rem; cursor: pointer;">
+            My Stories (<span th:text="${userStories != null ? userStories.size() : 0}">0</span>)
+        </button>
+        <button type="button" class="profile-tab-btn" onclick="openProfileTab(event, 'tab-posts')"
+                style="background: rgba(255, 255, 255, 0.08); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 9px 14px; border-radius: 999px; font-weight: bold; font-size: 0.92rem; cursor: pointer;">
+            Posts &amp; Drafts
+        </button>
+        <button type="button" class="profile-tab-btn" onclick="openProfileTab(event, 'tab-saved')"
+                style="background: rgba(255, 255, 255, 0.08); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 9px 14px; border-radius: 999px; font-weight: bold; font-size: 0.92rem; cursor: pointer;">
+            Saved &amp; Liked
+        </button>
+        <button type="button" class="profile-tab-btn" onclick="openProfileTab(event, 'tab-activity')"
+                style="background: rgba(255, 255, 255, 0.08); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 9px 14px; border-radius: 999px; font-weight: bold; font-size: 0.92rem; cursor: pointer;">
+            Activity &amp; Comments
+        </button>
+    </div>
 
-<!--====================================================================================================================-->
+    <!-- =========================================================================
+         TAB 1: MY STORIES (Open by default)
+         ========================================================================= -->
+    <div id="tab-stories" class="profile-tab-panel" style="width: 100%; max-width: 680px; margin: 0 auto; box-sizing: border-box;">
+        <details open style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); box-sizing: border-box;">
+            <summary id="my-stories-archive" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none; cursor: pointer;">
+                My Stories (<span th:text="${userStories != null ? userStories.size() : 0}">0</span>) ▾
+            </summary>
 
-<!-- Bottom Card: Total Likes Received  Dropdown -->
-<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+            <div id="my-stories-list" class="stories-archive-row" style="margin-top: 14px; cursor: default;">
+                <p th:if="${userStories == null or userStories.isEmpty()}" style="width: 100%; opacity: 0.85;">
+                    You haven't posted any stories yet.
+                </p>
 
-    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 32px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
-        <summary style="font-size: 1.6rem; font-weight: bold; color: #f5c542; list-style: none;">
-            Likes Received ▾
-        </summary>
-        <p style="margin: 16px 0 0 0; font-size: 1.3rem;">
-            <strong>❤️ Total Likes Received:</strong> <span id="total-likes" th:text="${totalLikes}">0</span>
-        </p>
-    </details>
-</div>
+                <div th:each="story : ${userStories}"
+                     class="story-mini-card"
+                     th:style="${story.backgroundColour != null and !#strings.isEmpty(story.backgroundColour)} ? 'cursor: default; background-color:' + ${story.backgroundColour} : 'cursor: default;'">
+
+                    <!-- VIDEO story thumbnail -->
+                    <video th:if="${story.mediaUrl != null and (#strings.endsWith(#strings.toLowerCase(story.mediaUrl), '.mp4') or #strings.endsWith(#strings.toLowerCase(story.mediaUrl), '.webm') or #strings.endsWith(#strings.toLowerCase(story.mediaUrl), '.mov'))}"
+                           th:src="${story.mediaUrl}"
+                           class="story-mini-thumb"
+                           muted
+                           playsinline
+                           preload="metadata">
+                    </video>
+                    <span th:if="${story.mediaUrl != null and (#strings.endsWith(#strings.toLowerCase(story.mediaUrl), '.mp4') or #strings.endsWith(#strings.toLowerCase(story.mediaUrl), '.webm') or #strings.endsWith(#strings.toLowerCase(story.mediaUrl), '.mov'))}"
+                          class="story-video-badge">
+                    ▶ Video
+                </span>
+
+                    <!-- IMAGE story thumbnail -->
+                    <img th:if="${story.mediaUrl != null and !#strings.isEmpty(#strings.trim(story.mediaUrl)) and !(#strings.endsWith(#strings.toLowerCase(story.mediaUrl), '.mp4') or #strings.endsWith(#strings.toLowerCase(story.mediaUrl), '.webm') or #strings.endsWith(#strings.toLowerCase(story.mediaUrl), '.mov'))}"
+                         th:src="${story.mediaUrl}"
+                         onerror="this.style.display='none'"
+                         alt="Story preview"
+                         class="story-mini-thumb" />
+
+                    <!-- Text story preview or fallback label -->
+                    <span class="story-mini-text"
+                          th:text="${story.text != null and !story.text.isEmpty() ? story.text : 'Media Story'}">
+                </span>
+
+                    <!-- Timestamp -->
+                    <small class="story-mini-date"
+                           th:text="${#temporals.format(story.createdAt, 'dd MMM, HH:mm')}">
+                    </small>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- =========================================================================
+         TAB 2: MY POSTS & MY DRAFTS
+         ========================================================================= -->
+    <div id="tab-posts" class="profile-tab-panel"
+         style="display: none; width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); box-sizing: border-box;">
+
+        <!-- My Posts Dropdown -->
+        <details style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 14px 20px; margin-bottom: 12px; box-sizing: border-box;">
+            <summary id="my-posts-summary" style="font-size: 1.25rem; font-weight: bold; color: #f5c542; list-style: none; cursor: pointer; text-align: center;">
+                My Posts (<span th:text="${userPosts.size()}">0</span>) ▾
+            </summary>
+            <div id="my-posts-list" style="margin-top: 14px; text-align: left;">
+                <p th:if="${userPosts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                    You haven't posted any posts yet.
+                </p>
+                <ul th:unless="${userPosts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <li th:each="post : ${userPosts}" class="profile-post-item">
+                        <a th:href="@{'/posts/jump/' + ${post.id}}" style="text-decoration: none; color: inherit; display: block;">
+                            <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
+                                Title: <span th:text="${post.title}"></span> ↗
+                            </small>
+                            <span th:text="${post.content}"></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </details>
+
+        <!-- My Drafts Dropdown -->
+        <details style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 14px 20px; box-sizing: border-box;">
+            <summary id="my-drafts-summary" style="font-size: 1.25rem; font-weight: bold; color: #f5c542; list-style: none; cursor: pointer; text-align: center;">
+                My Drafts (<span th:text="${userDrafts.size()}">0</span>) ▾
+            </summary>
+            <div id="my-drafts-list" style="margin-top: 14px; text-align: left;">
+                <p th:if="${userDrafts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                    You haven't got any drafts yet.
+                </p>
+                <ul th:unless="${userDrafts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <li th:each="post : ${userDrafts}" class="profile-post-item">
+                        <a th:href="@{'/drafts/' + ${post.id} + '/edit'}" style="text-decoration: none; color: inherit; display: block;">
+                            <small style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
+                                Title: <span th:text="${post.title}"></span> ↗
+                            </small>
+                            <span th:text="${post.content}"></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </details>
+    </div>
 
 
-<!--====================================================================================================================-->
-<!----><!-- Bottom Card: Compact Comments Received Dropdown -->
-<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+    <!-- =========================================================================
+         TAB 3: SAVED POSTS & LIKED POSTS
+         ========================================================================= -->
+    <div id="tab-saved" class="profile-tab-panel"
+         style="display: none; width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); box-sizing: border-box;">
 
-    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
-        <summary id="comments-received-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
-            Comments Received (<span th:text="${userReceivedComments.size()}">0</span>) ▾
-        </summary>
+        <!-- Saved Posts Dropdown -->
+        <details style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 14px 20px; margin-bottom: 12px; box-sizing: border-box;">
+            <summary id="saved-posts-summary" style="font-size: 1.25rem; font-weight: bold; color: #f5c542; list-style: none; cursor: pointer; text-align: center;">
+                Saved Posts (<span th:text="${userSavedPosts.size()}">0</span>) ▾
+            </summary>
+            <div id="saved-posts-list" style="margin-top: 14px; text-align: left;">
+                <p th:if="${userSavedPosts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                    You haven't saved any posts yet.
+                </p>
+                <ul th:unless="${userSavedPosts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <li th:each="post : ${userSavedPosts}" class="profile-post-item">
+                        <a th:href="@{'/posts/jump/' + ${post.id}}" style="text-decoration: none; color: inherit; display: block;">
+                            <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
+                                Creator: <span th:text="${post.user.username}"></span> ↗
+                            </small>
+                            <span th:text="${post.content}"></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </details>
 
-        <div id="comments-received-list" style="margin-top: 14px; text-align: left;">
-            <p th:if="${userReceivedComments.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
-                You haven't received any comments yet.
+        <!-- Liked Posts Dropdown -->
+        <details style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 14px 20px; box-sizing: border-box;">
+            <summary id="liked-posts-summary" style="font-size: 1.25rem; font-weight: bold; color: #f5c542; list-style: none; cursor: pointer; text-align: center;">
+                Liked Posts (<span th:text="${userLikedPosts.size()}">0</span>) ▾
+            </summary>
+            <div id="liked-posts-list" style="margin-top: 14px; text-align: left;">
+                <p th:if="${userLikedPosts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                    You haven't liked any posts yet.
+                </p>
+                <ul th:unless="${userLikedPosts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <li th:each="post : ${userLikedPosts}" class="profile-post-item">
+                        <a th:href="@{'/posts/jump/' + ${post.id}}" style="text-decoration: none; color: inherit; display: block;">
+                            <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
+                                Creator: <span th:text="${post.user.username}"></span> ↗
+                            </small>
+                            <span th:text="${post.content}"></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </details>
+    </div>
+
+
+    <!-- =========================================================================
+         TAB 4: LIKES RECEIVED, COMMENTS RECEIVED & MY COMMENTS
+         ========================================================================= -->
+    <div id="tab-activity" class="profile-tab-panel"
+         style="display: none; width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); box-sizing: border-box;">
+
+        <!-- Likes Received Dropdown -->
+        <details style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 14px 20px; margin-bottom: 12px; box-sizing: border-box;">
+            <summary style="font-size: 1.25rem; font-weight: bold; color: #f5c542; list-style: none; cursor: pointer; text-align: center;">
+                Likes Received ▾
+            </summary>
+            <p style="margin: 14px 0 0 0; font-size: 1.2rem; text-align: center;">
+                <strong>❤️ Total Likes Received:</strong> <span id="total-likes" th:text="${totalLikes}">0</span>
             </p>
-            <ul th:unless="${userReceivedComments.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
-                <li th:each="comment : ${userReceivedComments}" class="profile-comment-item">
-                    <a th:if="${comment.post != null}"
-                       th:href="@{'/posts/jump/' + ${comment.post.id}}"
-                       style="text-decoration: none; color: inherit; display: block;">
-                        <small style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
-                            On post: <span th:text="${comment.post.title}"></span> From: <span th:text="${comment.user.username}"></span> ↗
-                        </small>
-                        <span th:text="${comment.content}"></span>
-                    </a>
-                    <span th:if="${comment.post == null}" th:text="${comment.content}"></span>
-                </li>
+        </details>
 
+        <!-- Comments Received Dropdown -->
+        <details style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 14px 20px; margin-bottom: 12px; box-sizing: border-box;">
+            <summary id="comments-received-summary" style="font-size: 1.25rem; font-weight: bold; color: #f5c542; list-style: none; cursor: pointer; text-align: center;">
+                Comments Received (<span th:text="${userReceivedComments.size()}">0</span>) ▾
+            </summary>
+            <div id="comments-received-list" style="margin-top: 14px; text-align: left;">
+                <p th:if="${userReceivedComments.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                    You haven't received any comments yet.
+                </p>
+                <ul th:unless="${userReceivedComments.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <li th:each="comment : ${userReceivedComments}" class="profile-comment-item">
+                        <a th:if="${comment.post != null}"
+                           th:href="@{'/posts/jump/' + ${comment.post.id}}"
+                           style="text-decoration: none; color: inherit; display: block;">
+                            <small style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
+                                On post: <span th:text="${comment.post.title}"></span> From: <span th:text="${comment.user.username}"></span> ↗
+                            </small>
+                            <span th:text="${comment.content}"></span>
+                        </a>
+                        <span th:if="${comment.post == null}" th:text="${comment.content}"></span>
+                    </li>
+                </ul>
+            </div>
+        </details>
 
-            </ul>
-        </div>
-    </details>
-
+        <!-- My Comments Dropdown -->
+        <details style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 14px 20px; box-sizing: border-box;">
+            <summary id="my-comments-summary" style="font-size: 1.25rem; font-weight: bold; color: #f5c542; list-style: none; cursor: pointer; text-align: center;">
+                My Comments (<span th:text="${userComments.size()}">0</span>) ▾
+            </summary>
+            <div id="my-comments-list" style="margin-top: 14px; text-align: left;">
+                <p th:if="${userComments.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
+                    You haven't written any comments yet.
+                </p>
+                <ul th:unless="${userComments.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <li th:each="comment : ${userComments}" class="profile-comment-item">
+                        <a th:if="${comment.post != null}"
+                           th:href="@{'/posts/jump/' + ${comment.post.id}}"
+                           style="text-decoration: none; color: inherit; display: block;">
+                            <small style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
+                                On post: <span th:text="${comment.post.title}"></span> Creator: <span th:text="${comment.post.user.username}"></span> ↗
+                            </small>
+                            <span th:text="${comment.content}"></span>
+                        </a>
+                        <span th:if="${comment.post == null}" th:text="${comment.content}"></span>
+                    </li>
+                </ul>
+            </div>
+        </details>
+    </div>
 </div>
 
 
-<!--====================================================================================================================-->
-<!-- Bottom Card: Compact Comments I left Dropdown -->
-<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
+    <script>
+    function openProfileTab(evt, tabId) {
+        document.querySelectorAll('.profile-tab-panel').forEach(panel => {
+            panel.style.display = 'none';
+        });
+        document.querySelectorAll('.profile-tab-btn').forEach(btn => {
+            btn.style.background = 'rgba(255, 255, 255, 0.08)';
+            btn.style.color = '#ffffff';
+            btn.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+        });
+        document.getElementById(tabId).style.display = 'block';
+        evt.currentTarget.style.background = '#f5c542';
+        evt.currentTarget.style.color = '#1a241b';
+        evt.currentTarget.style.borderColor = '#f5c542';
+    }
+</script>
 
-
-    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
-        <summary id="my-comments-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
-            My Comments (<span th:text="${userComments.size()}">0</span>) ▾
-        </summary>
-
-        <div id="my-comments-list" style="margin-top: 14px; text-align: left;">
-            <p th:if="${userComments.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
-                You haven't written any comments yet.
-            </p>
-            <ul th:unless="${userComments.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
-                <li th:each="comment : ${userComments}" class="profile-comment-item">
-                    <a th:if="${comment.post != null}"
-                       th:href="@{'/posts/jump/' + ${comment.post.id}}"
-                       style="text-decoration: none; color: inherit; display: block;">
-                        <small style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
-                            On post: <span th:text="${comment.post.title}"></span> Creator: <span th:text="${comment.post.user.username}"></span> ↗
-                        </small>
-                        <span th:text="${comment.content}"></span>
-                    </a>
-                    <span th:if="${comment.post == null}" th:text="${comment.content}"></span>
-                </li>
-
-
-            </ul>
-        </div>
-    </details>
-
-</div>
-
-<!--====================================================================================================================-->
-<!----><!-- Bottom Card: Compact Liked Posts Dropdown -->
-<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
-
-    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
-        <summary id="liked-posts-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
-            Liked Posts (<span th:text="${userLikedPosts.size()}">0</span>) ▾
-        </summary>
-
-        <div id="liked-posts-list" style="margin-top: 14px; text-align: left;">
-            <p th:if="${userLikedPosts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
-                You haven't liked any posts yet.
-            </p>
-            <ul th:unless="${userLikedPosts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
-                <li th:each="post : ${userLikedPosts}" class="profile-post-item">
-                    <a th:href="@{'/posts/jump/' + ${post.id}}"
-                       style="text-decoration: none; color: inherit; display: block;">
-                        <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
-                            Creator: <span th:text="${post.user.username}"></span> ↗
-                        </small>
-                        <span th:text="${post.content}"></span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </details>
-</div>
-
-
-<!--====================================================================================================================-->
-<!----><!-- Bottom Card: Compact Saved Posts Dropdown -->
-<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
-
-    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
-        <summary id="saved-posts-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
-            Saved Posts (<span th:text="${userSavedPosts.size()}">0</span>) ▾
-        </summary>
-
-        <div id="saved-posts-list" style="margin-top: 14px; text-align: left;">
-            <p th:if="${userSavedPosts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
-                You haven't saved any posts yet.
-            </p>
-            <ul th:unless="${userSavedPosts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
-                <li th:each="post : ${userSavedPosts}" class="profile-post-item">
-                    <a th:href="@{'/posts/jump/' + ${post.id}}"
-                       style="text-decoration: none; color: inherit; display: block;">
-                        <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
-                            Creator: <span th:text="${post.user.username}"></span> ↗
-                        </small>
-                        <span th:text="${post.content}"></span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </details>
-</div>
-
-
-
-<!--====================================================================================================================-->
-<!----><!-- Bottom Card: Compact All My Posts Dropdown -->
-<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
-
-    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
-        <summary id="my-posts-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
-            My Posts (<span th:text="${userPosts.size()}">0</span>) ▾
-        </summary>
-
-        <div id="my-posts-list" style="margin-top: 14px; text-align: left;">
-            <p th:if="${userPosts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
-                You haven't posted any posts yet.
-            </p>
-            <ul th:unless="${userPosts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
-                <li th:each="post : ${userPosts}" class="profile-post-item">
-                    <a th:href="@{'/posts/jump/' + ${post.id}}"
-                       style="text-decoration: none; color: inherit; display: block;">
-                        <small th:if="${post.user != null}" style="display: block; color: #f5c542; opacity: 0.85; margin-bottom: 4px;">
-                            Title: <span th:text="${post.title}"></span> ↗
-                        </small>
-                        <span th:text="${post.content}"></span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </details>
-</div>
-
-
-<!--====================================================================================================================-->
-<!----><!-- Bottom Card: Compact Drafts Dropdown -->
-
-<div style="display: flex; flex-direction: row; align-items: normal; max-width: 680px; margin: 40px auto; gap: 28px; padding: 0 20px;">
-
-    <details style="width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); cursor: pointer;">
-        <summary id="my-drafts-summary" style="font-size: 1.4rem; font-weight: bold; color: #f5c542; list-style: none;">
-            My Drafts (<span th:text="${userDrafts.size()}">0</span>) ▾
-        </summary>
-
-        <div id="my-drafts-list" style="margin-top: 14px; text-align: left;">
-            <p th:if="${userDrafts.isEmpty()}" style="text-align: center; opacity: 0.8; margin: 0;">
-                You haven't got any drafts yet.
-            </p>
-            <ul th:unless="${userDrafts.isEmpty()}" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
-                <li th:each="post : ${userDrafts}" class="profile-post-item">
-                    <a th:href="@{'/drafts/' + ${post.id} + '/edit'}"
-                       style="text-decoration: none; color: inherit; display: block;">
-
-                        <small style="display: block; color: #416b56; margin-bottom: 4px;">
-                            Title: <span th:text="${post.title}"></span> ↗
-                        </small>
-
-                        <span th:text="${post.content}"></span>
-
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </details>
-</div>
 </body>
 </html>

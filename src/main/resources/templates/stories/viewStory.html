@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acebook</title>
+    <link rel="stylesheet" th:href="@{/main.css}" />
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h1><span id="other-user-name" th:text="${storyUser.username}">0</span>'s Story</h1>
+
+<th:block th:each="story, iterStat : ${stories}">
+    <!-- Radio toggle: first story is checked by default -->
+    <input type="radio"
+           name="activeStory"
+           th:id="'story-' + ${iterStat.index}"
+           th:checked="${iterStat.first}"
+           class="story-radio"
+           hidden />
+
+    <div class="new-post story-viewer-card">
+        <div class="post-author">
+            <img class="post-avatar" th:src="${storyUser.avatarUrl}" alt="Avatar" />
+            <div class="post-author-text">
+                <span class="post-username" th:text="${storyUser.username}">User</span>
+                <span class="post-time" th:text="${#temporals.format(story.createdAt, 'dd MMM, HH:mm')}">Time</span>
+            </div>
+        </div>
+
+        <div class="post-body">
+            <!-- Video Story -->
+            <video th:if="${story.mediaUrl != null and (#strings.endsWith(story.mediaUrl.toLowerCase(), '.mp4') or #strings.endsWith(story.mediaUrl.toLowerCase(), '.mov') or #strings.endsWith(story.mediaUrl.toLowerCase(), '.webm'))}"
+                   th:src="${story.mediaUrl}"
+                   class="video-display"
+                   controls>
+            </video>
+
+            <!-- Image Story -->
+            <img th:if="${story.mediaUrl != null and !(#strings.endsWith(story.mediaUrl.toLowerCase(), '.mp4') or #strings.endsWith(story.mediaUrl.toLowerCase(), '.mov') or #strings.endsWith(story.mediaUrl.toLowerCase(), '.webm'))}"
+                 th:src="${story.mediaUrl}"
+                 class="post-photos"
+                 alt="Story media" />
+
+            <!-- Optional Caption Under Photo or Video -->
+            <p th:if="${story.mediaUrl != null and !#strings.isEmpty(story.text)}"
+               class="story-media-caption"
+               th:text="${story.text}"></p>
+
+            <!-- Coloured Text Story -->
+            <div th:if="${story.mediaUrl == null and story.text != null}"
+                 th:style="'background-color:' + ${story.backgroundColour} + '; color: #ffffff; width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 10px; padding: 1.5rem; box-sizing: border-box; font-size: 1.3rem; font-weight: bold; text-align: center;'">
+                <p th:text="${story.text}"></p>
+            </div>
+        </div>
+
+        <!-- Previous / Counter / Next or Back to Feed -->
+        <div class="story-nav-row">
+            <label th:if="${!iterStat.first}"
+                   th:for="'story-' + ${iterStat.index - 1}"
+                   class="story-nav-btn">← Prev</label>
+            <a th:if="${iterStat.first}"
+               th:href="@{/posts}"
+               class="story-nav-btn">← Feed</a>
+
+            <span class="story-counter"
+                  th:text="${iterStat.count} + ' / ' + ${iterStat.size}">1 / 2</span>
+
+            <label th:if="${!iterStat.last}"
+                   th:for="'story-' + ${iterStat.index + 1}"
+                   id="submit-new-post"
+                   class="story-cancel-btn">Next →</label>
+            <a th:if="${iterStat.last}"
+               th:href="@{/posts}"
+               id="submit-new-post"
+               class="story-cancel-btn">Done</a>
+        </div>
+    </div>
+</th:block>
+
+</body>
+</html>

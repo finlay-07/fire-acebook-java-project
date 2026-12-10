@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acebook</title>
+    <link rel="stylesheet" th:href="@{/main.css}" />
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h1>Create your story</h1>
+
+<form class="new-post" th:action="@{/story/new}" method="post" enctype="multipart/form-data">
+    <span class="new-post-label">New story</span>
+
+    <!-- Hidden Mode Radios -->
+    <input type="radio" name="storyMode" id="mode-media" checked hidden />
+    <input type="radio" name="storyMode" id="mode-text" hidden />
+
+    <!-- Toggle Buttons -->
+    <div class="story-tabs">
+        <label for="mode-media" class="story-tab-btn">📸 Photo / Video</label>
+        <label for="mode-text" class="story-tab-btn">🎨 Text Card</label>
+    </div>
+
+    <!-- Option 1: Photo or Video ONLY -->
+    <div class="panel-media">
+        <label for="story-media" class="photo-upload story-media-box">
+            📸🎥 Want to upload a photo or video?<br />
+            <small>Disappears after 24 hours</small>
+        </label>
+        <input type="file"
+               id="story-media"
+               name="mediaFile"
+               accept="image/*,video/*"
+               hidden />
+        <div class="flashing-message-photo" id="media-message" hidden>
+            Media selected successfully!
+        </div>
+    </div>
+
+    <!-- Option 2: Text on Coloured Background ONLY -->
+    <div class="panel-text">
+        <div id="new-title-content" class="story-colour-row">
+            <label for="story-colour">Background colour</label>
+            <input type="color"
+                   id="story-colour"
+                   name="backgroundColour"
+                   value="#1e3a2f"
+                   class="story-colour-input" />
+        </div>
+
+        <textarea id="new-post-content"
+                  name="text"
+                  rows="4"
+                  maxlength="250"
+                  placeholder="Write your text story... (Disappears after 24 hours)"></textarea>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="new-post-actions">
+        <input type="reset" value="Reset" />
+        <a th:href="@{/posts}" id="save-post-draft" class="story-cancel-btn">Cancel</a>
+        <input type="submit" id="submit-new-post" value="Share Story" />
+    </div>
+</form>
+
+<script>
+    const storyMedia = document.getElementById("story-media");
+    const mediaMsg = document.getElementById("media-message");
+
+    storyMedia.addEventListener("change", function () {
+        if (this.files.length > 0) {
+            mediaMsg.hidden = false;
+        }
+    });
+</script>
+
+</body>
+</html>
