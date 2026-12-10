@@ -13,9 +13,14 @@
         <a th:href="@{/notifications}" class="notification-nav-link" sec:authorize="isAuthenticated()">Notifications
             <span class="notification-badge"
                   th:if="${unreadCount > 0}"
-                  th:text="${unreadCount}"></span>
+                  th:text="${unreadCount}"
+            ></span>
         </a>
-        <a th:href="@{/messages}" class="messages-nav-link">Messages</a>
+        <a th:href="@{/messages}" class="notification-nav-link messages-nav-link">Messages
+            <span class="notification-badge"
+                     th:if="${unreadMessageCount > 0}"
+                  th:text="${unreadMessageCount}"></span>
+        </a>
     </div>
 
     <button type="button" id="contrast-toggle" class="contrast-toggle" aria-pressed="false">

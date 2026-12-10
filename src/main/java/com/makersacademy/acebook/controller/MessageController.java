@@ -1,6 +1,7 @@
 package com.makersacademy.acebook.controller;
 
 import com.makersacademy.acebook.model.Message;
+import com.makersacademy.acebook.model.Notification;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.MessageRepository;
 import com.makersacademy.acebook.repository.NotificationRepository;
@@ -15,9 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Controller
 public class MessageController {
@@ -36,15 +35,23 @@ public class MessageController {
         // Retrieve the user's messages
         List<Message> messages = messageRepository.findAllUserMessages(currentUser.getId());
         Map<Long, User> people = new LinkedHashMap<>();
+        Set<Long> unreadUsers = new HashSet<>();
         for (Message message : messages) {
             Long otherUserId = message.getSenderId().equals(currentUser.getId())
                     ? message.getRecipientId()
                     : message.getSenderId();
             User otherUser = userRepository.findById(otherUserId).orElseThrow();
             people.putIfAbsent(otherUser.getId(), otherUser);
+            if (message.getRecipientId().equals(currentUser.getId()) && !message.isSeen()) {
+                unreadUsers.add(message.getSenderId());
+            }
+
+
+
         }
         ModelAndView modelAndView = new ModelAndView("messages");
         modelAndView.addObject("people", people.values());
+        modelAndView.addObject("unreadUsers", unreadUsers);
 
         return modelAndView;
 
@@ -56,6 +63,10 @@ public class MessageController {
         String email = principal.getAttribute("email");
         User currentUser = userRepository.findUserByUsername(email).orElseThrow();
         User recipient = userRepository.findById(id).orElseThrow();
+        List<Message> unread = messageRepository
+                .findBySenderIdAndRecipientIdAndSeenFalse(id, currentUser.getId());
+        unread.forEach(message -> message.setSeen(true));
+        messageRepository.saveAll(unread);
         List<Message>messages = messageRepository.findConversation(currentUser.getId(), id);
         ModelAndView modelAndView = new ModelAndView("conversation");
 
