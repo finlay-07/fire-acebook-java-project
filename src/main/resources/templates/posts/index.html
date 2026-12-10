@@ -265,7 +265,7 @@
 
                     </div>
 
-                    <!-- COMMENT TIME, LIKE AND COUNT -->
+                    <!-- time · React · reaction counts -->
                     <div class="comment-meta">
 
                         <time class="comment-time"
@@ -273,27 +273,32 @@
                               th:title="${#temporals.format(comment.createdAt, 'd MMM yyyy, HH:mm')}"
                               th:text="${@timeAgo.format(comment.createdAt)}"></time>
 
-                        <form class="comment-like-form"
-                              th:action="@{/comments/like}"
-                              method="post">
+                        <!-- REACTIONS: hover "React" to pick one -->
+                        <div class="comment-react">
+                            <!-- shows "React", or your reaction e.g. "🐬 Dolphin" -->
+                            <button type="button" class="comment-react-toggle"
+                                    th:id="'react-comment-' + ${comment.id}"
+                                    th:classappend="${myReactions.containsKey(comment.id)} ? 'reacted'"
+                                    th:text="${myReactions.containsKey(comment.id)} ? ${myReactions.get(comment.id).emoji + ' ' + myReactions.get(comment.id).label} : 'React'"></button>
 
-                            <input type="hidden"
-                                   name="commentId"
-                                   th:value="${comment.id}"/>
+                            <!-- the 9 emoji buttons; the one you click sends its own reaction -->
+                            <form class="comment-reaction-picker" th:action="@{/comments/like}" method="post">
+                                <input type="hidden" name="commentId" th:value="${comment.id}" />
+                                <button type="submit" name="reaction" class="reaction-option"
+                                        th:each="r : ${reactions}"
+                                        th:value="${r.name()}"
+                                        th:text="${r.emoji}"
+                                        th:title="${r.label}"
+                                        th:attr="aria-label=${r.label}"
+                                        th:id="'react-' + ${r.name().toLowerCase()} + '-' + ${comment.id}"
+                                        th:classappend="${myReactions.get(comment.id) == r} ? 'chosen'"></button>
+                            </form>
+                        </div>
 
-                            <button type="submit"
-                                    class="comment-like-button"
-                                    th:id="'like-comment-' + ${comment.id}"
-                                    th:classappend="${likedCommentIds.contains(comment.id)} ? 'liked'"
-                                    th:text="${likedCommentIds.contains(comment.id)} ? 'Liked' : 'Like'">
-                            </button>
-
-                        </form>
-
-                        <span class="comment-like-count"
-                              th:id="'comment-like-count-' + ${comment.id}"
-                              th:if="${commentLikeCounts.get(comment.id) > 0}"
-                              th:text="'❤️ ' + ${commentLikeCounts.get(comment.id)}">
+                        <!-- counts, e.g. 😂 2 🐬 1 (empty if nobody has reacted) -->
+                        <span class="comment-reaction-counts" th:id="'comment-reactions-' + ${comment.id}">
+                            <span th:each="entry : ${reactionCounts.get(comment.id)}"
+                                  th:text="${entry.key.emoji + ' ' + entry.value}"></span>
                         </span>
 
                     </div>

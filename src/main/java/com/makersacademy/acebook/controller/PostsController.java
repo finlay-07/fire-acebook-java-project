@@ -80,17 +80,21 @@ public class PostsController {
             likeCounts.put(post.getId(), count);
         }
 
-        // find which comments have the current user liked
-        Set<Long> likedCommentIds = new HashSet<>();
+        // which reaction the current user gave each comment (commentId -> reaction)
+        Map<Long, Reaction> myReactions = new HashMap<>();
         for (CommentLike commentLike : commentLikesRepository.findByUserId(currentUser.getId())) {
-            likedCommentIds.add(commentLike.getCommentId());
+            myReactions.put(commentLike.getCommentId(), commentLike.getReaction());
         }
 
-        // how many likes does each comment on this page have
-        HashMap<Long, Long> commentLikeCounts = new HashMap<>();
-        for (Post post: posts) {
-            for (Comment comment: post.getComments()) {
-                commentLikeCounts.put(comment.getId(), commentLikesRepository.countByCommentId(comment.getId()));
+        // how many of each reaction every comment on this page has (commentId -> {reaction -> count})
+        Map<Long, Map<Reaction, Long>> reactionCounts = new HashMap<>();
+        for (Post post : posts) {
+            for (Comment comment : post.getComments()) {
+                Map<Reaction, Long> counts = new EnumMap<>(Reaction.class);   // keeps the same order as the enum
+                for (CommentLike commentLike : commentLikesRepository.findByCommentId(comment.getId())) {
+                    counts.merge(commentLike.getReaction(), 1L, Long::sum);   // add 1 to that reaction's count
+                }
+                reactionCounts.put(comment.getId(), counts);
             }
         }
 
@@ -115,7 +119,6 @@ public class PostsController {
         model.addAttribute("post", new Post());
         model.addAttribute("userLikes", userLikes);
         model.addAttribute("likeCounts", likeCounts);
-        model.addAttribute("posts", posts); //getting posts
         model.addAttribute("currentPage", pageNumber); //getting the current page
         model.addAttribute("totalPages", postsPage.getTotalPages()); //getting the total number of pages
         model.addAttribute("hasNext", postsPage.hasNext()); //bool whether there is a page after
@@ -123,8 +126,9 @@ public class PostsController {
         model.addAttribute("users", userRepository.findAll());
         model.addAttribute("userSaves", userSaves);
         model.addAttribute("currentUser", currentUser);
-        model.addAttribute("likedCommentIds", likedCommentIds);
-        model.addAttribute("commentLikeCounts", commentLikeCounts);
+        model.addAttribute("myReactions", myReactions); // replaces likedCommentIds
+        model.addAttribute("reactionCounts", reactionCounts); // replaces commentLikeCounts
+        model.addAttribute("reactions", Reaction.values()); // the 9 emoji buttons, in order
 
 
         return "posts/index";

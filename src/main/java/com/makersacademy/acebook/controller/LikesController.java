@@ -4,6 +4,7 @@ import com.makersacademy.acebook.model.CommentLike;
 import com.makersacademy.acebook.model.Likes;
 import com.makersacademy.acebook.model.Notification;
 import com.makersacademy.acebook.model.Post;
+import com.makersacademy.acebook.model.Reaction;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.CommentLikesRepository;
 import com.makersacademy.acebook.repository.LikesRepository;
@@ -15,18 +16,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
 
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 @Controller
 public class LikesController {
@@ -39,6 +35,7 @@ public class LikesController {
 
     @Autowired
     CommentLikesRepository commentLikesRepository;
+
     @Autowired
     PostRepository postRepository;
 
@@ -78,25 +75,34 @@ public class LikesController {
 
         }
 
-
-
         return new RedirectView("/posts");
     }
 
-    // Like or unlike a comment (clicking again removes the like)
+    // react to a comment - pick one, pick a different one to swap, pick the same one again to remove it
     @PostMapping("/comments/like")
-    public RedirectView toggleCommentLike(
+    public RedirectView reactToComment(
             @RequestParam Long commentId,
+            @RequestParam Reaction reaction,   // e.g. "DOLPHIN" from the button; anything not in the enum is rejected
             @AuthenticationPrincipal OAuth2User principal) {
-        String email = principal.getAttribute("email");
-        User currentuser = userRepository.findUserByUsername(email).orElseThrow();
 
-        commentLikesRepository
-                .findByUserIdAndCommentId(currentuser.getId(), commentId)
-                .ifPresentOrElse(
-                        commentLikesRepository::delete, // already liked: unlike
-                        () -> commentLikesRepository.save(new CommentLike(currentuser.getId(),commentId)) // not liked yet: like
-                );
+        String email = principal.getAttribute("email");
+        User currentUser = userRepository.findUserByUsername(email).orElseThrow();
+
+        Optional<CommentLike> existing =
+                commentLikesRepository.findByUserIdAndCommentId(currentUser.getId(), commentId);
+
+        if (existing.isPresent()) {
+            CommentLike like = existing.get();
+            if (like.getReaction() == reaction) {
+                commentLikesRepository.delete(like); // same reaction again: remove it
+            } else {
+                like.setReaction(reaction);  // different reaction: swap it
+                commentLikesRepository.save(like);
+            }
+        } else {
+            commentLikesRepository.save(new CommentLike(currentUser.getId(), commentId, reaction));   // first reaction
+        }
+
         return new RedirectView("/posts");
     }
 }

@@ -29,6 +29,10 @@
             <strong>Bio:</strong> <span th:text="${profileUser.bio}"></span>
         </p>
 
+        <a th:href="@{/messages/{id}(id=${profileUser.id})}" class="message-button">
+            Message
+        </a>
+
 
     </div>
 
