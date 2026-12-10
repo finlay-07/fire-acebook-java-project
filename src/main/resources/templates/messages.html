@@ -8,13 +8,43 @@
 <body>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 
-<h1>Messages</h1>
+<div class="ace-inbox">
 
-<div th:each="person : ${people}">
+    <header class="ace-inbox-header">
+        <h1>Messages</h1>
+        <p>Your private conversations</p>
+    </header>
 
-    <a th:href="@{/messages/{id}(id=${person.id})}"
-       th:text="${person.username}">
-    </a>
+    <div class="ace-inbox-list">
+
+        <div class="ace-empty" th:if="${people.isEmpty()}">
+            <h3>No conversations yet</h3>
+            <p>Find someone and start chatting.</p>
+
+            <a class="ace-find-friends" href="/friends">
+                Find friends
+            </a>
+        </div>
+
+        <a class="ace-chat-item"
+           th:each="person : ${people}"
+           th:href="@{/messages/{id}(id=${person.id})}">
+
+            <div class="ace-avatar"
+                 th:text="${#strings.toUpperCase(
+                     #strings.substring(person.username, 0, 1))}">
+            </div>
+
+            <div class="ace-chat-details">
+                <strong th:text="${person.username}"></strong>
+                <span>Open conversation</span>
+            </div>
+
+            <span class="ace-chevron">›</span>
+
+        </a>
+
+    </div>
 
 </div>
 </body>

@@ -4,43 +4,70 @@
     <meta charset="UTF-8"/>
     <title>Acebook</title>
     <link rel="stylesheet" th:href="@{/main.css}">
+    <link rel="stylesheet" href="../static/main.css">
 <body>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 
-<div class="conversation-container">
+<div class="ace-conversation">
 
-    <div class="conversation-header">
-        <a th:href="@{/messages}">←</a>
-        <h2 th:text="${recipient.username}"></h2>
-    </div>
+    <header class="ace-chat-header">
 
-    <div class="message-list">
+        <a class="ace-back-button"
+           th:href="@{/messages}"
+           aria-label="Back to messages">←</a>
 
-        <p class="empty-messages" th:if="${#lists.isEmpty(messages)}">
-            Start your conversation!
-        </p>
+        <div class="ace-avatar"
+             th:text="${#strings.toUpperCase(
+                 #strings.substring(recipient.username, 0, 1))}">
+        </div>
 
-        <div th:each="message : ${messages}"
-             class="message-row"
-             th:classappend="${message.senderId == currentUser.id} ? 'sent' : 'received'">
+        <div class="ace-chat-heading">
+            <h2 th:text="${recipient.username}"></h2>
+            <span>Private conversation</span>
+        </div>
 
-            <div class="message-bubble" th:text="${message.content}"></div>
+    </header>
+
+    <div class="ace-message-list">
+
+        <div class="ace-empty"
+             th:if="${#lists.isEmpty(messages)}">
+            <h3>Start a conversation</h3>
+            <p>Send a message to say hello!</p>
+        </div>
+
+        <div class="ace-message-row"
+             th:each="message : ${messages}"
+             th:classappend="${message.senderId == currentUser.id}
+                ? 'outgoing' : 'incoming'">
+
+            <div class="ace-message-bubble"
+                 th:text="${message.content}">
+            </div>
+
+            <time class="ace-message-time"
+                  th:datetime="${message.sentAt}"
+                  th:text="${#temporals.format(
+                      message.sentAt, 'dd MMM · HH:mm')}">
+            </time>
 
         </div>
 
     </div>
 
-    <form class="message-form"
+    <form class="ace-message-form"
           method="post"
           th:action="@{/messages/{id}(id=${recipient.id})}">
 
         <input type="text"
                name="content"
                placeholder="Write a message..."
+               aria-label="Write a message"
                maxlength="2000"
+               autocomplete="off"
                required>
 
-        <button type="submit">Send</button>
+        <button type="submit">Send ➤</button>
 
     </form>
 
