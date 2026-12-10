@@ -1431,27 +1431,17 @@ button[id^="submit-comment-"]:hover {
     color: var(--muted);
     margin: .2rem 0 0 .85rem;
 }
-
-/* --comment likes: time, like or unlike, number of likes under each bubble */
+/* time · reaction · counts on one row; the emoji picker opens on its own row underneath */
 .comment-meta {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    margin: .2rem 0 0 .85rem;
-    font-size: .75rem;
-    color: var(--muted);
+    flex-wrap: wrap;
+    row-gap: .3rem;
 }
 
 .comment-meta .comment-time {
     margin: 0;
 }
 
-.comment-like-form {
-    margin: 0;
-    display: inline;
-}
-
-.comment-like-button {
+.comment-react-toggle {
     background: none;
     border: none;
     padding: 0;
@@ -1461,12 +1451,71 @@ button[id^="submit-comment-"]:hover {
     cursor: pointer;
 }
 
-.comment-like-button:hover {
-    text-decoration: none;
+/* the wrapper steps aside so its button and picker line up with the time and counts */
+.comment-react {
+    display: contents;
 }
 
-.comment-like-button.liked {
-    color: var(--heart);
+.comment-react-toggle.reacted {
+    color: var(--heart);    /* red once you've reacted, like the old "Liked" */
+}
+
+/* hidden until you hover or tap "React"; stays in the normal flow so the scrolling comment list can't cut it off */
+.comment-reaction-picker {
+    display: none;
+    gap: .1rem;
+    margin: 0;
+    padding: .2rem .4rem;
+    background: var(--card);
+    border: 1px solid rgba(0,0,0,.12);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    order: 3; /* after the counts, so it goes on the next line */
+}
+
+.comment-react:hover .comment-reaction-picker,
+.comment-react:focus-within .comment-reaction-picker {
+    display: inline-flex;
+}
+
+/* show the picker while hovering anywhere on the row (so it doesn't vanish when moving the mouse down to it) */
+.comment-meta:hover .comment-reaction-picker,
+.comment-meta:focus-within .comment-reaction-picker {
+    display: inline-flex;
+}
+
+/* invisible full-width line that pushes the picker onto its own row while it's open */
+.comment-meta:hover::after,
+.comment-meta:focus-within::after {
+    content: "";
+    flex-basis: 100%;
+    order: 2;
+    height: 0;
+}
+
+.reaction-option {
+    background: none;
+    border: none;
+    padding: .1rem;
+    font-size: 1.2rem;
+    line-height: 1;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform .12s ease;
+}
+
+.reaction-option:hover,
+.reaction-option:focus-visible {
+    transform: scale(1.35) translateY(-2px); /* grows like Facebook's reactions */
+}
+
+.reaction-option.chosen {
+    background: rgba(200,16,46,.12); /* faint red circle behind your current reaction */
+}
+
+.comment-reaction-counts {
+    display: inline-flex;
+    gap: .5rem;
 }
 /* --dark mode-- */
 @media (prefers-color-scheme: dark) {
@@ -1482,6 +1531,10 @@ button[id^="submit-comment-"]:hover {
         --table: #123d29; /* deep felt green */
         --table-edge: #06170f; /* almost black at the edges */
         --heading: #fffdf7; /* light heading text */
+    }
+
+    .comment-reaction-picker {
+        border-color: rgba(255, 255, 255, .15);
     }
 
     .post-main,
@@ -2085,6 +2138,10 @@ button[id^="submit-comment-"]:hover {
     .share-button:hover {
         color: #d5edc5;
     }
+    :root {
+        --card: #222728;   /* card: one step lighter than the page (#16191a) */
+        --bg: #1a1d1e;     /* comment bubbles, inputs and the comment box: a step darker than the card */
+    }
 }
 
 .back-to-posts {
@@ -2442,3 +2499,53 @@ button[id^="submit-comment-"]:hover {
 }
 
 
+/* --keep the navbar on one line now there are more links-- */
+.navbar {
+    flex-wrap: nowrap;   /* the user section stays on the same line */
+    gap: 1rem;
+}
+
+.nav-links {
+    gap: 1rem;
+    font-size: .95rem;
+    white-space: nowrap;   /* "Find Friends" etc. never split onto two lines */
+}
+
+.nav-user {
+    flex-shrink: 0;   /* email and Log out never get squashed */
+}
+
+/* on narrower screens, hide the email and just show the avatar */
+@media (max-width: 1100px) {
+    #greeting span {
+        display: none;
+    }
+}
+
+/* ===background: calm plain colour with faint scattered suits=== */
+
+body {
+    background-color: #eef1ec; /* soft grey-green */
+    background-image: url("data:image/svg+xml;charset=utf-8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' font-family='Georgia,serif'>\
+<text x='30'  y='60'  font-size='34' fill='rgb(28,28,30)'  fill-opacity='.06' transform='rotate(-15 30 60)'>♠</text>\
+<text x='170' y='90'  font-size='26' fill='rgb(200,16,46)' fill-opacity='.08' transform='rotate(12 170 90)'>♥</text>\
+<text x='80'  y='190' font-size='28' fill='rgb(200,16,46)' fill-opacity='.08' transform='rotate(20 80 190)'>♦</text>\
+<text x='200' y='235' font-size='32' fill='rgb(28,28,30)'  fill-opacity='.06' transform='rotate(-8 200 235)'>♣</text>\
+</svg>");    background-size: 260px 260px; /* one tile of four suits, repeated across the page */
+    background-attachment: fixed; /* suits stay still while the posts scroll over them */
+}
+
+/* another bark more to overwrite the other body stuff ive done above */
+@media (prefers-color-scheme: dark) {
+    body {
+        background-color: #16191a;   /* near-black charcoal */
+        background-image: url("data:image/svg+xml;charset=utf-8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' font-family='Georgia,serif'>\
+<text x='30'  y='60'  font-size='34' fill='rgb(255,255,255)' fill-opacity='.05' transform='rotate(-15 30 60)'>♠</text>\
+<text x='170' y='90'  font-size='26' fill='rgb(200,16,46)'   fill-opacity='.16' transform='rotate(12 170 90)'>♥</text>\
+<text x='80'  y='190' font-size='28' fill='rgb(200,16,46)'   fill-opacity='.16' transform='rotate(20 80 190)'>♦</text>\
+<text x='200' y='235' font-size='32' fill='rgb(255,255,255)' fill-opacity='.05' transform='rotate(-8 200 235)'>♣</text>\
+</svg>");
+    }
+}

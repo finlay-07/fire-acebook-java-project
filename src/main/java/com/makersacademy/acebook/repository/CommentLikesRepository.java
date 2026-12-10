@@ -11,5 +11,7 @@ public interface CommentLikesRepository extends CrudRepository<CommentLike, Long
 
     List<CommentLike> findByUserId(Long userId);
 
+    List<CommentLike> findByCommentId(Long commentId);
+
     Long countByCommentId(Long commentId);
 }
