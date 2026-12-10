@@ -15,6 +15,7 @@
                   th:if="${unreadCount > 0}"
                   th:text="${unreadCount}"></span>
         </a>
+        <a th:href="@{/messages}" class="messages-nav-link">Messages</a>
     </div>
 
     <button type="button" id="contrast-toggle" class="contrast-toggle" aria-pressed="false">

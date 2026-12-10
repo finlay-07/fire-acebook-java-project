@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head lang="en">
+    <meta charset="UTF-8"/>
+    <title>Acebook</title>
+    <link rel="stylesheet" th:href="@{/main.css}">
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="conversation-container">
+
+    <div class="conversation-header">
+        <a th:href="@{/messages}">←</a>
+        <h2 th:text="${recipient.username}"></h2>
+    </div>
+
+    <div class="message-list">
+
+        <p class="empty-messages" th:if="${#lists.isEmpty(messages)}">
+            Start your conversation!
+        </p>
+
+        <div th:each="message : ${messages}"
+             class="message-row"
+             th:classappend="${message.senderId == currentUser.id} ? 'sent' : 'received'">
+
+            <div class="message-bubble" th:text="${message.content}"></div>
+
+        </div>
+
+    </div>
+
+    <form class="message-form"
+          method="post"
+          th:action="@{/messages/{id}(id=${recipient.id})}">
+
+        <input type="text"
+               name="content"
+               placeholder="Write a message..."
+               maxlength="2000"
+               required>
+
+        <button type="submit">Send</button>
+
+    </form>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head lang="en">
+    <meta charset="UTF-8"/>
+    <title>Acebook</title>
+    <link rel="stylesheet" th:href="@{/main.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<h1>Messages</h1>
+
+<div th:each="person : ${people}">
+
+    <a th:href="@{/messages/{id}(id=${person.id})}"
+       th:text="${person.username}">
+    </a>
+
+</div>
+</body>
+</html>
