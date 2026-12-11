@@ -542,20 +542,35 @@ public class PostTest {
     public void testEditPostUpdatesText() {
         browserHelper.visit("/posts");
 
+        // Before editing, "Edited:" should not appear on the post
+        assertThat(page.locator("#post-" + testPost.getId())).not().containsText("Edited:");
+
         // Open 3-dot menu and click Edit
         page.locator("summary.post-menu-btn").first().click();
         page.locator("a:has-text('Edit')").first().click();
 
-        // Change title and content, then submit inside the edit form
-        page.locator("form.new-post [name='title']").fill("Edited Title");
-        page.locator("form.new-post [name='content']").fill("Edited Content");
-        page.locator("form.new-post [type='submit']").click();
+        // Change title and content, then submit
+        page.locator("#new-title-content").fill("Edited Title");
+        page.locator("#new-post-content").fill("Edited Content");
+        page.locator("#submit-new-post").click();
 
-
-        // Check updated text is on /posts
+        // Check updated text AND "Edited:" timestamp appear on /posts
         assertThat(page.locator("body")).containsText("Edited Title");
         assertThat(page.locator("body")).containsText("Edited Content");
+        assertThat(page.locator("#post-" + testPost.getId())).containsText("Edited: Just now");
     }
+
+    @Test
+    public void testEditedTimestampShowsMinutesAgo() {
+        testPost.setUpdatedAt(java.time.LocalDateTime.now().minusMinutes(15));
+        postRepository.save(testPost);
+
+        browserHelper.visit("/posts");
+
+        assertThat(page.locator("#post-" + testPost.getId())).containsText("Edited: 15m");
+    }
+
+
 
     // Testing the ability to share a post
     @Test

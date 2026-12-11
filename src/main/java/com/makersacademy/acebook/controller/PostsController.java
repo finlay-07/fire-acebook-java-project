@@ -442,6 +442,7 @@ public class PostsController {
 
             post.setPhotos(photoPaths.toArray(new String[0]));
             post.setVideos(videoPaths.toArray(new String[0]));
+            post.setUpdatedAt(LocalDateTime.now());
             postRepository.save(post);
         }
 

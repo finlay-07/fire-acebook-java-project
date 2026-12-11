@@ -98,12 +98,21 @@
                           th:text="${post.user.username}"></span>
                 </a>
 
-                <time class="post-time"
-                      th:datetime="${post.createdAt}"
-                      th:title="${#temporals.format(post.createdAt, 'd MMM yyyy, HH:mm')}"
-                      th:text="${@timeAgo.format(post.createdAt)}"></time>
+                <div class="post-timestamps" style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center;">
+                    <time class="post-time"
+                          th:datetime="${post.createdAt}"
+                          th:title="${#temporals.format(post.createdAt, 'd MMM yyyy, HH:mm')}"
+                          th:text="${@timeAgo.format(post.createdAt)}"></time>
+
+                    <time class="post-time"
+                          th:if="${post.updatedAt != null}"
+                          th:datetime="${post.updatedAt}"
+                          th:title="'Edited: ' + ${#temporals.format(post.updatedAt, 'd MMM yyyy, HH:mm')}"
+                          th:text="'· Edited: ' + ${@timeAgo.format(post.updatedAt)}"></time>
+                </div>
             </div>
         </div>
+
 
         <br class="space">
 
