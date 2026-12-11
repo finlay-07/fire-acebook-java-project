@@ -102,6 +102,12 @@ public class CarouselPhotosTest {
 
         browserHelper.visit(("/posts"));
 
+        System.out.println("Carousels: " + page.locator(".carousel").count());
+
+        System.out.println("Slides: " + page.locator(".carousel-slide").count());
+
+        System.out.println("Next buttons: " + page.locator(".next-button").count());
+
         Locator carousel = page.locator(".carousel").first();
 
         Locator firstPhoto = carousel.locator(".carousel-slide").nth(0);
