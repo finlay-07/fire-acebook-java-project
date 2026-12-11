@@ -249,8 +249,10 @@ public class PostTest {
 
 
         assertThat(page.locator("body")).containsText("This is a test title");
-        assertThat(page.locator(".video-display")).isVisible();
-        assertThat(page.locator(".post-photos")).isVisible();
+        assertThat(page.locator(".post-photos").nth(0)).isVisible();
+        page.locator(".next-button").nth(0).click();
+        assertThat(page.locator(".video-display").nth(0)).isVisible();
+
         assertThat(page.locator("body")).containsText("This is my test content");
 
 
@@ -263,7 +265,9 @@ public class PostTest {
     @Test
     public void testIfUserCanCreateMultiplePostWithVideosAndImages() {
 
+        // Create the first post
         browserHelper.visit("/posts_page");
+
         page.locator("#new-title-content").fill("This is a test title");
         page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
@@ -272,13 +276,19 @@ public class PostTest {
 
         browserHelper.visit("/posts");
 
+        // Check the first post
         assertThat(page.locator("body")).containsText("This is a test title");
-        assertThat(page.locator(".video-display")).isVisible();
-        assertThat(page.locator(".post-photos")).isVisible();
         assertThat(page.locator("body")).containsText("This is my test content");
+        assertThat(page.locator(".post-photos").nth(0)).isVisible();
+
+        // Click the carousel button to display the video
+        page.locator(".next-button").nth(0).click();
+        assertThat(page.locator(".video-display").nth(0)).isVisible();
 
 
+        // Create the second post
         browserHelper.visit("/posts_page");
+
         page.locator("#new-title-content").fill("This is a test title 2");
         page.locator("#new-photo").setInputFiles(Paths.get("src/test/resources/test-image.png.jpg"));
         page.locator("#new-video").setInputFiles(Paths.get("src/test/resources/test-video.mp4"));
@@ -287,15 +297,24 @@ public class PostTest {
 
         browserHelper.visit("/posts");
 
+        // Check the second post
         assertThat(page.locator("body")).containsText("This is a test title 2");
-        assertThat(page.locator(".post-photos").nth(1)).isVisible();
-        assertThat(page.locator(".video-display").nth(1)).isVisible();
         assertThat(page.locator("body")).containsText("This is my test content 2");
+        assertThat(page.locator(".post-photos").nth(0)).isVisible();
 
+        // Click the newest post's carousel button
+        page.locator(".next-button").nth(0).click();
+        assertThat(page.locator(".video-display").nth(0)).isVisible();
 
+        // Check the original post's carousel
+        assertThat(page.locator(".post-photos").nth(1)).isVisible();
 
+        page.locator(".next-button").nth(1).click();
+        assertThat(page.locator(".video-display").nth(1)).isVisible();
 
-
+        // Check that both images and videos exist
+        assertThat(page.locator(".post-photos")).hasCount(2);
+        assertThat(page.locator(".video-display")).hasCount(2);
     }
 
 
@@ -629,9 +648,14 @@ public class PostTest {
         page.locator("[value='Save as Draft']").click();
 
         browserHelper.visit("/myprofile");
-        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        page.getByText("Posts & Drafts", new Page.GetByTextOptions()
+                .setExact(true)).click();
+
+        page.locator("#my-drafts-summary").click();
+
         assertThat(page.locator("#my-drafts-list")).isVisible();
 
+//        assertThat(page.locator("#my-drafts-list").getByText("hello"));
 
     }
 
@@ -645,14 +669,21 @@ public class PostTest {
         page.locator("#new-post-content").fill("bye");
         page.locator("#save-post-draft").click();
 
-        browserHelper.visit("/myprofile");
-        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
-        assertThat(page.locator("#my-drafts-list")).isVisible();
 
-        page.locator("#my-drafts-list").getByText("hello").click();
+        browserHelper.visit("/myprofile");
+        page.getByText("Posts & Drafts", new Page.GetByTextOptions()
+                .setExact(true)).click();
+
+        page.locator("#my-drafts-summary").click();
+
+
+
+        page.locator("#my-drafts-list").getByText("hello",
+                new Locator.GetByTextOptions().setExact(true)).click();
 
         assertThat(page.locator("#new-title-content")).hasValue("hello");
-        assertThat(page.locator("#new-post-content")).hasValue("bye"); //we use hasValue instead of containsText as we are checking values inside the form inputs rather than the text on the webpage
+        assertThat(page.locator("#new-post-content")).hasValue("bye");
+ //we use hasValue instead of containsText as we are checking values inside the form inputs rather than the text on the webpage
 
 
     }
@@ -667,7 +698,11 @@ public class PostTest {
         page.locator("#save-post-draft").click();
 
         browserHelper.visit("/myprofile");
-        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+        page.getByText("Posts & Drafts", new Page.GetByTextOptions()
+                .setExact(true)).click();
+
+        page.locator("#my-drafts-summary").click();
+
         assertThat(page.locator("#my-drafts-list")).isVisible();
 
         page.locator("#my-drafts-list").getByText("hello").click();
@@ -696,21 +731,28 @@ public class PostTest {
         page.locator("#save-post-draft").click();
 
         browserHelper.visit("/myprofile");
-        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+
+        page.getByText("Posts & Drafts", new Page.GetByTextOptions()
+                .setExact(true)).click();
+
+        page.locator("#my-drafts-summary").click();
+
         assertThat(page.locator("#my-drafts-list")).isVisible();
 
         page.locator("#my-drafts-list").getByText("hello").click();
 
         assertThat(page.locator("#new-title-content")).hasValue("hello");
-        assertThat(page.locator("#new-post-content")).hasValue("bye");//we use hasValue instead of containsText as we are checking values inside the form inputs rather than the text on the webpage
+        assertThat(page.locator("#new-post-content")).hasValue("bye");
+
         page.locator("#save-post-draft").click();
 
-
         browserHelper.visit("/myprofile");
-        page.locator("summary", new Page.LocatorOptions().setHasText("My Drafts")).click();
+
+        page.getByText("Posts & Drafts", new Page.GetByTextOptions()
+                .setExact(true)).click();
+
+        page.locator("#my-drafts-summary").click();
+
         assertThat(page.locator("#my-drafts-list li")).hasCount(1);
-
-
-
     }
 }
